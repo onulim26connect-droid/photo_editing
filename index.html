@@ -289,7 +289,7 @@
     </header>
 
     <!-- Main Studio Layout -->
-    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
 
         <!-- LEFT PANEL: Mode Switcher Tabs (Aesthetic Photo vs Reference Color Match) -->
         <aside class="w-full lg:w-80 xl:w-96 bg-studio-900 border-b lg:border-b-0 lg:border-r border-studio-700/80 flex flex-col overflow-hidden shrink-0 max-h-[52vh] lg:max-h-[calc(100vh-3.5rem)]">
@@ -355,11 +355,26 @@
                 <!-- Film & Aesthetic Fine-Tuning Controls -->
                 <div class="p-4 space-y-3.5 bg-studio-850/40">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                        <h3 class="text-xs font-bold text-white flex items-center gap-1.5 whitespace-nowrap">
                             <i class="fa-solid fa-sliders text-pink-400 text-xs"></i>
-                            <span>필름 농도 & 광학 디테일 조율</span>
+                            <span>필름 농도 & 광원 환경 조율</span>
                         </h3>
-                        <button id="btnResetAestheticParams" type="button" class="text-[10px] text-slate-400 hover:text-white underline">기본값</button>
+                        <button id="btnResetAestheticParams" type="button" class="text-[10px] text-slate-400 hover:text-white underline whitespace-nowrap">기본값</button>
+                    </div>
+
+                    <!-- 촬영 광원 환경 적응 (한낮 / 일출 / 노을 / 야간 자동·수동 선택) -->
+                    <div class="p-2.5 rounded-xl bg-studio-950/75 border border-studio-800 space-y-2">
+                        <div class="flex items-center justify-between text-[10px]">
+                            <span class="text-slate-300 font-semibold whitespace-nowrap"><i class="fa-solid fa-cloud-sun text-amber-400 mr-1"></i>광원 환경 적응</span>
+                            <span id="detectedLightingBadge" class="font-mono text-amber-300 font-semibold whitespace-nowrap">감지: 자동 분석</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1">
+                            <button data-light-mode="auto" type="button" class="light-mode-btn py-1 rounded text-[10px] font-bold bg-indigo-600 text-white transition whitespace-nowrap">자동</button>
+                            <button data-light-mode="midday" type="button" class="light-mode-btn py-1 rounded text-[10px] font-medium bg-studio-850 text-slate-400 hover:text-white transition whitespace-nowrap">한낮</button>
+                            <button data-light-mode="sunrise" type="button" class="light-mode-btn py-1 rounded text-[10px] font-medium bg-studio-850 text-slate-400 hover:text-white transition whitespace-nowrap">일출</button>
+                            <button data-light-mode="sunset" type="button" class="light-mode-btn py-1 rounded text-[10px] font-medium bg-studio-850 text-slate-400 hover:text-white transition whitespace-nowrap">노을</button>
+                            <button data-light-mode="night" type="button" class="light-mode-btn py-1 rounded text-[10px] font-medium bg-studio-850 text-slate-400 hover:text-white transition whitespace-nowrap">야간</button>
+                        </div>
                     </div>
 
                     <!-- Master Aesthetic Intensity -->
@@ -510,7 +525,7 @@
         </aside>
 
         <!-- CENTER WORKSPACE: Main Canvas & Before/After Comparison -->
-        <section class="flex-1 flex flex-col bg-studio-950 relative overflow-hidden min-h-[380px]">
+        <section class="flex-1 min-h-0 flex flex-col bg-studio-950 relative overflow-hidden min-h-[380px]">
             
             <!-- Workspace Top Sub-toolbar -->
             <div class="h-11 bg-studio-900/90 border-b border-studio-800 px-4 flex items-center justify-between gap-2 shrink-0 z-10">
@@ -554,10 +569,10 @@
             </div>
 
             <!-- Main Interactive Canvas Area -->
-            <div id="workspaceContainer" class="flex-1 canvas-backdrop relative flex items-center justify-center p-4 sm:p-6 overflow-hidden">
+            <div id="workspaceContainer" class="flex-1 min-h-0 canvas-backdrop relative flex items-center justify-center p-4 sm:p-6 overflow-hidden">
                 
-                <!-- Wrapper matching rendered canvas dimensions -->
-                <div id="canvasStage" class="relative shadow-2xl shadow-black/80 rounded-lg overflow-hidden border border-studio-700/60 flex items-center justify-center transition-transform duration-75">
+                <!-- Wrapper matching rendered canvas dimensions (깜빡임·잔상 유발 CSS 트랜지션 제거) -->
+                <div id="canvasStage" class="relative touch-none shadow-2xl shadow-black/80 rounded-lg overflow-hidden border border-studio-700/60 flex items-center justify-center">
                     <canvas id="mainCanvas" class="block max-w-full max-h-full"></canvas>
 
                     <!-- Interactive Split Slider Overlay -->
@@ -579,15 +594,13 @@
                         </div>
                     </div>
 
-                    <!-- 깨진 렌즈 필터 / 프리즘 광원 중심점 드래그 핸들 -->
-                    <div id="lensFlareHandle" class="hidden absolute z-30 -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-sky-400/30 border-2 border-sky-300 shadow-[0_0_14px_rgba(56,189,248,0.9)] flex items-center justify-center cursor-move" style="left: 50%; top: 32%;" title="드래그하여 빛번짐/프리즘 중심 위치 이동">
+                    <!-- 빈티지 렌즈 플레어 광원 위치 드래그 핸들 -->
+                    <div id="lensFlareHandle" class="hidden absolute z-30 -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-amber-400/35 border-2 border-amber-300 shadow-[0_0_14px_rgba(251,191,36,0.9)] flex items-center justify-center cursor-move" style="left: 68%; top: 24%;" title="드래그하여 태양·플레어 광원 위치 이동">
                         <i class="fa-solid fa-sun text-white text-[11px]"></i>
                     </div>
 
-                    <!-- 얼굴 & 턱선 윤곽 기준점 오버레이 (인물 탭에서 위치 미세 이동 가능) -->
-                    <div id="faceGuideOverlay" class="hidden absolute z-20 -translate-x-1/2 -translate-y-1/2 border-2 border-dashed border-pink-400/80 rounded-full bg-pink-400/5 cursor-move flex items-end justify-center pb-1.5" style="left: 50%; top: 44%; width: 22%; height: 34%;" title="드래그하여 인식된 얼굴·턱선 중심 위치 미세 조정">
-                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-pink-600/80 text-white font-semibold pointer-events-none">얼굴·턱선 영역</span>
-                    </div>
+                    <!-- 윤곽 밀기 보호 마스크(Freeze Mask) 시각화 레이어 -->
+                    <canvas id="freezeMaskOverlayCanvas" class="hidden pointer-events-none absolute inset-0 w-full h-full z-20"></canvas>
 
                     <!-- 잡티 제거 / 윤곽 밀기 브러시 가이드 커서 -->
                     <div id="blemishCursorRing" class="hidden pointer-events-none absolute rounded-full border-2 border-emerald-400 bg-emerald-400/15 shadow-[0_0_10px_rgba(16,185,129,0.75)] z-30 -translate-x-1/2 -translate-y-1/2"></div>
@@ -652,8 +665,8 @@
                                 <p class="text-[11px] text-slate-400 leading-relaxed">라이카·GR3·후지 클래식 네거티브 등 35종 룩과 레퍼런스 색감 전이를 지원합니다.</p>
                             </div>
                             <div class="p-3 rounded-xl bg-studio-950/80 border border-studio-800 space-y-1">
-                                <div class="text-xs font-bold text-emerald-300 whitespace-nowrap"><i class="fa-solid fa-wand-sparkles mr-1"></i>3. 깨진 렌즈 · AI 인물 보정</div>
-                                <p class="text-[11px] text-slate-400 leading-relaxed">깨진 유리 파편·프리즘 굴절과 AI 얼굴·체형(배경 보호) 보정을 바로 체험하세요.</p>
+                                <div class="text-xs font-bold text-emerald-300 whitespace-nowrap"><i class="fa-solid fa-wand-sparkles mr-1"></i>3. 미스트·플레어 · 윤곽 마스크</div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">블랙·화이트 미스트, 빈티지 플레어와 보호 마스크 윤곽 밀기를 체험하세요.</p>
                             </div>
                             <div class="p-3 rounded-xl bg-studio-950/80 border border-studio-800 space-y-1">
                                 <div class="text-xs font-bold text-amber-300 whitespace-nowrap"><i class="fa-regular fa-keyboard mr-1"></i>4. 커스텀 단축키 & 저장</div>
@@ -1047,135 +1060,93 @@
                     </div>
                 </details>
 
-                <!-- Accordion 2: AI 얼굴 · 체형 자동 인식 성형 (배경 휘어짐 방지 포함) -->
+                <!-- Accordion 2: 윤곽 밀기 & 보호 마스크 (Photoshop Liquify + Freeze Mask) -->
                 <details class="studio-accordion p-3.5" open>
                     <summary class="flex items-center justify-between gap-2">
-                        <h3 class="text-xs font-bold text-indigo-200 flex items-center gap-1.5 whitespace-nowrap">
-                            <i class="fa-solid fa-face-grin-beam text-indigo-400 text-xs"></i>
-                            <span>AI 얼굴 · 체형 윤곽 보정</span>
-                        </h3>
-                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 accordion-chevron"></i>
-                    </summary>
-                    <div class="mt-3 bg-studio-950/70 border border-studio-800 rounded-xl p-3 space-y-3">
-                        <!-- AI 자동 인식 실행 및 상태 표시 -->
-                        <div class="space-y-2 pb-2 border-b border-studio-800">
-                            <button id="btnAutoDetectFace" type="button" class="w-full py-1.5 px-2.5 rounded-lg bg-gradient-to-r from-indigo-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white text-[11px] font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                <span>AI 얼굴 · 체형 · 배경 자동 인식</span>
-                            </button>
-                            <div id="aiVisionStatusText" class="text-[10px] text-slate-400 text-center">
-                                인물·보정 탭 진입 시 AI 랜드마크가 자동 분석됩니다.
-                            </div>
-                            <div class="flex items-center justify-between gap-2 pt-0.5">
-                                <label class="inline-flex items-center gap-1.5 text-[10px] text-emerald-300 cursor-pointer whitespace-nowrap" title="인물과 배경을 분리해 턱선·허리 보정 시 뒷배경 직선이 휘어지지 않도록 보호합니다">
-                                    <input id="chkPreventBgWarp" type="checkbox" checked class="accent-emerald-500 rounded">
-                                    <span>배경 휘어짐 방지</span>
-                                </label>
-                                <label class="inline-flex items-center gap-1.5 text-[10px] text-slate-300 cursor-pointer whitespace-nowrap">
-                                    <input id="chkShowFaceGuide" type="checkbox" checked class="accent-pink-500 rounded">
-                                    <span>가이드 표시</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- 얼굴 윤곽 슬라이더 (478점 Face Landmarker 연동) -->
-                        <div class="space-y-2.5">
-                            <div class="text-[10px] font-bold text-indigo-300 uppercase tracking-wider">얼굴 윤곽 (Face AI)</div>
-                            <div>
-                                <div class="flex justify-between items-center text-xs mb-1">
-                                    <span class="text-slate-300 whitespace-nowrap">턱선 슬림 (V-라인)</span>
-                                    <span id="valJawlineSlim" class="font-mono text-indigo-300 font-semibold">0</span>
-                                </div>
-                                <input id="sliderJawlineSlim" type="range" min="0" max="100" value="0" class="studio-slider">
-                            </div>
-                            <div>
-                                <div class="flex justify-between items-center text-xs mb-1">
-                                    <span class="text-slate-300 whitespace-nowrap">얼굴 전체 크기</span>
-                                    <span id="valFaceScale" class="font-mono text-indigo-300 font-semibold">0</span>
-                                </div>
-                                <input id="sliderFaceScale" type="range" min="-30" max="30" value="0" class="studio-slider">
-                            </div>
-                            <div>
-                                <div class="flex justify-between items-center text-xs mb-1">
-                                    <span class="text-slate-300 whitespace-nowrap">옆광대 정리</span>
-                                    <span id="valCheekboneSlim" class="font-mono text-indigo-300 font-semibold">0</span>
-                                </div>
-                                <input id="sliderCheekboneSlim" type="range" min="0" max="100" value="0" class="studio-slider">
-                            </div>
-                            <div>
-                                <div class="flex justify-between items-center text-xs mb-1">
-                                    <span class="text-slate-300 whitespace-nowrap">눈 크기 미세 보정</span>
-                                    <span id="valEyeScale" class="font-mono text-indigo-300 font-semibold">0</span>
-                                </div>
-                                <input id="sliderEyeScale" type="range" min="0" max="100" value="0" class="studio-slider">
-                            </div>
-                        </div>
-
-                        <!-- 체형 비율 슬라이더 (33점 Pose Landmarker 연동) -->
-                        <div class="space-y-2.5 pt-2 border-t border-studio-800">
-                            <div class="text-[10px] font-bold text-pink-300 uppercase tracking-wider">체형 비율 (Body Pose AI)</div>
-                            <div>
-                                <div class="flex justify-between items-center text-xs mb-1">
-                                    <span class="text-slate-300 whitespace-nowrap">허리 라인 슬림</span>
-                                    <span id="valWaistSlim" class="font-mono text-pink-300 font-semibold">0</span>
-                                </div>
-                                <input id="sliderWaistSlim" type="range" min="0" max="100" value="0" class="studio-slider">
-                            </div>
-                            <div>
-                                <div class="flex justify-between items-center text-xs mb-1">
-                                    <span class="text-slate-300 whitespace-nowrap">어깨 너비 조절</span>
-                                    <span id="valShoulderSlim" class="font-mono text-pink-300 font-semibold">0</span>
-                                </div>
-                                <input id="sliderShoulderSlim" type="range" min="-30" max="30" value="0" class="studio-slider">
-                            </div>
-                            <div>
-                                <div class="flex justify-between items-center text-xs mb-1">
-                                    <span class="text-slate-300 whitespace-nowrap">다리 길이 비율</span>
-                                    <span id="valLegLengthen" class="font-mono text-pink-300 font-semibold">0</span>
-                                </div>
-                                <input id="sliderLegLengthen" type="range" min="0" max="100" value="0" class="studio-slider">
-                            </div>
-                        </div>
-
-                        <div class="flex gap-1.5 pt-1">
-                            <button id="btnApplyFaceSculpt" type="button" class="flex-1 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition whitespace-nowrap">윤곽 변형 확정</button>
-                            <button id="btnResetFaceSliders" type="button" class="py-1.5 px-3 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs transition whitespace-nowrap">리셋</button>
-                        </div>
-                    </div>
-                </details>
-
-                <!-- Accordion 3: 정밀 리터칭 브러시 -->
-                <details class="studio-accordion p-3.5" open>
-                    <summary class="flex items-center justify-between gap-2">
-                        <h3 class="text-xs font-bold text-emerald-200 flex items-center gap-1.5 whitespace-nowrap">
-                            <i class="fa-solid fa-wand-magic text-emerald-400 text-xs"></i>
-                            <span>잡티 제거 · 윤곽 브러시</span>
+                        <h3 class="text-xs font-bold text-pink-200 flex items-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-hand-pointer text-pink-400 text-xs"></i>
+                            <span>윤곽 밀기 & 보호 마스크</span>
                         </h3>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <span id="activeToolBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-studio-800 text-slate-400 font-medium whitespace-nowrap">일반 모드</span>
                             <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 accordion-chevron"></i>
                         </div>
                     </summary>
-                    <div class="mt-3 space-y-3">
-                        <div class="grid grid-cols-2 gap-2">
-                            <button id="btnToggleBlemishTool" type="button" class="py-2 px-2 rounded-xl bg-studio-850 hover:bg-studio-800 text-slate-200 border border-studio-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition whitespace-nowrap">
-                                <i class="fa-solid fa-eraser text-emerald-400"></i>
-                                <span>잡티 제거</span>
-                            </button>
-                            <button id="btnToggleLiquifyTool" type="button" class="py-2 px-2 rounded-xl bg-studio-850 hover:bg-studio-800 text-slate-200 border border-studio-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition whitespace-nowrap">
-                                <i class="fa-solid fa-hand-pointer text-pink-400"></i>
+                    <div class="mt-3 bg-studio-950/70 border border-studio-800 rounded-xl p-3 space-y-3">
+                        <!-- 3종 정밀 도구: 윤곽 밀기 / 보호 마스크 칠하기 / 마스크 지우기 -->
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button id="btnToggleLiquifyTool" type="button" class="py-2 px-1.5 rounded-xl bg-studio-850 hover:bg-studio-800 text-slate-200 border border-studio-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-1 transition whitespace-nowrap" title="턱선·허리·어깨·헤어라인을 드래그해 자연스럽게 밀어냅니다">
+                                <i class="fa-solid fa-hand-pointer text-pink-400 text-xs"></i>
                                 <span>윤곽 밀기</span>
+                            </button>
+                            <button id="btnToggleFreezeMask" type="button" class="py-2 px-1.5 rounded-xl bg-studio-850 hover:bg-studio-800 text-slate-200 border border-studio-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-1 transition whitespace-nowrap" title="밀리면 안 되는 배경 직선·얼굴·손에 보호 마스크를 칠합니다">
+                                <i class="fa-solid fa-shield-halved text-rose-400 text-xs"></i>
+                                <span>보호 칠하기</span>
+                            </button>
+                            <button id="btnToggleThawMask" type="button" class="py-2 px-1.5 rounded-xl bg-studio-850 hover:bg-studio-800 text-slate-200 border border-studio-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-1 transition whitespace-nowrap" title="칠해둔 보호 마스크를 부분 지웁니다">
+                                <i class="fa-solid fa-eraser text-sky-400 text-xs"></i>
+                                <span>마스크 지움</span>
                             </button>
                         </div>
 
+                        <!-- 윤곽·마스크 브러시 크기 & 밀기 강도 -->
+                        <div class="space-y-2.5 pt-1">
+                            <div>
+                                <div class="flex justify-between items-center text-xs mb-1">
+                                    <span class="text-slate-300 whitespace-nowrap">브러시 크기 ([ / ])</span>
+                                    <span id="valLiquifyRadius" class="font-mono text-pink-300 font-bold">52px</span>
+                                </div>
+                                <input id="sliderLiquifyRadius" type="range" min="10" max="160" value="52" class="studio-slider">
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-center text-xs mb-1">
+                                    <span class="text-slate-300 whitespace-nowrap">밀기 압력 · 강도</span>
+                                    <span id="valLiquifyStrength" class="font-mono text-pink-300 font-bold">50%</span>
+                                </div>
+                                <input id="sliderLiquifyStrength" type="range" min="10" max="100" value="50" class="studio-slider">
+                            </div>
+                        </div>
+
+                        <!-- 보호 마스크 표시 토글 & 전체 지우기 -->
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-studio-800">
+                            <label class="inline-flex items-center gap-1.5 text-[11px] text-rose-300 cursor-pointer whitespace-nowrap">
+                                <input id="chkShowFreezeMask" type="checkbox" checked class="accent-rose-500 rounded">
+                                <span>보호 마스크 표시</span>
+                            </label>
+                            <button id="btnClearFreezeMask" type="button" class="text-[10px] px-2 py-1 rounded-md bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 transition whitespace-nowrap">
+                                마스크 초기화
+                            </button>
+                        </div>
+
+                        <p id="liquifyToolHint" class="text-[10px] text-slate-400 leading-relaxed">
+                            <strong class="text-rose-300">보호 칠하기</strong>로 문틀·수평선·이목구비를 먼저 잠가두면, <strong class="text-pink-300">윤곽 밀기</strong>가 닿아도 보호 영역은 전혀 휘어지지 않습니다.
+                        </p>
+                    </div>
+                </details>
+
+                <!-- Accordion 3: 잡티 제거 (점·선·면 구조 인식 복원) -->
+                <details class="studio-accordion p-3.5" open>
+                    <summary class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-bold text-emerald-200 flex items-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-wand-magic text-emerald-400 text-xs"></i>
+                            <span>잡티 제거 (구조 복원)</span>
+                        </h3>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 accordion-chevron"></i>
+                    </summary>
+                    <div class="mt-3 space-y-3">
+                        <button id="btnToggleBlemishTool" type="button" class="w-full py-2 px-3 rounded-xl bg-studio-850 hover:bg-studio-800 text-slate-200 border border-studio-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition whitespace-nowrap">
+                            <i class="fa-solid fa-eraser text-emerald-400"></i>
+                            <span>잡티 제거 브러시 켜기 (B)</span>
+                        </button>
+
                         <div id="blemishToolPanel" class="hidden p-3 rounded-xl bg-studio-950 border border-emerald-500/30 space-y-2.5">
                             <div class="flex items-center justify-between text-xs">
-                                <span id="brushModeTitle" class="text-emerald-300 font-semibold whitespace-nowrap">브러시 크기</span>
+                                <span id="brushModeTitle" class="text-emerald-300 font-semibold whitespace-nowrap">잡티 브러시 크기</span>
                                 <span id="valBlemishRadius" class="font-mono text-emerald-400 font-bold">22px</span>
                             </div>
                             <input id="sliderBlemishRadius" type="range" min="5" max="80" value="22" class="studio-slider">
                             <p id="brushModeDesc" class="text-[10px] text-slate-400 leading-relaxed">
-                                클릭·드래그 시 주변의 점·선·면 구조를 분석해 경계선 위 잡티도 즉시 복원합니다.
+                                클릭·드래그 시 주변의 점(기울기)·선(구조 텐서 엣지 결)·면(텍스처)을 분석해 경계선 위 잡티도 즉시 복원합니다.
                             </p>
                         </div>
                     </div>
@@ -1185,39 +1156,44 @@
             <!-- RIGHT TAB 3: 렌즈 & 구도 (드롭다운 아코디언 구성) -->
             <div id="rightPanelOptics" class="hidden flex-1 overflow-y-auto divide-y divide-studio-800">
                 
-                <!-- Accordion 1: 깨진 렌즈 필터 · 프리즘 굴절 -->
+                <!-- Accordion 1: 실전 카메라 광학 렌즈 필터 6종 (블랙/화이트 미스트 · 플레어 · 아나모픽 · 별빛 · CPL) -->
                 <details class="studio-accordion p-3.5" open>
                     <summary class="flex items-center justify-between gap-2">
                         <h3 class="text-xs font-bold text-sky-200 flex items-center gap-1.5 whitespace-nowrap">
-                            <i class="fa-solid fa-wand-sparkles text-sky-400 text-xs"></i>
-                            <span>깨진 렌즈 · 프리즘 필터</span>
+                            <i class="fa-solid fa-circle-dot text-sky-400 text-xs"></i>
+                            <span>광학 렌즈 필터 (미스트·플레어)</span>
                         </h3>
                         <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 accordion-chevron"></i>
                     </summary>
                     <div class="mt-3 space-y-3">
+                        <div class="flex items-center justify-between text-[10px]">
+                            <span id="lensFilterDescText" class="text-slate-400 truncate">원하는 광학 필터를 클릭해 장착하세요</span>
+                            <button id="btnClearLensFilter" type="button" class="text-slate-400 hover:text-white underline whitespace-nowrap ml-2">필터 끄기</button>
+                        </div>
+
                         <div class="grid grid-cols-3 gap-1.5">
-                            <button data-lens-mode="none" type="button" class="lens-mode-btn active py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-200 transition whitespace-nowrap">없음</button>
-                            <button data-lens-mode="cracked" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">깨진 유리</button>
-                            <button data-lens-mode="prism" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">프리즘 반사</button>
-                            <button data-lens-mode="split_prism" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">프랙탈 분열</button>
-                            <button data-lens-mode="anamorphic" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">아나모픽</button>
-                            <button data-lens-mode="starburst" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">별빛 산란</button>
+                            <button data-lens-mode="black_mist" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="암부 대비는 유지하고 밝은 광원 주변만 영화처럼 확산">블랙 미스트</button>
+                            <button data-lens-mode="white_mist" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="암부까지 은은하게 들어올리는 몽환적 크림 확산">화이트 미스트</button>
+                            <button data-lens-mode="sun_flare" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="드래그한 태양 위치에서 따뜻한 글레어와 광축 고스트 링 생성">빈티지 플레어</button>
+                            <button data-lens-mode="anamorphic" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="시네마 아나모픽 렌즈의 수평 블루 스트릭">아나모픽</button>
+                            <button data-lens-mode="starburst" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="바다 윤슬·야간 조명의 6갈래 크로스 회절 별빛">크로스 별빛</button>
+                            <button data-lens-mode="cpl" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="하늘을 깊게, 수면·나뭇잎 반사광을 줄여 선명하게">CPL 편광</button>
                         </div>
 
                         <div id="lensFilterControls" class="bg-studio-950/70 border border-studio-800 rounded-xl p-3 space-y-2.5">
                             <div>
                                 <div class="flex justify-between text-xs mb-1">
-                                    <span class="text-slate-300 whitespace-nowrap">빛 굴절 · 번짐 강도</span>
-                                    <span id="valLensFilterIntensity" class="font-mono text-sky-300 font-bold">55%</span>
+                                    <span id="lblLensIntensityTitle" class="text-slate-300 whitespace-nowrap">필터 농도 (1/8 ~ 1)</span>
+                                    <span id="valLensFilterIntensity" class="font-mono text-sky-300 font-bold">45%</span>
                                 </div>
-                                <input id="sliderLensFilterIntensity" type="range" min="0" max="100" value="55" class="studio-slider">
+                                <input id="sliderLensFilterIntensity" type="range" min="0" max="100" value="45" class="studio-slider">
                             </div>
                             <div>
                                 <div class="flex justify-between text-xs mb-1">
-                                    <span class="text-slate-300 whitespace-nowrap">굴절 빛줄기 각도</span>
-                                    <span id="valLensFilterAngle" class="font-mono text-sky-300 font-bold">25°</span>
+                                    <span id="lblLensAngleTitle" class="text-slate-300 whitespace-nowrap">필터 회전 · 빛 각도</span>
+                                    <span id="valLensFilterAngle" class="font-mono text-sky-300 font-bold">0°</span>
                                 </div>
-                                <input id="sliderLensFilterAngle" type="range" min="0" max="360" value="25" class="studio-slider">
+                                <input id="sliderLensFilterAngle" type="range" min="0" max="360" value="0" class="studio-slider">
                             </div>
                         </div>
                     </div>
@@ -1589,21 +1565,16 @@
             matchStrength: 80,      // 0 ~ 100%
             preserveLum: 55,        // 0 ~ 100%
 
-            // Portrait Skin Retouch, AI Face & Body Sculpting
+            // Portrait Skin Retouch
             skinRetouch: 0,         // 0 ~ 100% (인물 감지 시 자동 35% 설정)
-            jawlineSlim: 0,         // 0 ~ 100
-            faceScale: 0,           // -30 ~ +30
-            cheekboneSlim: 0,       // 0 ~ 100
-            eyeScale: 0,            // 0 ~ 100
-            waistSlim: 0,           // 0 ~ 100
-            shoulderSlim: 0,        // -30 ~ +30
-            legLengthen: 0,         // 0 ~ 100
-            preventBgWarp: true,    // 인물 분리 기반 배경 휘어짐 방지
 
-            // Broken Lens Filter & Prism Optics
-            lensFilterMode: 'none', // 'none' | 'cracked' | 'prism' | 'anamorphic' | 'starburst'
-            lensFilterIntensity: 55,
-            lensFilterAngle: 25,
+            // Lighting Scene Adaptation ('auto' | 'midday' | 'sunrise' | 'sunset' | 'night')
+            lightingSceneMode: 'auto',
+
+            // Optical Lens Filters ('none' | 'black_mist' | 'white_mist' | 'sun_flare' | 'anamorphic' | 'starburst' | 'cpl')
+            lensFilterMode: 'none',
+            lensFilterIntensity: 45,
+            lensFilterAngle: 0,
 
             // Straighten Fine Rotation
             straightenAngle: 0,     // -45 ~ +45 deg
@@ -2600,34 +2571,30 @@
                 microSoften: 0.10
             },
 
-            // Face Anchor (Normalized 0..1) & Lens Flare Center (Normalized 0..1)
-            faceRegion: { cx: 0.5, cy: 0.43, rx: 0.11, ry: 0.17, detected: false },
-            lensFlareCenter: { x: 0.5, y: 0.32 },
+            // Sun Flare Origin (Normalized 0..1) & Auto-Detected Lighting Scene
+            lensFlareCenter: { x: 0.68, y: 0.24 },
+            detectedLightingScene: 'soft',
 
-            // MediaPipe AI Vision (Face 478 + Pose 33 + Person Segmentation Mask + Clean BG Plate)
-            aiVision: {
-                loading: false,
-                ready: false,
-                faceLandmarker: null,
-                poseLandmarker: null,
-                imageSegmenter: null
-            },
-            aiLandmarks: {
-                face: null,
-                pose: null
-            },
-            aiPersonMask: null,
-            aiMaskWidth: 0,
-            aiMaskHeight: 0,
-            aiCleanBgData: null,
+            // Persistent Offscreen Render Cache (깜빡임 및 매 프레임 GC 할당 완벽 방지)
+            needsPixelRegrade: true,
+            _origCanvas: document.createElement('canvas'),
+            _gradedCanvas: document.createElement('canvas'),
+            _scratchCanvasA: document.createElement('canvas'),
+            _scratchCanvasB: document.createElement('canvas'),
 
             // Multi-Photo Library & Filmstrip Selector States
             photoLibrary: [],
             activePhotoId: null,
 
-            // Retouch (Blemish / Liquify) & Crop Tool States
-            activeTool: 'none',     // 'none' | 'blemish' | 'liquify' | 'crop'
+            // Retouch (Blemish / Liquify / Freeze Mask) & Crop Tool States
+            activeTool: 'none',     // 'none' | 'blemish' | 'liquify' | 'freeze_mask' | 'thaw_mask' | 'crop'
             blemishRadius: 22,
+            liquifyRadius: 52,
+            liquifyStrength: 50,
+            showFreezeMask: true,
+            freezeMaskData: null,   // Float32Array (workW * workH), 0.0=이동 허용 ~ 1.0=완전 보호(잠금)
+            freezeMaskW: 0,
+            freezeMaskH: 0,
             cropRatio: 'free',
             cropBox: { left: 10, top: 10, width: 80, height: 80 },
             editHistory: [],
@@ -2651,6 +2618,8 @@
                 meanL: 55, stdL: 22,
                 meanA: 0,  stdA: 10,
                 meanB: 0,  stdB: 12,
+                highMeanA: 0, highMeanB: 0,
+                shadMeanB: 0,
                 highlightClipRatio: 0.02,
                 shadowCrushRatio: 0.05,
                 avgSaturation: 0.35,
@@ -3042,39 +3011,8 @@
                 };
             }
 
-            // 2) 얼굴 & 피부 클러스터 중심 자동 탐색 (피부톤 슬라이더 & 턱선 성형용)
-            let sumSkinX = 0, sumSkinY = 0, skinWeightSum = 0;
-            for (let y = 0; y < workH; y += 2) {
-                for (let x = 0; x < workW; x += 2) {
-                    const idx = y * workW + x;
-                    const L = labBuf[idx * 3];
-                    const a = labBuf[idx * 3 + 1];
-                    const b = labBuf[idx * 3 + 2];
-                    if (L > 32 && L < 86 && a > 3.5 && a < 27 && b > 5.5 && b < 35) {
-                        // 상반신/중앙 가중치 부여
-                        const nx = x / workW;
-                        const ny = y / workH;
-                        const centerPrior = 1.0 - 0.45 * Math.hypot(nx - 0.5, ny - 0.45);
-                        const w = Math.max(0.1, centerPrior);
-                        sumSkinX += nx * w;
-                        sumSkinY += ny * w;
-                        skinWeightSum += w;
-                    }
-                }
-            }
-
-            const hasFace = stats.skinPixelRatio > 0.045 && skinWeightSum > 10;
-            if (hasFace) {
-                const cx = Math.max(0.2, Math.min(0.8, sumSkinX / skinWeightSum));
-                const cy = Math.max(0.2, Math.min(0.8, sumSkinY / skinWeightSum));
-                const estRadius = Math.max(0.09, Math.min(0.22, Math.sqrt(stats.skinPixelRatio) * 0.42));
-                state.faceRegion = {
-                    cx,
-                    cy,
-                    rx: estRadius * 0.85,
-                    ry: estRadius * 1.25,
-                    detected: true
-                };
+            // 2) 인물 피부 면적 비율 감지 (피부톤 보정 자동 기본값용)
+            if (stats.skinPixelRatio > 0.045) {
                 if (allowAutoSkin && state.params.skinRetouch === 0) {
                     state.params.skinRetouch = 35;
                 }
@@ -3083,7 +3021,6 @@
                     if (badge) badge.textContent = `인물 피부 감지 (${Math.round(stats.skinPixelRatio * 100)}%)`;
                 }
             } else {
-                state.faceRegion.detected = false;
                 if (!silentUI) {
                     const badge = document.getElementById('skinDetectBadge');
                     if (badge) badge.textContent = '풍경/일반 피사체';
@@ -3130,6 +3067,8 @@
             const labBuf = new Float32Array(numPixels * 3);
 
             let sumL = 0, sumA = 0, sumB = 0;
+            let highSumA = 0, highSumB = 0, highCount = 0;
+            let shadSumB = 0, shadCount = 0;
             let highClipCount = 0;
             let shadowCrushCount = 0;
             let sumSat = 0;
@@ -3148,6 +3087,15 @@
                 sumA += a;
                 sumB += bb;
 
+                if (L > 68) {
+                    highSumA += a;
+                    highSumB += bb;
+                    highCount++;
+                } else if (L < 36) {
+                    shadSumB += bb;
+                    shadCount++;
+                }
+
                 if (L > 86) highClipCount++;
                 if (L < 16) shadowCrushCount++;
 
@@ -3163,6 +3111,9 @@
             const meanL = sumL / numPixels;
             const meanA = sumA / numPixels;
             const meanB = sumB / numPixels;
+            const highMeanA = highCount > 20 ? highSumA / highCount : meanA;
+            const highMeanB = highCount > 20 ? highSumB / highCount : meanB;
+            const shadMeanB = shadCount > 20 ? shadSumB / shadCount : meanB;
 
             let varL = 0, varA = 0, varB = 0;
             for (let i = 0; i < numPixels; i++) {
@@ -3174,19 +3125,53 @@
                 varB += dB * dB;
             }
 
+            const stdL = Math.max(4.0, Math.sqrt(varL / numPixels));
             state.targetWorkLabBuffer = labBuf;
             state.targetStats = {
                 meanL,
-                stdL: Math.max(4.0, Math.sqrt(varL / numPixels)),
+                stdL,
                 meanA,
                 stdA: Math.max(2.0, Math.sqrt(varA / numPixels)),
                 meanB,
                 stdB: Math.max(2.0, Math.sqrt(varB / numPixels)),
+                highMeanA,
+                highMeanB,
+                shadMeanB,
                 highlightClipRatio: highClipCount / numPixels,
                 shadowCrushRatio: shadowCrushCount / numPixels,
                 avgSaturation: sumSat / numPixels,
                 skinPixelRatio: skinCount / numPixels
             };
+
+            // 촬영 광원 환경 자동 판별 (야간 / 노을 / 일출 / 한낮 직사광 / 부드러운 자연광)
+            let scene = 'soft';
+            if (meanL < 38 || shadowCrushCount / numPixels > 0.34) {
+                scene = 'night';
+            } else if ((highMeanB > 10.5 && meanB > 7.5) || (highMeanB > 14 && highMeanA > 1.5)) {
+                scene = 'sunset';
+            } else if (shadMeanB < 0.5 && (highMeanB > 3.0 || highMeanA > 2.0) && meanL >= 38 && meanL <= 72) {
+                scene = 'sunrise';
+            } else if ((meanL > 56 && stdL > 21) || highClipCount / numPixels > 0.14) {
+                scene = 'midday';
+            }
+            state.detectedLightingScene = scene;
+
+            // 원본 캐시 버퍼 미리 복사 (분할 비교 시 0.2ms 즉시 렌더링)
+            state._origCanvas.width = workW;
+            state._origCanvas.height = workH;
+            state._origCanvas.getContext('2d').putImageData(state.targetWorkOriginalData, 0, 0);
+
+            const sceneNameMap = {
+                midday: '한낮 직사광',
+                sunrise: '일출 · 여명',
+                sunset: '노을 · 골든아워',
+                night: '야간 · 저조도',
+                soft: '부드러운 자연광'
+            };
+            const sceneBadge = document.getElementById('detectedLightingBadge');
+            if (sceneBadge) {
+                sceneBadge.textContent = `감지: ${sceneNameMap[scene] || '자동 분석'}`;
+            }
 
             computeAutoFlatAndFaceProfile(workW, workH, state.targetStats, labBuf, state.exifDeviceTag, state.isRawSource, {
                 autoSetSkin: Boolean(options.autoSetSkin),
@@ -3199,8 +3184,11 @@
             const headerNameEl = document.getElementById('activePhotoHeaderName');
             if (headerNameEl) headerNameEl.textContent = labelName;
 
+            if (!options.keepFreezeMask || state.freezeMaskW !== workW || state.freezeMaskH !== workH) {
+                resetFreezeMaskBuffer(workW, workH);
+            }
             syncSlidersFromState();
-            updateFaceGuideDOM();
+            updateFreezeMaskVisibility();
             requestRender();
         }
 
@@ -3228,23 +3216,71 @@
             const isMonochrome = Boolean(activeAesthetic.monochrome);
             const aesStrength = p.aestheticIntensity / 100;
 
-            // 내부 상황 적응형 계수 (과노출/야간/강한 역광/원본 색온도 치우침 자동 보정)
+            // 시간대·광원 환경(한낮/일출/노을/야간/자연광)별 필름 적응 계수 산출
+            const activeScene = (p.lightingSceneMode && p.lightingSceneMode !== 'auto')
+                ? p.lightingSceneMode
+                : (state.detectedLightingScene || 'soft');
+
             const overExpRatio = Math.max(0, Math.min(1, (tar.meanL - 60) / 32));
             const underExpRatio = Math.max(0, Math.min(1, (44 - tar.meanL) / 28));
             const highContrastRatio = Math.max(0, Math.min(1, (tar.stdL - 24) / 16));
 
+            let sceneContrastAdj = 0;
+            let sceneShoulderAdj = 0;
+            let sceneShadowLiftAdj = 1.0;
+            let sceneCastCancelRatio = 0.16; // 노을/일출에서는 고유 빛 색감을 지우지 않도록 0에 가깝게 보호
+            let sceneHighWarmBoost = 0;
+            let sceneShadCoolBoost = 0;
+            let sceneSkyTealShift = 0;
+
+            if (activeScene === 'midday') {
+                // 한낮 강한 직사광: 쨍한 대비 완화 + 하이라이트 롤오프 강화 + 하늘 은은한 틸 + 하이라이트 온기 보강
+                sceneContrastAdj = -0.075 * aesStrength;
+                sceneShoulderAdj = 0.16;
+                sceneShadowLiftAdj = 1.15;
+                sceneCastCancelRatio = 0.14;
+                sceneHighWarmBoost = 6.5 * aesStrength;
+                sceneShadCoolBoost = 3.5 * aesStrength;
+                sceneSkyTealShift = 0.14 * aesStrength;
+            } else if (activeScene === 'sunset') {
+                // 노을·골든아워: 황금·로즈 색감 100% 보존 + 크리미한 태양 롤오프 + 암부 보색 깊이감
+                sceneContrastAdj = 0.02 * aesStrength;
+                sceneShoulderAdj = 0.14;
+                sceneShadowLiftAdj = 0.85;
+                sceneCastCancelRatio = 0.02;
+                sceneHighWarmBoost = 7.0 * aesStrength;
+                sceneShadCoolBoost = 4.5 * aesStrength;
+            } else if (activeScene === 'sunrise') {
+                // 일출·새벽 여명: 맑은 복숭아빛 지평선 + 푸른 새벽 그림자의 이중 색온도 보존
+                sceneContrastAdj = -0.03 * aesStrength;
+                sceneShoulderAdj = 0.10;
+                sceneShadowLiftAdj = 1.08;
+                sceneCastCancelRatio = 0.03;
+                sceneHighWarmBoost = 4.5 * aesStrength;
+                sceneShadCoolBoost = 5.5 * aesStrength;
+            } else if (activeScene === 'night') {
+                // 야간·실내 저조도: 밤하늘 블랙 밀도 유지(뿌연 들뜸 방지) + 조명 발색 보호
+                sceneContrastAdj = 0.03 * aesStrength;
+                sceneShoulderAdj = 0.06;
+                sceneShadowLiftAdj = 0.55;
+                sceneCastCancelRatio = 0.09;
+            } else {
+                // 흐림·실내 자연광: 입체감 살짝 보강
+                sceneContrastAdj = 0.035 * aesStrength;
+            }
+
             const guardExpScale = Math.max(0.30, 1.0 - overExpRatio * 0.68);
             const guardBloomScale = Math.max(0.40, 1.0 - Math.max(overExpRatio * 0.5, tar.highlightClipRatio * 1.35));
-            const adaptiveShadowRecovery = underExpRatio * 0.14 * aesStrength;
-            const adaptiveShoulderCompress = ((recipe.shoulderCompress || 0.24) + overExpRatio * 0.18 + highContrastRatio * 0.10) * aesStrength;
+            const adaptiveShadowRecovery = (underExpRatio * 0.12 + (activeScene === 'midday' ? highContrastRatio * 0.06 : 0)) * aesStrength;
+            const adaptiveShoulderCompress = ((recipe.shoulderCompress || 0.24) + overExpRatio * 0.18 + highContrastRatio * 0.10 + sceneShoulderAdj) * aesStrength;
 
-            // 실내 백열등이나 푸른 그늘 등 원본의 극단적인 캐스트를 중화해 어떤 사진에서도 일관된 필름 발색 유도
-            const autoCastNeutralTemp = -tar.meanB * 0.18 * aesStrength;
-            const autoCastNeutralTint = -tar.meanA * 0.14 * aesStrength;
+            // 노을/일출의 의도적 빛 색감은 보존하고, 극단적 캐스트만 환경에 맞게 절제 중화
+            const autoCastNeutralTemp = -tar.meanB * sceneCastCancelRatio * aesStrength;
+            const autoCastNeutralTint = -tar.meanA * (sceneCastCancelRatio * 0.8) * aesStrength;
 
             const effectiveExpLift = recipe.exposureLift * aesStrength * guardExpScale + adaptiveShadowRecovery;
-            const effectiveShadowFloor = recipe.shadowFloor * (p.airyLift / 50) * aesStrength * (1.0 - underExpRatio * 0.25);
-            const effectiveContrast = recipe.contrastCurve * aesStrength * (1.0 - highContrastRatio * 0.35);
+            const effectiveShadowFloor = recipe.shadowFloor * (p.airyLift / 50) * aesStrength * sceneShadowLiftAdj * (1.0 - underExpRatio * 0.22);
+            const effectiveContrast = recipe.contrastCurve * aesStrength * (1.0 - highContrastRatio * 0.35) + sceneContrastAdj;
             const effectivePastelDesat = recipe.pastelDesat * aesStrength;
             const effectiveTintStrength = recipe.tintStrength * aesStrength;
             const effectiveBloom = (p.dreamBloom / 100) * aesStrength * guardBloomScale * 0.62;
@@ -3494,11 +3530,26 @@
                         b += microDelta;
                     }
 
-                    // 6. 상황 적응형 색온도/색조 시프트
+                    // 6. 상황 적응형 색온도/색조 시프트 + 시간대별(한낮·일출·노을) 명암 색분리 보강
                     if (!isMonochrome) {
                         r += (aesTemp + aesTint * 0.4) * skinProtect;
                         g -= (aesTint * 0.6) * skinProtect;
                         b -= (aesTemp - aesTint * 0.4) * skinProtect;
+
+                        if (sceneHighWarmBoost > 0 || sceneShadCoolBoost > 0) {
+                            const sLum = Math.max(0, Math.min(1, (0.299 * r + 0.587 * g + 0.114 * b) / 255));
+                            const hiW = Math.pow(sLum, 1.55) * skinProtect;
+                            const shW = Math.pow(1 - sLum, 2.0);
+                            r += sceneHighWarmBoost * hiW - sceneShadCoolBoost * 0.45 * shW;
+                            g += sceneHighWarmBoost * 0.35 * hiW + sceneShadCoolBoost * 0.15 * shW;
+                            b -= sceneHighWarmBoost * 0.55 * hiW - sceneShadCoolBoost * shW;
+                        }
+                        // 한낮 직사광 시 쨍한 하늘 파랑을 필름 특유의 부드러운 아쿠아-틸로 미세 시프트
+                        if (sceneSkyTealShift > 0 && b > r + 14 && b > g) {
+                            const skyW = Math.min(1, (b - Math.max(r, g)) / 80) * sceneSkyTealShift;
+                            g += skyW * 16;
+                            b -= skyW * 6;
+                        }
                     }
 
                     // 7. 스플릿 토닝 (하이라이트 & 섀도우 필름 색조 주입)
@@ -3796,17 +3847,29 @@
         }
 
         /**************************************************************************
-         * 7. MAIN CANVAS RENDERING & HISTOGRAM VISUALIZATION
+         * 7. MAIN CANVAS RENDERING & HISTOGRAM VISUALIZATION (ZERO-FLICKER ENGINE)
          **************************************************************************/
         let renderPending = false;
+        let compositePending = false;
+
         function requestRender() {
+            state.needsPixelRegrade = true;
             if (!renderPending) {
                 renderPending = true;
                 requestAnimationFrame(renderWorkspace);
             }
         }
 
-        // 인스타 레퍼런스 기반 깨진 UV 유리 파편 · 프리즘 하프 반사 · 프랙탈 분열 · 아나모픽 · 6각 별빛 광학 엔진
+        // 비교 슬라이더·원본 보기 전환 시 픽셀 재연산 없이 즉시 0.2ms 합성 (깜빡임 제로)
+        function requestCompositeOnly() {
+            if (renderPending) return;
+            if (!compositePending) {
+                compositePending = true;
+                requestAnimationFrame(compositeWorkspaceView);
+            }
+        }
+
+        // 실전 카메라 광학 렌즈 필터 6종 (블랙 미스트 · 화이트 미스트 · 빈티지 플레어 · 아나모픽 · 크로스 별빛 · CPL 편광)
         function applyBrokenLensOpticsToCanvas(targetCanvas) {
             const mode = state.params.lensFilterMode;
             const intensity = (state.params.lensFilterIntensity || 0) / 100;
@@ -3819,28 +3882,70 @@
             const dy = Math.sin(rad);
             const cx = state.lensFlareCenter.x * w;
             const cy = state.lensFlareCenter.y * h;
-            const maxDim = Math.max(w, h);
+            const minDim = Math.min(w, h);
+            const ctx = targetCanvas.getContext('2d');
 
-            const snap = document.createElement('canvas');
-            snap.width = w;
-            snap.height = h;
-            snap.getContext('2d').drawImage(targetCanvas, 0, 0);
+            // 6) CPL 원편광 필터: 하늘 파란색 심화 · 수면/나뭇잎 표면 반사광 억제
+            if (mode === 'cpl') {
+                const polStrength = intensity * (0.55 + 0.45 * Math.abs(Math.cos(rad)));
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const d = imgData.data;
+                for (let i = 0; i < d.length; i += 4) {
+                    let r = d[i], g = d[i + 1], b = d[i + 2];
+                    const maxC = Math.max(r, g, b);
+                    const minC = Math.min(r, g, b);
+                    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                    const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
 
-            // 하이라이트 광원 레이어 추출 (프리즘 색수차 · 아나모픽 · 별빛 공용)
-            const extractHighlightLayer = (threshold = 188) => {
-                const bw = Math.max(32, Math.round(w * 0.25));
-                const bh = Math.max(32, Math.round(h * 0.25));
-                const hiCanvas = document.createElement('canvas');
-                hiCanvas.width = bw;
-                hiCanvas.height = bh;
+                    // 하늘/바다 블루-시안 영역: 명도를 묵직하게 낮추고 깊은 청색 채도 강화
+                    if (b > r + 8 && b >= g * 0.92 && lum > 0.24) {
+                        const skyWeight = Math.min(1, (b - r) / 72) * Math.min(1, lum * 1.4) * polStrength;
+                        const darken = 1.0 - skyWeight * 0.22;
+                        r *= darken * (1.0 - skyWeight * 0.10);
+                        g *= darken * (1.0 - skyWeight * 0.03);
+                        b = Math.min(255, b * (1.0 - skyWeight * 0.06) + skyWeight * 10);
+                    }
+                    // 초록 나뭇잎/수풀 표면 반사광 억제: 들뜬 하얀 반사를 빼고 짙은 엽록소 색감 복원
+                    else if (g > r + 4 && g > b + 6) {
+                        const leafW = Math.min(1, (g - Math.max(r, b)) / 65) * polStrength;
+                        r *= (1.0 - leafW * 0.14);
+                        g *= (1.0 - leafW * 0.05);
+                        b *= (1.0 - leafW * 0.16);
+                    }
+                    // 밝은 수면/유리 반사광(고명도 저채도) 미세 억제 및 대비 강화
+                    if (lum > 0.58 && sat < 0.24) {
+                        const glareW = ((lum - 0.58) / 0.42) * (1 - sat / 0.24) * polStrength * 0.16;
+                        r *= (1.0 - glareW);
+                        g *= (1.0 - glareW);
+                        b *= (1.0 - glareW);
+                    }
+
+                    d[i]     = r < 0 ? 0 : (r > 255 ? 255 : r);
+                    d[i + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+                    d[i + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+                }
+                ctx.putImageData(imgData, 0, 0);
+                return;
+            }
+
+            // 재사용 가능한 저해상도 하이라이트 추출 버퍼
+            const extractLumaDiffusionLayer = (threshold, gamma, scaleRatio = 0.25) => {
+                const bw = Math.max(32, Math.round(w * scaleRatio));
+                const bh = Math.max(32, Math.round(h * scaleRatio));
+                const hiCanvas = state._scratchCanvasA;
+                if (hiCanvas.width !== bw || hiCanvas.height !== bh) {
+                    hiCanvas.width = bw;
+                    hiCanvas.height = bh;
+                }
                 const hCtx = hiCanvas.getContext('2d');
-                hCtx.drawImage(snap, 0, 0, bw, bh);
+                hCtx.clearRect(0, 0, bw, bh);
+                hCtx.drawImage(targetCanvas, 0, 0, bw, bh);
                 const imgData = hCtx.getImageData(0, 0, bw, bh);
                 const d = imgData.data;
                 const denom = Math.max(1, 255 - threshold);
                 for (let i = 0; i < d.length; i += 4) {
                     const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                    const keep = lum > threshold ? Math.pow((lum - threshold) / denom, 1.35) : 0;
+                    const keep = lum > threshold ? Math.pow((lum - threshold) / denom, gamma) : 0;
                     d[i] *= keep;
                     d[i + 1] *= keep;
                     d[i + 2] *= keep;
@@ -3849,194 +3954,125 @@
                 return hiCanvas;
             };
 
-            const ctx = targetCanvas.getContext('2d');
             ctx.save();
 
-            if (mode === 'cracked') {
-                // 1) 깨진 UV 유리 파편: 6개 방사형 다각형 파편마다 개별 굴절 + 가장자리 블러 + 유리 금 빛반사
-                const shardCount = 6;
-                const innerR = Math.min(w, h) * (0.26 - intensity * 0.07);
-                const outerR = maxDim * 1.45;
-                const shardAngles = [];
-                for (let s = 0; s < shardCount; s++) {
-                    shardAngles.push(rad + (s / shardCount) * Math.PI * 2 + Math.sin(s * 2.3) * 0.22);
-                }
-
-                const shardLayer = document.createElement('canvas');
-                shardLayer.width = w;
-                shardLayer.height = h;
-                const sCtx = shardLayer.getContext('2d');
-
-                for (let s = 0; s < shardCount; s++) {
-                    const a0 = shardAngles[s];
-                    const a1 = shardAngles[(s + 1) % shardCount] + (s === shardCount - 1 ? Math.PI * 2 : 0);
-                    const midA = (a0 + a1) * 0.5;
-                    const shiftDist = w * (0.014 + (s % 3) * 0.009) * intensity;
-                    const zoomFacet = 1.0 + (0.025 + (s % 2) * 0.02) * intensity;
-
-                    sCtx.save();
-                    sCtx.beginPath();
-                    sCtx.moveTo(cx + Math.cos(a0) * innerR, cy + Math.sin(a0) * innerR);
-                    sCtx.lineTo(cx + Math.cos(a0) * outerR, cy + Math.sin(a0) * outerR);
-                    sCtx.lineTo(cx + Math.cos(a1) * outerR, cy + Math.sin(a1) * outerR);
-                    sCtx.lineTo(cx + Math.cos(a1) * innerR, cy + Math.sin(a1) * innerR);
-                    sCtx.closePath();
-                    sCtx.clip();
-
-                    sCtx.filter = `blur(${Math.max(1, Math.round(w * 0.004 * intensity))}px)`;
-                    sCtx.translate(cx + Math.cos(midA) * shiftDist, cy + Math.sin(midA) * shiftDist);
-                    sCtx.scale(zoomFacet, zoomFacet);
-                    sCtx.drawImage(snap, -cx, -cy);
-                    sCtx.restore();
-                }
-
-                // 중앙 피사체 원형 투명 보호 마스크 (부드러운 경계 전환)
-                const clearGrad = sCtx.createRadialGradient(cx, cy, innerR * 0.85, cx, cy, innerR * 2.15);
-                clearGrad.addColorStop(0, 'rgba(0,0,0,1)');
-                clearGrad.addColorStop(0.55, 'rgba(0,0,0,0.45)');
-                clearGrad.addColorStop(1, 'rgba(0,0,0,0)');
-                sCtx.globalCompositeOperation = 'destination-out';
-                sCtx.fillStyle = clearGrad;
-                sCtx.fillRect(0, 0, w, h);
-
-                ctx.globalAlpha = 0.78 * intensity;
-                ctx.drawImage(shardLayer, 0, 0);
-
-                // 깨진 유리 금(Fracture Edge)의 은은한 빛 산란선 + 무지개 미세 굴절
+            if (mode === 'black_mist') {
+                // 1) 블랙 미스트 (Black Pro-Mist): 암부/블랙 대비는 유지하고 밝은 광원·하이라이트만 2단 시네마틱 할레이션
+                const hiLayer = extractLumaDiffusionLayer(168, 1.55, 0.26);
                 ctx.globalCompositeOperation = 'screen';
-                for (let s = 0; s < shardCount; s++) {
-                    const a = shardAngles[s];
-                    const xStart = cx + Math.cos(a) * (innerR * 1.05);
-                    const yStart = cy + Math.sin(a) * (innerR * 1.05);
-                    const xEnd = cx + Math.cos(a) * outerR;
-                    const yEnd = cy + Math.sin(a) * outerR;
 
-                    const lineGrad = ctx.createLinearGradient(xStart, yStart, xStart + Math.cos(a) * w * 0.45, yStart + Math.sin(a) * w * 0.45);
-                    lineGrad.addColorStop(0, 'rgba(255,255,255,0)');
-                    lineGrad.addColorStop(0.25, `rgba(255,250,240,${0.32 * intensity})`);
-                    lineGrad.addColorStop(0.7, `rgba(180,230,255,${0.18 * intensity})`);
-                    lineGrad.addColorStop(1, 'rgba(255,255,255,0)');
+                // Tight Core Halo (광원 바로 주변의 매끄러운 링 확산)
+                ctx.filter = `blur(${Math.max(3, Math.round(minDim * 0.009))}px)`;
+                ctx.globalAlpha = 0.54 * intensity;
+                ctx.drawImage(hiLayer, 0, 0, w, h);
 
-                    ctx.strokeStyle = lineGrad;
-                    ctx.lineWidth = Math.max(1.5, w * 0.0022);
+                // Wide Atmospheric Halation (멀리까지 은은하게 퍼지는 시네마 글로우)
+                ctx.filter = `blur(${Math.max(10, Math.round(minDim * 0.028))}px)`;
+                ctx.globalAlpha = 0.42 * intensity;
+                ctx.drawImage(hiLayer, 0, 0, w, h);
+
+                // 피부 하이라이트 및 날카로운 디지털 엣지 미세 완화 (섀도우 보존)
+                ctx.filter = `blur(${Math.max(2, Math.round(minDim * 0.004))}px)`;
+                ctx.globalAlpha = 0.16 * intensity;
+                ctx.drawImage(hiLayer, 0, 0, w, h);
+
+            } else if (mode === 'white_mist') {
+                // 2) 화이트 미스트 (Allure / White Diffusion): 하이라이트+중간톤 광범위 확산 + 은은한 크림빛 암부 리프트
+                const midHiLayer = extractLumaDiffusionLayer(88, 1.15, 0.26);
+                ctx.globalCompositeOperation = 'screen';
+
+                // Broad Milky Diffusion
+                ctx.filter = `blur(${Math.max(7, Math.round(minDim * 0.018))}px)`;
+                ctx.globalAlpha = 0.42 * intensity;
+                ctx.drawImage(midHiLayer, 0, 0, w, h);
+
+                // Dreamy Wide Veil
+                ctx.filter = `blur(${Math.max(16, Math.round(minDim * 0.040))}px)`;
+                ctx.globalAlpha = 0.34 * intensity;
+                ctx.drawImage(midHiLayer, 0, 0, w, h);
+
+                // 섀도우 블랙을 살짝 들어올리는 화이트 미스트 고유의 크리미 베일
+                ctx.filter = 'none';
+                ctx.globalAlpha = 1.0;
+                ctx.fillStyle = `rgba(252, 248, 242, ${(0.12 * intensity).toFixed(3)})`;
+                ctx.fillRect(0, 0, w, h);
+
+            } else if (mode === 'sun_flare') {
+                // 3) 빈티지 렌즈 플레어: 드래그한 광원 중심의 따뜻한 베일링 글레어 + 광축 반대편 멀티 코팅 고스트 링
+                ctx.globalCompositeOperation = 'screen';
+
+                // A. 광원 주변 따뜻한 역광 베일링 글레어 (실제 역광 시 대비 하락 및 온기 재현)
+                const glareR = Math.max(w, h) * (0.48 + intensity * 0.24);
+                const sunGrad = ctx.createRadialGradient(cx, cy, minDim * 0.01, cx, cy, glareR);
+                sunGrad.addColorStop(0, `rgba(255, 250, 236, ${(0.82 * intensity).toFixed(3)})`);
+                sunGrad.addColorStop(0.14, `rgba(255, 224, 174, ${(0.52 * intensity).toFixed(3)})`);
+                sunGrad.addColorStop(0.42, `rgba(255, 178, 118, ${(0.22 * intensity).toFixed(3)})`);
+                sunGrad.addColorStop(0.75, `rgba(244, 134, 112, ${(0.07 * intensity).toFixed(3)})`);
+                sunGrad.addColorStop(1, 'rgba(255, 160, 100, 0)');
+                ctx.fillStyle = sunGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // B. 미세한 빈티지 빛줄기(Sun Rays)
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(rad);
+                for (let k = 0; k < 8; k++) {
+                    const rayA = (k / 8) * Math.PI * 2;
+                    const rayLen = glareR * (k % 2 === 0 ? 0.52 : 0.34);
+                    const rg = ctx.createLinearGradient(0, 0, Math.cos(rayA) * rayLen, Math.sin(rayA) * rayLen);
+                    rg.addColorStop(0, `rgba(255, 245, 220, ${(0.28 * intensity).toFixed(3)})`);
+                    rg.addColorStop(1, 'rgba(255, 210, 150, 0)');
+                    ctx.strokeStyle = rg;
+                    ctx.lineWidth = Math.max(2, minDim * (k % 2 === 0 ? 0.012 : 0.006));
                     ctx.beginPath();
-                    ctx.moveTo(xStart, yStart);
-                    ctx.lineTo(xEnd, yEnd);
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(Math.cos(rayA) * rayLen, Math.sin(rayA) * rayLen);
                     ctx.stroke();
                 }
+                ctx.restore();
 
-                // 외곽 하이라이트 은은한 빛망울 보강
-                const hiLayer = extractHighlightLayer(195);
-                ctx.filter = `blur(${Math.max(4, Math.round(w * 0.01))}px)`;
-                ctx.globalAlpha = 0.36 * intensity;
-                ctx.drawImage(hiLayer, dx * w * 0.018 * intensity, dy * w * 0.018 * intensity, w, h);
-
-            } else if (mode === 'prism') {
-                // 2) 핸드헬드 삼각 프리즘 반사: 한쪽 가장자리 반투명 거울 반사 베일 + 5색 무지개 광원 분산
-                const mirrorLayer = document.createElement('canvas');
-                mirrorLayer.width = w;
-                mirrorLayer.height = h;
-                const mCtx = mirrorLayer.getContext('2d');
-
-                mCtx.save();
-                mCtx.filter = `blur(${Math.max(4, Math.round(w * 0.012 * intensity))}px)`;
-                mCtx.translate(w, 0);
-                mCtx.scale(-1, 1);
-                mCtx.drawImage(snap, -dx * w * 0.06 * intensity, dy * h * 0.05 * intensity);
-                mCtx.restore();
-
-                // 지정 각도 방향의 한쪽 측면에만 몽환적으로 스며드는 프리즘 반사 마스크
-                const veilGrad = mCtx.createLinearGradient(
-                    cx - dx * w * 0.55, cy - dy * h * 0.55,
-                    cx + dx * w * 0.55, cy + dy * h * 0.55
-                );
-                veilGrad.addColorStop(0, 'rgba(0,0,0,1)');
-                veilGrad.addColorStop(0.55, 'rgba(0,0,0,0.85)');
-                veilGrad.addColorStop(1, 'rgba(0,0,0,0)');
-                mCtx.globalCompositeOperation = 'destination-out';
-                mCtx.fillStyle = veilGrad;
-                mCtx.fillRect(0, 0, w, h);
-
-                ctx.globalCompositeOperation = 'screen';
-                ctx.globalAlpha = 0.52 * intensity;
-                ctx.drawImage(mirrorLayer, 0, 0);
-
-                // 5색 무지개 스펙트럼 분산 (R / O / G / C / B)
-                const hiCanvas = extractHighlightLayer(185);
-                const bw = hiCanvas.width;
-                const bh = hiCanvas.height;
-                const disp = w * 0.036 * intensity;
-                const spectrum = [
-                    { color: '#ff477e', mult: 0.8 },
-                    { color: '#ffb703', mult: 1.2 },
-                    { color: '#4dffc3', mult: 1.6 },
-                    { color: '#38bdf8', mult: 2.0 },
-                    { color: '#818cf8', mult: 2.4 }
+                // C. 광학 축(광원 -> 화면 중앙 -> 반대편)을 따라 배치되는 렌즈 내부 반사 고스트 오브 & 무지개 코팅 링
+                const axisX = w * 0.5 - cx;
+                const axisY = h * 0.5 - cy;
+                const ghosts = [
+                    { t: 0.45, r: 0.045, fill: 'rgba(255, 210, 155, 0.22)', ring: null },
+                    { t: 0.85, r: 0.024, fill: 'rgba(130, 230, 220, 0.20)', ring: null },
+                    { t: 1.28, r: 0.075, fill: 'rgba(255, 175, 145, 0.12)', ring: 'rgba(255, 220, 170, 0.20)' },
+                    { t: 1.72, r: 0.042, fill: 'rgba(190, 155, 255, 0.16)', ring: 'rgba(140, 220, 255, 0.18)' },
+                    { t: 2.12, r: 0.115, fill: 'rgba(255, 185, 125, 0.08)', ring: 'rgba(255, 190, 140, 0.22)' }
                 ];
-                const tintCanvas = document.createElement('canvas');
-                tintCanvas.width = bw;
-                tintCanvas.height = bh;
-                const tCtx = tintCanvas.getContext('2d');
-
-                ctx.filter = `blur(${Math.max(4, Math.round(w * 0.008))}px)`;
-                spectrum.forEach(sp => {
-                    tCtx.globalCompositeOperation = 'source-over';
-                    tCtx.clearRect(0, 0, bw, bh);
-                    tCtx.drawImage(hiCanvas, 0, 0);
-                    tCtx.globalCompositeOperation = 'source-in';
-                    tCtx.fillStyle = sp.color;
-                    tCtx.fillRect(0, 0, bw, bh);
-
-                    ctx.globalAlpha = 0.42 * intensity;
-                    ctx.drawImage(tintCanvas, dx * disp * sp.mult, dy * disp * sp.mult, w, h);
+                ctx.filter = `blur(${Math.max(2, Math.round(minDim * 0.005))}px)`;
+                ghosts.forEach(g => {
+                    const gx = cx + axisX * g.t;
+                    const gy = cy + axisY * g.t;
+                    const gr = minDim * g.r * (0.75 + intensity * 0.45);
+                    ctx.globalAlpha = intensity;
+                    ctx.fillStyle = g.fill;
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (g.ring) {
+                        ctx.strokeStyle = g.ring;
+                        ctx.lineWidth = Math.max(1.5, gr * 0.09);
+                        ctx.beginPath();
+                        ctx.arc(gx, gy, gr * 0.94, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
                 });
-
-            } else if (mode === 'split_prism') {
-                // 3) 인스타 프랙탈 분열 (Split Diopter / Subtle Kaleidoscope): 양방향 다중 잔상 + 중앙 선명 보호
-                const ghostLayer = document.createElement('canvas');
-                ghostLayer.width = w;
-                ghostLayer.height = h;
-                const gCtx = ghostLayer.getContext('2d');
-
-                const shifts = [-2, -1, 1, 2];
-                shifts.forEach((step) => {
-                    const dist = step * w * 0.038 * intensity;
-                    gCtx.save();
-                    gCtx.filter = `blur(${Math.max(1, Math.round(Math.abs(step) * w * 0.003 * intensity))}px)`;
-                    gCtx.globalAlpha = step === 1 || step === -1 ? 0.55 : 0.32;
-                    gCtx.drawImage(snap, dx * dist, dy * dist);
-                    gCtx.restore();
-                });
-
-                // 중앙 피사체 보호 (선형 띠 형태 마스크)
-                const perpX = -dy;
-                const perpY = dx;
-                const bandGrad = gCtx.createLinearGradient(
-                    cx - perpX * w * 0.42, cy - perpY * h * 0.42,
-                    cx + perpX * w * 0.42, cy + perpY * h * 0.42
-                );
-                bandGrad.addColorStop(0, 'rgba(0,0,0,0)');
-                bandGrad.addColorStop(0.32, 'rgba(0,0,0,0.85)');
-                bandGrad.addColorStop(0.5, 'rgba(0,0,0,1)');
-                bandGrad.addColorStop(0.68, 'rgba(0,0,0,0.85)');
-                bandGrad.addColorStop(1, 'rgba(0,0,0,0)');
-                gCtx.globalCompositeOperation = 'destination-out';
-                gCtx.fillStyle = bandGrad;
-                gCtx.fillRect(0, 0, w, h);
-
-                ctx.globalCompositeOperation = 'screen';
-                ctx.globalAlpha = 0.68 * intensity;
-                ctx.drawImage(ghostLayer, 0, 0);
 
             } else if (mode === 'anamorphic') {
-                // 4) 시네마 아나모픽 블루 코팅 빛줄기 스트릭
-                const hiCanvas = extractHighlightLayer(195);
+                // 4) 시네마 아나모픽 블루 코팅 스트릭 (광원 수평/각도 확산)
+                const hiCanvas = extractLumaDiffusionLayer(192, 1.45, 0.25);
                 const bw = hiCanvas.width;
                 const bh = hiCanvas.height;
-                const blueTint = document.createElement('canvas');
-                blueTint.width = bw;
-                blueTint.height = bh;
+                const blueTint = state._scratchCanvasB;
+                if (blueTint.width !== bw || blueTint.height !== bh) {
+                    blueTint.width = bw;
+                    blueTint.height = bh;
+                }
                 const bCtx = blueTint.getContext('2d');
+                bCtx.globalCompositeOperation = 'source-over';
+                bCtx.clearRect(0, 0, bw, bh);
                 bCtx.drawImage(hiCanvas, 0, 0);
                 bCtx.globalCompositeOperation = 'source-in';
                 bCtx.fillStyle = '#60a5fa';
@@ -4050,13 +4086,13 @@
                     const falloff = 1 - Math.abs(step) / 6.2;
                     ctx.globalAlpha = 0.42 * intensity * falloff;
                     ctx.drawImage(blueTint, dx * dist, dy * dist, w, h);
-                    ctx.globalAlpha = 0.25 * intensity * falloff;
-                    ctx.drawImage(hiCanvas, dx * dist * 0.6, dy * dist * 0.6, w, h);
+                    ctx.globalAlpha = 0.24 * intensity * falloff;
+                    ctx.drawImage(hiCanvas, dx * dist * 0.58, dy * dist * 0.58, w, h);
                 }
 
             } else if (mode === 'starburst') {
-                // 5) 6갈래 크로스 별빛 회절 (바다 윤슬 · 야간 조명 특화)
-                const hiCanvas = extractHighlightLayer(202);
+                // 5) 6갈래 크로스 별빛 회절 (바다 윤슬 · 야간 점광원 특화)
+                const hiCanvas = extractLumaDiffusionLayer(202, 1.5, 0.25);
                 ctx.globalCompositeOperation = 'screen';
                 ctx.filter = `blur(${Math.max(1, Math.round(w * 0.0025))}px)`;
                 const angles = [rad, rad + Math.PI / 3, rad + (Math.PI * 2) / 3];
@@ -4076,439 +4112,116 @@
         }
 
         // =========================================================================
-        // MediaPipe AI Vision (Face 478 + Pose 33 + Selfie Segmenter 배경 분리)
+        // 보호 마스크 (Freeze Mask) 버퍼 관리 및 오버레이 시각화
         // =========================================================================
-        async function ensureMediaPipeModelsLoaded() {
-            if (state.aiVision.ready) return true;
-            if (state.aiVision.loading) return false;
-
-            const statusEl = document.getElementById('aiVisionStatusText');
-            state.aiVision.loading = true;
-            if (statusEl) statusEl.textContent = 'AI 얼굴·체형·배경 분리 엔진 로딩 중... (최초 1회 약 2~3초)';
-
-            try {
-                const visionMod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/vision_bundle.mjs');
-                const { FilesetResolver, FaceLandmarker, PoseLandmarker, ImageSegmenter } = visionMod;
-                const wasmFileset = await FilesetResolver.forVisionTasks(
-                    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/wasm'
-                );
-
-                const createWithFallback = async (creator, modelUrl, extraOpts = {}) => {
-                    try {
-                        return await creator.createFromOptions(wasmFileset, {
-                            baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' },
-                            runningMode: 'IMAGE',
-                            ...extraOpts
-                        });
-                    } catch (gpuErr) {
-                        return await creator.createFromOptions(wasmFileset, {
-                            baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
-                            runningMode: 'IMAGE',
-                            ...extraOpts
-                        });
-                    }
-                };
-
-                const [faceLM, poseLM, segModel] = await Promise.all([
-                    createWithFallback(
-                        FaceLandmarker,
-                        'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-                        { numFaces: 1 }
-                    ),
-                    createWithFallback(
-                        PoseLandmarker,
-                        'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
-                        { numPoses: 1 }
-                    ),
-                    createWithFallback(
-                        ImageSegmenter,
-                        'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
-                        { outputConfidenceMasks: true, outputCategoryMask: false }
-                    )
-                ]);
-
-                state.aiVision.faceLandmarker = faceLM;
-                state.aiVision.poseLandmarker = poseLM;
-                state.aiVision.imageSegmenter = segModel;
-                state.aiVision.ready = true;
-                state.aiVision.loading = false;
-                return true;
-            } catch (err) {
-                state.aiVision.loading = false;
-                if (statusEl) statusEl.textContent = 'AI 모델 로드 실패 (GitHub Pages/HTTPS 환경에서 자동 작동 · 수동 가이드 사용 가능)';
-                return false;
+        function resetFreezeMaskBuffer(w, h) {
+            state.freezeMaskW = w;
+            state.freezeMaskH = h;
+            state.freezeMaskData = new Float32Array(w * h);
+            const overlay = document.getElementById('freezeMaskOverlayCanvas');
+            if (overlay) {
+                overlay.width = w;
+                overlay.height = h;
+                overlay.getContext('2d').clearRect(0, 0, w, h);
             }
         }
 
-        // 인물 실루엣 뒤편을 좌우 배경 픽셀로 수평 외삽해 '휘어지지 않는 클린 배경판' 생성
-        function buildCleanBackgroundPlate(rgbaData, maskArr, w, h) {
-            const clean = new Uint8ClampedArray(rgbaData);
-            const leftX = new Int32Array(w);
-            const rightX = new Int32Array(w);
-
-            for (let y = 0; y < h; y++) {
-                const rowOff = y * w;
-                let lastBg = -1;
-                for (let x = 0; x < w; x++) {
-                    if (maskArr[rowOff + x] < 0.14) lastBg = x;
-                    leftX[x] = lastBg;
-                }
-                let nextBg = -1;
-                for (let x = w - 1; x >= 0; x--) {
-                    if (maskArr[rowOff + x] < 0.14) nextBg = x;
-                    rightX[x] = nextBg;
-                }
-
-                for (let x = 0; x < w; x++) {
-                    if (maskArr[rowOff + x] < 0.14) continue;
-                    const lx = leftX[x];
-                    const rx = rightX[x];
-                    const dstIdx = (rowOff + x) * 4;
-
-                    if (lx >= 0 && rx >= 0) {
-                        const dl = x - lx;
-                        const dr = rx - x;
-                        const t = dl / (dl + dr);
-                        const lIdx = (rowOff + lx) * 4;
-                        const rIdx = (rowOff + rx) * 4;
-                        clean[dstIdx]     = Math.round(rgbaData[lIdx]     * (1 - t) + rgbaData[rIdx]     * t);
-                        clean[dstIdx + 1] = Math.round(rgbaData[lIdx + 1] * (1 - t) + rgbaData[rIdx + 1] * t);
-                        clean[dstIdx + 2] = Math.round(rgbaData[lIdx + 2] * (1 - t) + rgbaData[rIdx + 2] * t);
-                    } else if (lx >= 0) {
-                        const lIdx = (rowOff + lx) * 4;
-                        clean[dstIdx] = rgbaData[lIdx];
-                        clean[dstIdx + 1] = rgbaData[lIdx + 1];
-                        clean[dstIdx + 2] = rgbaData[lIdx + 2];
-                    } else if (rx >= 0) {
-                        const rIdx = (rowOff + rx) * 4;
-                        clean[dstIdx] = rgbaData[rIdx];
-                        clean[dstIdx + 1] = rgbaData[rIdx + 1];
-                        clean[dstIdx + 2] = rgbaData[rIdx + 2];
-                    }
-                }
-            }
-            return clean;
+        function updateFreezeMaskVisibility() {
+            const overlay = document.getElementById('freezeMaskOverlayCanvas');
+            if (!overlay) return;
+            const isLiquifyContext = ['liquify', 'freeze_mask', 'thaw_mask'].includes(state.activeTool)
+                || state.activeRightTab === 'portrait';
+            const shouldShow = Boolean(state.showFreezeMask) && isLiquifyContext;
+            overlay.classList.toggle('hidden', !shouldShow);
         }
 
-        async function runAiPortraitAnalysis(showNotice = false) {
-            if (!state.targetWorkCanvas || !state.targetWorkCanvas.width) return;
-            const statusEl = document.getElementById('aiVisionStatusText');
+        function renderFreezeMaskOverlayRegion(x0, y0, x1, y1) {
+            const overlay = document.getElementById('freezeMaskOverlayCanvas');
+            if (!overlay || !state.freezeMaskData) return;
+            const w = state.freezeMaskW;
+            const h = state.freezeMaskH;
+            if (overlay.width !== w || overlay.height !== h) {
+                overlay.width = w;
+                overlay.height = h;
+            }
+            const rw = x1 - x0 + 1;
+            const rh = y1 - y0 + 1;
+            if (rw <= 0 || rh <= 0) return;
 
-            const ok = await ensureMediaPipeModelsLoaded();
-            if (!ok) return;
+            const ctx = overlay.getContext('2d');
+            const imgData = ctx.createImageData(rw, rh);
+            const dst = imgData.data;
+            const mask = state.freezeMaskData;
 
-            if (statusEl) statusEl.textContent = '얼굴(478점)·체형(33점)·인물 마스크 분석 중...';
-
-            const w = state.targetWorkCanvas.width;
-            const h = state.targetWorkCanvas.height;
-            state.aiLandmarks.face = null;
-            state.aiLandmarks.pose = null;
-            state.aiPersonMask = null;
-            state.aiCleanBgData = null;
-
-            // 1) Face 478 Landmarks 추출
-            try {
-                const faceRes = state.aiVision.faceLandmarker.detect(state.targetWorkCanvas);
-                if (faceRes.faceLandmarks && faceRes.faceLandmarks.length > 0) {
-                    const lm = faceRes.faceLandmarks[0];
-                    state.aiLandmarks.face = lm;
-
-                    let minX = 1, maxX = 0, minY = 1, maxY = 0;
-                    for (const pt of lm) {
-                        if (pt.x < minX) minX = pt.x;
-                        if (pt.x > maxX) maxX = pt.x;
-                        if (pt.y < minY) minY = pt.y;
-                        if (pt.y > maxY) maxY = pt.y;
-                    }
-                    state.faceRegion = {
-                        cx: (minX + maxX) * 0.5,
-                        cy: (minY + maxY) * 0.5,
-                        rx: Math.max(0.05, (maxX - minX) * 0.52),
-                        ry: Math.max(0.07, (maxY - minY) * 0.54),
-                        detected: true
-                    };
-                }
-            } catch (e) {}
-
-            // 2) Pose 33 Landmarks 추출
-            try {
-                const poseRes = state.aiVision.poseLandmarker.detect(state.targetWorkCanvas);
-                if (poseRes.landmarks && poseRes.landmarks.length > 0) {
-                    state.aiLandmarks.pose = poseRes.landmarks[0];
-                }
-            } catch (e) {}
-
-            // 3) Person Segmentation Mask 추출 & 배경 휘어짐 방지 클린 배경판 생성
-            try {
-                const segRes = state.aiVision.imageSegmenter.segment(state.targetWorkCanvas);
-                if (segRes.confidenceMasks && segRes.confidenceMasks.length > 0) {
-                    const maskObj = segRes.confidenceMasks[0];
-                    const rawMask = maskObj.getAsFloat32Array();
-                    const mw = maskObj.width || w;
-                    const mh = maskObj.height || h;
-
-                    const copiedMask = new Float32Array(w * h);
-                    for (let y = 0; y < h; y++) {
-                        const sy = Math.min(mh - 1, Math.floor((y / h) * mh));
-                        for (let x = 0; x < w; x++) {
-                            const sx = Math.min(mw - 1, Math.floor((x / w) * mw));
-                            copiedMask[y * w + x] = rawMask[sy * mw + sx];
-                        }
-                    }
-
-                    // 얼굴 또는 상체 중심 좌표를 샘플링해 마스크 극성(인물=1, 배경=0) 자동 보정
-                    let probeX = Math.round(state.faceRegion.cx * (w - 1));
-                    let probeY = Math.round(state.faceRegion.cy * (h - 1));
-                    if (state.aiLandmarks.pose) {
-                        const s11 = state.aiLandmarks.pose[11];
-                        const s12 = state.aiLandmarks.pose[12];
-                        if (s11 && s12) {
-                            probeX = Math.max(0, Math.min(w - 1, Math.round(((s11.x + s12.x) * 0.5) * w)));
-                            probeY = Math.max(0, Math.min(h - 1, Math.round(((s11.y + s12.y) * 0.5) * h)));
-                        }
-                    }
-                    if (copiedMask[probeY * w + probeX] < 0.45) {
-                        for (let i = 0; i < copiedMask.length; i++) copiedMask[i] = 1.0 - copiedMask[i];
-                    }
-
-                    state.aiPersonMask = copiedMask;
-                    state.aiMaskWidth = w;
-                    state.aiMaskHeight = h;
-                }
-                if (typeof segRes.close === 'function') segRes.close();
-            } catch (e) {}
-
-            const fOk = Boolean(state.aiLandmarks.face);
-            const pOk = Boolean(state.aiLandmarks.pose);
-            const mOk = Boolean(state.aiPersonMask);
-
-            if (statusEl) {
-                if (fOk || pOk) {
-                    const tags = [];
-                    if (fOk) tags.push('얼굴 478점');
-                    if (pOk) tags.push('체형 33점');
-                    if (mOk) tags.push('배경 보호 마스크');
-                    statusEl.textContent = `인식 완료: ${tags.join(' · ')}`;
-                } else {
-                    statusEl.textContent = '인물이 감지되지 않았습니다 (수동 가이드 이동 가능)';
+            for (let y = 0; y < rh; y++) {
+                const rowOff = (y0 + y) * w + x0;
+                for (let x = 0; x < rw; x++) {
+                    const m = mask[rowOff + x];
+                    if (m <= 0.01) continue;
+                    const p = (y * rw + x) * 4;
+                    dst[p]     = 244;
+                    dst[p + 1] = 63;
+                    dst[p + 2] = 94;
+                    dst[p + 3] = Math.round(m * 118); // 반투명 루비 레드 보호막 표시
                 }
             }
-
-            updateFaceGuideDOM();
-            requestRender();
-            if (showNotice) {
-                showToast(fOk || pOk ? 'AI 얼굴·체형 및 배경 보호 마스크 인식이 완료되었습니다!' : '사진에서 명확한 인물을 찾지 못했습니다.');
-            }
+            ctx.putImageData(imgData, x0, y0);
         }
 
-        // 얼굴(478점)·체형(33점) 통합 윤곽 성형 + 인물 분리 기반 배경 휘어짐 방지 엔진
-        function applyFaceSculptToCanvas(targetCanvas) {
-            const jaw = (state.params.jawlineSlim || 0) / 100;
-            const scaleAmt = (state.params.faceScale || 0) / 100;
-            const cheek = (state.params.cheekboneSlim || 0) / 100;
-            const eyeAmt = (state.params.eyeScale || 0) / 100;
-            const waist = (state.params.waistSlim || 0) / 100;
-            const shoulder = (state.params.shoulderSlim || 0) / 100;
-            const legAmt = (state.params.legLengthen || 0) / 100;
+        function paintFreezeMaskStroke(nx0, ny0, nx1, ny1, isErase = false) {
+            if (!state.freezeMaskData || !state.freezeMaskW) return;
+            const w = state.freezeMaskW;
+            const h = state.freezeMaskH;
+            const r = Math.max(6, state.liquifyRadius);
+            const rSq = r * r;
 
-            if (jaw === 0 && scaleAmt === 0 && cheek === 0 && eyeAmt === 0 && waist === 0 && shoulder === 0 && legAmt === 0) {
-                return;
-            }
+            const ax = nx0 * w, ay = ny0 * h;
+            const bx = nx1 * w, by = ny1 * h;
+            const dist = Math.hypot(bx - ax, by - ay);
+            const steps = Math.max(1, Math.ceil(dist / Math.max(2, r * 0.22)));
 
-            const w = targetCanvas.width;
-            const h = targetCanvas.height;
-            const ctx = targetCanvas.getContext('2d');
-            const srcData = ctx.getImageData(0, 0, w, h);
-            const dstData = ctx.createImageData(w, h);
-            const src = srcData.data;
-            const dst = dstData.data;
-            dst.set(src);
+            const minX = Math.max(0, Math.floor(Math.min(ax, bx) - r - 1));
+            const maxX = Math.min(w - 1, Math.ceil(Math.max(ax, bx) + r + 1));
+            const minY = Math.max(0, Math.floor(Math.min(ay, by) - r - 1));
+            const maxY = Math.min(h - 1, Math.ceil(Math.max(ay, by) + r + 1));
 
-            // 배경 휘어짐 방지 마스크 & 클린 배경판 준비 (원본/프리뷰 해상도 자동 매핑)
-            const useAntiBgWarp = Boolean(state.params.preventBgWarp) && Boolean(state.aiPersonMask);
-            let activeMask = null;
-            let cleanBg = null;
-            if (useAntiBgWarp) {
-                if (state.aiMaskWidth === w && state.aiMaskHeight === h) {
-                    activeMask = state.aiPersonMask;
-                } else {
-                    activeMask = new Float32Array(w * h);
-                    for (let y = 0; y < h; y++) {
-                        const my = Math.min(state.aiMaskHeight - 1, Math.floor((y / h) * state.aiMaskHeight));
-                        for (let x = 0; x < w; x++) {
-                            const mx = Math.min(state.aiMaskWidth - 1, Math.floor((x / w) * state.aiMaskWidth));
-                            activeMask[y * w + x] = state.aiPersonMask[my * state.aiMaskWidth + mx];
+            const mask = state.freezeMaskData;
+            for (let s = 0; s <= steps; s++) {
+                const t = s / steps;
+                const cx = ax + (bx - ax) * t;
+                const cy = ay + (by - ay) * t;
+
+                const sx0 = Math.max(0, Math.floor(cx - r));
+                const sx1 = Math.min(w - 1, Math.ceil(cx + r));
+                const sy0 = Math.max(0, Math.floor(cy - r));
+                const sy1 = Math.min(h - 1, Math.ceil(cy + r));
+
+                for (let y = sy0; y <= sy1; y++) {
+                    const dy = y - cy;
+                    const rowOff = y * w;
+                    for (let x = sx0; x <= sx1; x++) {
+                        const dx = x - cx;
+                        const dSq = dx * dx + dy * dy;
+                        if (dSq >= rSq) continue;
+
+                        // 안쪽 68%는 완전 1.0 고정, 바깥 32%는 부드러운 페더링으로 경계선 찢어짐 방지
+                        const norm = Math.sqrt(dSq) / r;
+                        const brushVal = norm <= 0.68
+                            ? 1.0
+                            : 0.5 * (1.0 + Math.cos(Math.PI * ((norm - 0.68) / 0.32)));
+
+                        const idx = rowOff + x;
+                        if (isErase) {
+                            mask[idx] = Math.max(0, mask[idx] - brushVal * 0.9);
+                        } else {
+                            mask[idx] = Math.min(1, Math.max(mask[idx], brushVal));
                         }
                     }
                 }
-                cleanBg = buildCleanBackgroundPlate(src, activeMask, w, h);
             }
 
-            // 1) 얼굴 기준 좌표 (MediaPipe 478점 우선 사용, 미감지 시 가이드 원 사용)
-            const faceLm = state.aiLandmarks.face;
-            const fcx = state.faceRegion.cx * w;
-            const fcy = state.faceRegion.cy * h;
-            const frx = Math.max(24, state.faceRegion.rx * w * 1.38);
-            const fry = Math.max(32, state.faceRegion.ry * h * 1.38);
-
-            let leftEye = null, rightEye = null, eyeRadius = frx * 0.24;
-            if (faceLm && faceLm.length >= 468) {
-                const l1 = faceLm[33], l2 = faceLm[133];
-                const r1 = faceLm[362], r2 = faceLm[263];
-                leftEye = { x: ((l1.x + l2.x) * 0.5) * w, y: ((l1.y + l2.y) * 0.5) * h };
-                rightEye = { x: ((r1.x + r2.x) * 0.5) * w, y: ((r1.y + r2.y) * 0.5) * h };
-                eyeRadius = Math.max(10, Math.hypot((l2.x - l1.x) * w, (l2.y - l1.y) * h) * 0.85);
-            }
-
-            // 2) 체형 관절 좌표 (MediaPipe Pose 33점)
-            const pose = state.aiLandmarks.pose;
-            let shMid = null, shRx = 0, shRy = 0;
-            let waistMid = null, waistRx = 0, waistRy = 0;
-            let hipY = h * 0.56;
-            if (pose && pose.length >= 29) {
-                const s11 = pose[11], s12 = pose[12];
-                const h23 = pose[23], h24 = pose[24];
-                if (s11 && s12 && h23 && h24) {
-                    const sCx = ((s11.x + s12.x) * 0.5) * w;
-                    const sCy = ((s11.y + s12.y) * 0.5) * h;
-                    const sSpan = Math.max(24, Math.abs(s11.x - s12.x) * w);
-                    const hCx = ((h23.x + h24.x) * 0.5) * w;
-                    const hCy = ((h23.y + h24.y) * 0.5) * h;
-                    const hSpan = Math.max(24, Math.abs(h23.x - h24.x) * w);
-                    const torsoH = Math.max(30, Math.abs(hCy - sCy));
-
-                    shMid = { x: sCx, y: sCy };
-                    shRx = sSpan * 0.95;
-                    shRy = torsoH * 0.45;
-
-                    waistMid = { x: sCx * 0.45 + hCx * 0.55, y: sCy * 0.42 + hCy * 0.58 };
-                    waistRx = Math.max(sSpan, hSpan) * 0.95;
-                    waistRy = torsoH * 0.65;
-                    hipY = hCy;
-                }
-            }
-
-            const sampleMask = (sx, sy) => {
-                const mx = Math.max(0, Math.min(w - 1, Math.round(sx)));
-                const my = Math.max(0, Math.min(h - 1, Math.round(sy)));
-                return activeMask[my * w + mx];
-            };
-
-            for (let y = 1; y < h - 1; y++) {
-                for (let x = 1; x < w - 1; x++) {
-                    let srcX = x;
-                    let srcY = y;
-                    let touched = false;
-
-                    // [A] 얼굴 크기 · 턱선 V라인 · 옆광대 변형
-                    if (scaleAmt !== 0 || jaw > 0 || cheek > 0) {
-                        const dxN = (x - fcx) / frx;
-                        const dyN = (y - fcy) / fry;
-                        const rSq = dxN * dxN + dyN * dyN;
-                        if (rSq < 1.35) {
-                            touched = true;
-                            const falloff = Math.pow(Math.max(0, 1 - rSq / 1.35), 2.0);
-                            if (scaleAmt !== 0) {
-                                const sFac = 1.0 - scaleAmt * 0.22 * falloff;
-                                srcX = fcx + (srcX - fcx) / sFac;
-                                srcY = fcy + (srcY - fcy) / sFac;
-                            }
-                            if (jaw > 0 && dyN > -0.05) {
-                                const jawBand = Math.sin(Math.min(1, (dyN + 0.05) / 1.15) * Math.PI);
-                                srcX += (x - fcx) * jaw * 0.20 * jawBand * falloff;
-                            }
-                            if (cheek > 0 && dyN > -0.35 && dyN < 0.25) {
-                                const cheekBand = Math.cos(((dyN + 0.05) / 0.3) * (Math.PI * 0.5));
-                                srcX += (x - fcx) * cheek * 0.15 * Math.max(0, cheekBand) * falloff;
-                            }
-                        }
-                    }
-
-                    // [B] 눈 크기 미세 보정 (양쪽 눈동자 중심 방사형 확대)
-                    if (eyeAmt > 0 && leftEye && rightEye) {
-                        for (const eye of [leftEye, rightEye]) {
-                            const ex = x - eye.x;
-                            const ey = y - eye.y;
-                            const dSq = ex * ex + ey * ey;
-                            const erSq = eyeRadius * eyeRadius;
-                            if (dSq < erSq) {
-                                touched = true;
-                                const f = Math.pow(1 - dSq / erSq, 1.8) * eyeAmt * 0.22;
-                                srcX -= ex * f;
-                                srcY -= ey * f;
-                            }
-                        }
-                    }
-
-                    // [C] 체형 허리 슬림 (Pose 33점 기반)
-                    if (waist > 0 && waistMid) {
-                        const wxN = (x - waistMid.x) / waistRx;
-                        const wyN = (y - waistMid.y) / waistRy;
-                        const wRSq = wxN * wxN + wyN * wyN;
-                        if (wRSq < 1.15) {
-                            touched = true;
-                            const wFall = Math.pow(Math.max(0, 1 - wRSq / 1.15), 2.0);
-                            srcX += (x - waistMid.x) * waist * 0.24 * wFall;
-                        }
-                    }
-
-                    // [D] 체형 어깨 너비 조절 (양수=여리하게 축소, 음수=넓히기)
-                    if (shoulder !== 0 && shMid) {
-                        const sxN = (x - shMid.x) / shRx;
-                        const syN = (y - shMid.y) / shRy;
-                        const sRSq = sxN * sxN + syN * syN;
-                        if (sRSq < 1.2) {
-                            touched = true;
-                            const sFall = Math.pow(Math.max(0, 1 - sRSq / 1.2), 2.0);
-                            srcX += (x - shMid.x) * shoulder * 0.26 * sFall;
-                        }
-                    }
-
-                    // [E] 다리 길이 비율 보정 (골반선 아래 부드러운 세로 신장)
-                    if (legAmt > 0 && y > hipY) {
-                        touched = true;
-                        const legSpan = Math.max(1, h - hipY);
-                        const rel = (y - hipY) / legSpan;
-                        const stretch = legAmt * 0.14;
-                        const mappedRel = Math.pow(rel, 1.0 + stretch * 0.65);
-                        srcY = hipY + mappedRel * legSpan;
-                    }
-
-                    if (!touched) continue;
-
-                    const sx0 = Math.max(0, Math.min(w - 2, Math.floor(srcX)));
-                    const sy0 = Math.max(0, Math.min(h - 2, Math.floor(srcY)));
-                    const fx = srcX - sx0;
-                    const fy = srcY - sy0;
-
-                    const i00 = (sy0 * w + sx0) * 4;
-                    const i10 = i00 + 4;
-                    const i01 = i00 + w * 4;
-                    const i11 = i01 + 4;
-                    const dIdx = (y * w + x) * 4;
-
-                    let fgR = (src[i00]     * (1 - fx) + src[i10]     * fx) * (1 - fy) + (src[i01]     * (1 - fx) + src[i11]     * fx) * fy;
-                    let fgG = (src[i00 + 1] * (1 - fx) + src[i10 + 1] * fx) * (1 - fy) + (src[i01 + 1] * (1 - fx) + src[i11 + 1] * fx) * fy;
-                    let fgB = (src[i00 + 2] * (1 - fx) + src[i10 + 2] * fx) * (1 - fy) + (src[i01 + 2] * (1 - fx) + src[i11 + 2] * fx) * fy;
-
-                    // 배경 휘어짐 방지 합성: 윤곽 축소 구간에서 배경은 변형되지 않은 클린 배경판으로 보호
-                    if (useAntiBgWarp && legAmt === 0) {
-                        const warpedPersonAlpha = sampleMask(srcX, srcY);
-                        const bgR = cleanBg[dIdx];
-                        const bgG = cleanBg[dIdx + 1];
-                        const bgB = cleanBg[dIdx + 2];
-                        dst[dIdx]     = Math.round(fgR * warpedPersonAlpha + bgR * (1 - warpedPersonAlpha));
-                        dst[dIdx + 1] = Math.round(fgG * warpedPersonAlpha + bgG * (1 - warpedPersonAlpha));
-                        dst[dIdx + 2] = Math.round(fgB * warpedPersonAlpha + bgB * (1 - warpedPersonAlpha));
-                    } else {
-                        dst[dIdx]     = Math.round(fgR);
-                        dst[dIdx + 1] = Math.round(fgG);
-                        dst[dIdx + 2] = Math.round(fgB);
-                    }
-                }
-            }
-
-            ctx.putImageData(dstData, 0, 0);
+            renderFreezeMaskOverlayRegion(minX, minY, maxX, maxY);
+            updateFreezeMaskVisibility();
         }
 
         // 수평 미세 회전 (Straighten) 및 자동 모서리 크롭 변환
@@ -4537,6 +4250,50 @@
             return out;
         }
 
+        function compositeWorkspaceView() {
+            compositePending = false;
+            if (!state.targetWorkOriginalData || !state._gradedCanvas.width) return;
+
+            const workW = state.targetWorkCanvas.width;
+            const workH = state.targetWorkCanvas.height;
+            const mainCanvas = document.getElementById('mainCanvas');
+            const splitOverlay = document.getElementById('splitOverlay');
+
+            // 실제 해상도가 달라진 경우에만 canvas 크기와 화면 맞춤 재계산 (슬라이더 이동 중 흔들림 완전 차단)
+            const sizeChanged = mainCanvas.width !== workW || mainCanvas.height !== workH;
+            if (sizeChanged) {
+                mainCanvas.width = workW;
+                mainCanvas.height = workH;
+            }
+            const mCtx = mainCanvas.getContext('2d');
+
+            if (state.isHoldingOriginal || state.viewMode === 'original') {
+                splitOverlay.classList.add('hidden');
+                mCtx.drawImage(state._origCanvas, 0, 0);
+            } else if (state.viewMode === 'after' || state.activeTool !== 'none') {
+                splitOverlay.classList.add('hidden');
+                mCtx.drawImage(state._gradedCanvas, 0, 0);
+            } else {
+                splitOverlay.classList.remove('hidden');
+                const splitX = Math.round(workW * state.splitPos);
+
+                mCtx.drawImage(state._gradedCanvas, 0, 0);
+
+                mCtx.save();
+                mCtx.beginPath();
+                mCtx.rect(0, 0, splitX, workH);
+                mCtx.clip();
+                mCtx.drawImage(state._origCanvas, 0, 0);
+                mCtx.restore();
+
+                document.getElementById('splitLine').style.left = `${state.splitPos * 100}%`;
+            }
+
+            if (sizeChanged || !mainCanvas.style.width) {
+                fitCanvasToWorkspace();
+            }
+        }
+
         function renderWorkspace() {
             renderPending = false;
             if (!state.targetWorkOriginalData) return;
@@ -4545,63 +4302,42 @@
             const workW = state.targetWorkCanvas.width;
             const workH = state.targetWorkCanvas.height;
 
-            processImageBuffer(
-                state.targetWorkOriginalData.data,
-                state.targetWorkGradedData.data,
-                workW,
-                workH,
-                state.targetWorkLabBuffer,
-                state.targetWorkBloomData
-            );
-
-            const mainCanvas = document.getElementById('mainCanvas');
-            const splitOverlay = document.getElementById('splitOverlay');
-
-            const origTemp = document.createElement('canvas');
-            origTemp.width = workW;
-            origTemp.height = workH;
-            origTemp.getContext('2d').putImageData(state.targetWorkOriginalData, 0, 0);
-
-            let gradedTemp = document.createElement('canvas');
-            gradedTemp.width = workW;
-            gradedTemp.height = workH;
-            gradedTemp.getContext('2d').putImageData(state.targetWorkGradedData, 0, 0);
-
-            // 얼굴·턱선 윤곽 성형 + 깨진 렌즈/프리즘 광학 + 수평 미세 회전 실시간 반영
-            applyFaceSculptToCanvas(gradedTemp);
-            applyBrokenLensOpticsToCanvas(gradedTemp);
-            if (state.params.straightenAngle !== 0) {
-                gradedTemp = renderStraightenedCanvas(gradedTemp, state.params.straightenAngle);
+            if (state._origCanvas.width !== workW || state._origCanvas.height !== workH) {
+                state._origCanvas.width = workW;
+                state._origCanvas.height = workH;
+                state._origCanvas.getContext('2d').putImageData(state.targetWorkOriginalData, 0, 0);
             }
 
-            mainCanvas.width = workW;
-            mainCanvas.height = workH;
-            const mCtx = mainCanvas.getContext('2d');
+            if (state.needsPixelRegrade) {
+                processImageBuffer(
+                    state.targetWorkOriginalData.data,
+                    state.targetWorkGradedData.data,
+                    workW,
+                    workH,
+                    state.targetWorkLabBuffer,
+                    state.targetWorkBloomData
+                );
 
-            if (state.isHoldingOriginal || state.viewMode === 'original') {
-                splitOverlay.classList.add('hidden');
-                mCtx.drawImage(origTemp, 0, 0);
-            } else if (state.viewMode === 'after' || state.activeTool !== 'none') {
-                splitOverlay.classList.add('hidden');
-                mCtx.drawImage(gradedTemp, 0, 0);
-            } else {
-                splitOverlay.classList.remove('hidden');
-                const splitX = Math.round(workW * state.splitPos);
+                if (state._gradedCanvas.width !== workW || state._gradedCanvas.height !== workH) {
+                    state._gradedCanvas.width = workW;
+                    state._gradedCanvas.height = workH;
+                }
+                const gCtx = state._gradedCanvas.getContext('2d');
+                gCtx.putImageData(state.targetWorkGradedData, 0, 0);
 
-                mCtx.drawImage(gradedTemp, 0, 0);
+                // 광학 렌즈 필터(미스트·플레어·CPL) + 수평 미세 회전 반영
+                applyBrokenLensOpticsToCanvas(state._gradedCanvas);
+                if (state.params.straightenAngle !== 0) {
+                    const rotated = renderStraightenedCanvas(state._gradedCanvas, state.params.straightenAngle);
+                    gCtx.clearRect(0, 0, workW, workH);
+                    gCtx.drawImage(rotated, 0, 0);
+                }
 
-                mCtx.save();
-                mCtx.beginPath();
-                mCtx.rect(0, 0, splitX, workH);
-                mCtx.clip();
-                mCtx.drawImage(origTemp, 0, 0);
-                mCtx.restore();
-
-                document.getElementById('splitLine').style.left = `${state.splitPos * 100}%`;
+                state.needsPixelRegrade = false;
+                renderHistogram(state.targetWorkGradedData.data);
             }
 
-            fitCanvasToWorkspace();
-            renderHistogram(state.targetWorkGradedData.data);
+            compositeWorkspaceView();
 
             const dt = Math.max(1, Math.round(performance.now() - t0));
             document.getElementById('renderTimeLabel').textContent = `실시간 처리: ${dt} ms`;
@@ -4612,12 +4348,18 @@
             const mainCanvas = document.getElementById('mainCanvas');
             if (!container || !mainCanvas.width) return;
 
-            const availW = container.clientWidth - 36;
-            const availH = container.clientHeight - 36;
+            const style = window.getComputedStyle(container);
+            const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+            const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+
+            const availW = Math.max(120, container.clientWidth - padX - 8);
+            const availH = Math.max(120, container.clientHeight - padY - 8);
             const ratio = Math.min(availW / mainCanvas.width, availH / mainCanvas.height, 1);
 
-            mainCanvas.style.width = `${Math.floor(mainCanvas.width * ratio)}px`;
-            mainCanvas.style.height = `${Math.floor(mainCanvas.height * ratio)}px`;
+            const targetW = `${Math.floor(mainCanvas.width * ratio)}px`;
+            const targetH = `${Math.floor(mainCanvas.height * ratio)}px`;
+            if (mainCanvas.style.width !== targetW) mainCanvas.style.width = targetW;
+            if (mainCanvas.style.height !== targetH) mainCanvas.style.height = targetH;
         }
 
         function renderHistogram(rgbaData) {
@@ -4700,13 +4442,6 @@
             { key: 'matchStrength',       sliderId: 'sliderMatchStrength',       labelId: 'valMatchStrength',       suffix: '%' },
             { key: 'preserveLum',         sliderId: 'sliderPreserveLum',         labelId: 'valPreserveLum',         suffix: '%' },
             { key: 'skinRetouch',         sliderId: 'sliderSkinRetouch',         labelId: 'valSkinRetouch',         suffix: '%' },
-            { key: 'jawlineSlim',         sliderId: 'sliderJawlineSlim',         labelId: 'valJawlineSlim',         suffix: '' },
-            { key: 'faceScale',           sliderId: 'sliderFaceScale',           labelId: 'valFaceScale',           suffix: '' },
-            { key: 'cheekboneSlim',       sliderId: 'sliderCheekboneSlim',       labelId: 'valCheekboneSlim',       suffix: '' },
-            { key: 'eyeScale',            sliderId: 'sliderEyeScale',            labelId: 'valEyeScale',            suffix: '' },
-            { key: 'waistSlim',           sliderId: 'sliderWaistSlim',           labelId: 'valWaistSlim',           suffix: '' },
-            { key: 'shoulderSlim',        sliderId: 'sliderShoulderSlim',        labelId: 'valShoulderSlim',        suffix: '' },
-            { key: 'legLengthen',         sliderId: 'sliderLegLengthen',         labelId: 'valLegLengthen',         suffix: '' },
             { key: 'lensFilterIntensity', sliderId: 'sliderLensFilterIntensity', labelId: 'valLensFilterIntensity', suffix: '%' },
             { key: 'lensFilterAngle',     sliderId: 'sliderLensFilterAngle',     labelId: 'valLensFilterAngle',     suffix: '°' },
             { key: 'straightenAngle',     sliderId: 'sliderStraightenAngle',     labelId: 'valStraightenAngle',     suffix: '°' },
@@ -4815,16 +4550,16 @@
         }
 
         function syncSlidersFromState() {
-            const unsignedKeys = ['vignette', 'grain', 'grainSize', 'jawlineSlim', 'cheekboneSlim', 'eyeScale', 'waistSlim', 'legLengthen'];
+            const unsignedKeys = ['vignette', 'grain', 'grainSize'];
             syncHslSlidersUI();
-            const chkBgWarp = document.getElementById('chkPreventBgWarp');
-            if (chkBgWarp) chkBgWarp.checked = Boolean(state.params.preventBgWarp);
             SLIDER_MAP.forEach(item => {
                 const slider = document.getElementById(item.sliderId);
                 const label = document.getElementById(item.labelId);
                 if (!slider || !label) return;
                 const val = state.params[item.key];
-                slider.value = val;
+                if (document.activeElement !== slider) {
+                    slider.value = val;
+                }
                 const sign = (val > 0 && item.suffix === '' && !unsignedKeys.includes(item.key)) ? '+' : '';
                 label.textContent = `${sign}${val}${item.suffix}`;
             });
@@ -5019,22 +4754,39 @@
                 showToast('필름·감성 슬라이더가 기본값으로 복원되었습니다.');
             });
 
+            // 광원 환경 적응 버튼(자동/한낮/일출/노을/야간) 이벤트
+            document.querySelectorAll('.light-mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.params.lightingSceneMode = btn.getAttribute('data-light-mode');
+                    document.querySelectorAll('.light-mode-btn').forEach(b => {
+                        b.className = 'light-mode-btn py-1 rounded text-[10px] font-medium bg-studio-850 text-slate-400 hover:text-white transition whitespace-nowrap';
+                    });
+                    btn.className = 'light-mode-btn py-1 rounded text-[10px] font-bold bg-indigo-600 text-white transition whitespace-nowrap';
+                    requestRender();
+                });
+            });
+
             document.getElementById('btnMagicAestheticClick').addEventListener('click', () => {
                 const tar = state.targetStats;
+                const scene = state.params.lightingSceneMode !== 'auto'
+                    ? state.params.lightingSceneMode
+                    : (state.detectedLightingScene || 'soft');
                 let recommendedId = 'portra_400';
 
-                if (tar.meanL < 38) {
+                if (scene === 'night') {
                     recommendedId = 'cinestill_800t';
-                } else if (tar.meanB < -4) {
-                    recommendedId = 'japanese_clear';
+                } else if (scene === 'sunset') {
+                    recommendedId = tar.skinPixelRatio > 0.14 ? 'fuji_nostalgic_neg' : 'kodak_gold_200';
+                } else if (scene === 'sunrise') {
+                    recommendedId = 'tokyo_morning_mist';
+                } else if (scene === 'midday') {
+                    recommendedId = tar.skinPixelRatio > 0.14 ? 'portra_400' : 'fuji_classic_neg';
                 } else if (tar.skinPixelRatio > 0.14) {
-                    recommendedId = 'portra_400';
-                } else if (tar.meanA < -3) {
-                    recommendedId = 'fuji_pro_400h';
-                } else if (tar.meanB > 10) {
-                    recommendedId = 'kodak_gold_200';
+                    recommendedId = 'fuji_reala_ace';
+                } else if (tar.meanB < -4) {
+                    recommendedId = 'japanese_serene';
                 } else {
-                    recommendedId = 'airy_pastel';
+                    recommendedId = 'gr3_positive';
                 }
 
                 state.filmCategoryFilter = 'all';
@@ -5125,28 +4877,32 @@
             const splitHandle = document.getElementById('splitHandle');
             let isDraggingSplit = false;
 
+            const mainCanvas = document.getElementById('mainCanvas');
             function updateSplitFromClientX(clientX) {
-                const rect = canvasStage.getBoundingClientRect();
+                const rect = mainCanvas.getBoundingClientRect();
                 if (rect.width <= 0) return;
                 const relX = (clientX - rect.left) / rect.width;
                 state.splitPos = Math.max(0.03, Math.min(0.97, relX));
-                requestRender();
+                requestCompositeOnly();
             }
 
             splitHandle.addEventListener('mousedown', (e) => {
                 if (state.activeTool !== 'none') return;
                 isDraggingSplit = true;
                 e.preventDefault();
+                e.stopPropagation();
             });
             canvasStage.addEventListener('mousedown', (e) => {
-                if (state.activeTool !== 'none') return;
+                if (state.activeTool !== 'none' || e.button !== 0) return;
                 if (state.viewMode === 'split') {
+                    e.preventDefault();
                     isDraggingSplit = true;
                     updateSplitFromClientX(e.clientX);
                 }
             });
             window.addEventListener('mousemove', (e) => {
                 if (isDraggingSplit) {
+                    e.preventDefault();
                     updateSplitFromClientX(e.clientX);
                 }
             });
@@ -5155,20 +4911,25 @@
             });
 
             splitHandle.addEventListener('touchstart', (e) => {
+                if (state.activeTool !== 'none') return;
                 isDraggingSplit = true;
+                e.preventDefault();
                 e.stopPropagation();
-            }, { passive: true });
+            }, { passive: false });
             canvasStage.addEventListener('touchstart', (e) => {
+                if (state.activeTool !== 'none') return;
                 if (state.viewMode === 'split' && e.touches.length === 1) {
+                    e.preventDefault();
                     isDraggingSplit = true;
                     updateSplitFromClientX(e.touches[0].clientX);
                 }
-            }, { passive: true });
+            }, { passive: false });
             window.addEventListener('touchmove', (e) => {
                 if (isDraggingSplit && e.touches.length === 1) {
+                    e.preventDefault();
                     updateSplitFromClientX(e.touches[0].clientX);
                 }
-            }, { passive: true });
+            }, { passive: false });
             window.addEventListener('touchend', () => {
                 isDraggingSplit = false;
             });
@@ -5180,13 +4941,13 @@
                         b.className = 'view-mode-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-white transition flex items-center gap-1';
                     });
                     btn.className = 'view-mode-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-indigo-600 text-white transition flex items-center gap-1';
-                    requestRender();
+                    requestCompositeOnly();
                 });
             });
 
             const holdBtn = document.getElementById('btnHoldOriginal');
-            const startHold = () => { state.isHoldingOriginal = true; requestRender(); };
-            const endHold = () => { state.isHoldingOriginal = false; requestRender(); };
+            const startHold = () => { state.isHoldingOriginal = true; requestCompositeOnly(); };
+            const endHold = () => { state.isHoldingOriginal = false; requestCompositeOnly(); };
             holdBtn.addEventListener('mousedown', startHold);
             holdBtn.addEventListener('mouseup', endHold);
             holdBtn.addEventListener('mouseleave', endHold);
@@ -5466,17 +5227,12 @@
 
             const isFirstVisit = !target.savedParams;
             state.editHistory = [];
-            state.aiLandmarks = { face: null, pose: null };
-            state.aiPersonMask = null;
             document.getElementById('btnUndoWork').disabled = true;
             loadTargetFromCanvas(target.canvas, target.name, {
                 isRaw: target.isRaw,
                 deviceTag: target.deviceTag,
                 autoSetSkin: isFirstVisit && !keepLook
             });
-            if (state.activeRightTab === 'portrait') {
-                runAiPortraitAnalysis(false);
-            }
             renderPhotoFilmstrip();
         }
 
@@ -5532,11 +5288,8 @@
             }
         }
 
-        // 얼굴·체형 성형 및 수평 기울기 등 사진 고유 구도값은 설정 복사/일괄 적용에서 자동 제외
-        const RECIPE_EXCLUDE_KEYS = [
-            'jawlineSlim', 'faceScale', 'cheekboneSlim', 'eyeScale',
-            'waistSlim', 'shoulderSlim', 'legLengthen', 'straightenAngle'
-        ];
+        // 수평 기울기 등 사진 고유 구도값은 설정 복사/일괄 적용에서 자동 제외
+        const RECIPE_EXCLUDE_KEYS = ['straightenAngle'];
 
         function extractTransferableParams(srcParams) {
             const copy = JSON.parse(JSON.stringify(srcParams));
@@ -6214,7 +5967,6 @@
             workGraded.width = state.targetWorkCanvas.width;
             workGraded.height = state.targetWorkCanvas.height;
             workGraded.getContext('2d').putImageData(state.targetWorkGradedData, 0, 0);
-            applyFaceSculptToCanvas(workGraded);
             applyBrokenLensOpticsToCanvas(workGraded);
             if (state.params.straightenAngle !== 0) {
                 workGraded = renderStraightenedCanvas(workGraded, state.params.straightenAngle);
@@ -6304,9 +6056,6 @@
             processImageBuffer(srcData.data, dstData.data, fullW, fullH, null, fullBloomData);
             outCtx.putImageData(dstData, 0, 0);
 
-            if (allowFaceSculpt) {
-                applyFaceSculptToCanvas(outCanvas);
-            }
             applyBrokenLensOpticsToCanvas(outCanvas);
             if (state.params.straightenAngle !== 0) {
                 outCanvas = renderStraightenedCanvas(outCanvas, state.params.straightenAngle);
@@ -6386,7 +6135,6 @@
             const backupParams = JSON.parse(JSON.stringify(state.params));
             const backupStats = { ...state.targetStats };
             const backupFlat = { ...state.autoFlatProfile };
-            const backupFace = { ...state.faceRegion };
             const backupRaw = state.isRawSource;
             const backupDev = state.exifDeviceTag;
 
@@ -6481,7 +6229,6 @@
                 state.params = backupParams;
                 state.targetStats = backupStats;
                 state.autoFlatProfile = backupFlat;
-                state.faceRegion = backupFace;
                 state.isRawSource = backupRaw;
                 state.exifDeviceTag = backupDev;
                 syncSlidersFromState();
@@ -6612,7 +6359,7 @@
             if (state.editHistory.length === 0) return;
             const prevCanvas = state.editHistory.pop();
             document.getElementById('btnUndoWork').disabled = state.editHistory.length === 0;
-            loadTargetFromCanvas(prevCanvas, state.targetLabelName);
+            loadTargetFromCanvas(prevCanvas, state.targetLabelName, { keepFreezeMask: true });
             syncActivePhotoEntryFromFullCanvas();
             showToast('이전 리터칭/구도 편집 전 상태로 되돌렸습니다.');
         }
@@ -6621,51 +6368,98 @@
             state.activeTool = state.activeTool === toolName ? 'none' : toolName;
 
             const isBlemish = state.activeTool === 'blemish';
-            const isCrop = state.activeTool === 'crop';
+            const isLiquify = state.activeTool === 'liquify';
+            const isFreeze  = state.activeTool === 'freeze_mask';
+            const isThaw    = state.activeTool === 'thaw_mask';
+            const isCrop    = state.activeTool === 'crop';
+            const isBrush   = isBlemish || isLiquify || isFreeze || isThaw;
 
             const btnBlemish = document.getElementById('btnToggleBlemishTool');
-            const btnCrop = document.getElementById('btnToggleCropTool');
-            const panelBlemish = document.getElementById('blemishToolPanel');
-            const panelCrop = document.getElementById('cropToolPanel');
-            const cropOverlay = document.getElementById('cropOverlayContainer');
-            const cursorRing = document.getElementById('blemishCursorRing');
-            const toolBadge = document.getElementById('activeToolBadge');
-
-            panelBlemish.classList.toggle('hidden', !isBlemish);
-            panelCrop.classList.toggle('hidden', !isCrop);
-            cropOverlay.classList.toggle('hidden', !isCrop);
-            if (!isBlemish) cursorRing.classList.add('hidden');
-
             const btnLiquify = document.getElementById('btnToggleLiquifyTool');
-            if (btnLiquify) {
-                btnLiquify.className = 'py-2 px-2 rounded-xl bg-studio-850 hover:bg-studio-800 text-slate-200 border border-studio-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition whitespace-nowrap';
+            const btnFreeze  = document.getElementById('btnToggleFreezeMask');
+            const btnThaw    = document.getElementById('btnToggleThawMask');
+            const btnCrop    = document.getElementById('btnToggleCropTool');
+
+            const panelBlemish = document.getElementById('blemishToolPanel');
+            const panelCrop    = document.getElementById('cropToolPanel');
+            const cropOverlay  = document.getElementById('cropOverlayContainer');
+            const cursorRing   = document.getElementById('blemishCursorRing');
+            const toolBadge    = document.getElementById('activeToolBadge');
+            const hintEl       = document.getElementById('liquifyToolHint');
+
+            panelBlemish?.classList.toggle('hidden', !isBlemish);
+            panelCrop?.classList.toggle('hidden', !isCrop);
+            cropOverlay?.classList.toggle('hidden', !isCrop);
+            if (!isBrush) cursorRing?.classList.add('hidden');
+
+            // 도구별 커서 링 색상 전환
+            if (cursorRing) {
+                if (isLiquify) {
+                    cursorRing.className = 'hidden pointer-events-none absolute rounded-full border-2 border-pink-400 bg-pink-400/15 shadow-[0_0_10px_rgba(244,114,182,0.75)] z-30 -translate-x-1/2 -translate-y-1/2';
+                } else if (isFreeze) {
+                    cursorRing.className = 'hidden pointer-events-none absolute rounded-full border-2 border-rose-500 bg-rose-500/25 shadow-[0_0_10px_rgba(244,63,94,0.8)] z-30 -translate-x-1/2 -translate-y-1/2';
+                } else if (isThaw) {
+                    cursorRing.className = 'hidden pointer-events-none absolute rounded-full border-2 border-sky-400 bg-sky-400/15 shadow-[0_0_10px_rgba(56,189,248,0.75)] z-30 -translate-x-1/2 -translate-y-1/2';
+                } else {
+                    cursorRing.className = 'hidden pointer-events-none absolute rounded-full border-2 border-emerald-400 bg-emerald-400/15 shadow-[0_0_10px_rgba(16,185,129,0.75)] z-30 -translate-x-1/2 -translate-y-1/2';
+                }
             }
 
-            btnBlemish.className = isBlemish
-                ? 'py-2 px-2 rounded-xl bg-emerald-600 text-white border border-emerald-400 text-xs font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap shadow-lg shadow-emerald-600/20'
-                : 'py-2 px-2 rounded-xl bg-studio-850 hover:bg-studio-800 text-slate-200 border border-studio-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition whitespace-nowrap';
+            const baseTri = 'py-2 px-1.5 rounded-xl bg-studio-850 hover:bg-studio-800 text-slate-200 border border-studio-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-1 transition whitespace-nowrap';
+            if (btnLiquify) {
+                btnLiquify.className = isLiquify
+                    ? 'py-2 px-1.5 rounded-xl bg-pink-600 text-white border border-pink-400 text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition whitespace-nowrap shadow-lg shadow-pink-600/25'
+                    : baseTri;
+            }
+            if (btnFreeze) {
+                btnFreeze.className = isFreeze
+                    ? 'py-2 px-1.5 rounded-xl bg-rose-600 text-white border border-rose-400 text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition whitespace-nowrap shadow-lg shadow-rose-600/25'
+                    : baseTri;
+            }
+            if (btnThaw) {
+                btnThaw.className = isThaw
+                    ? 'py-2 px-1.5 rounded-xl bg-sky-600 text-white border border-sky-400 text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition whitespace-nowrap shadow-lg shadow-sky-600/25'
+                    : baseTri;
+            }
 
-            btnCrop.className = isCrop
-                ? 'w-full py-1.5 px-2.5 rounded-lg bg-amber-500 text-studio-950 border border-amber-300 text-xs font-bold transition whitespace-nowrap shadow-lg shadow-amber-500/20'
-                : 'w-full py-1.5 px-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition whitespace-nowrap';
+            if (btnBlemish) {
+                btnBlemish.className = isBlemish
+                    ? 'w-full py-2 px-3 rounded-xl bg-emerald-600 text-white border border-emerald-400 text-xs font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap shadow-lg shadow-emerald-600/20'
+                    : 'w-full py-2 px-3 rounded-xl bg-studio-850 hover:bg-studio-800 text-slate-200 border border-studio-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition whitespace-nowrap';
+            }
 
-            if (isBlemish) {
+            if (btnCrop) {
+                btnCrop.className = isCrop
+                    ? 'w-full py-1.5 px-2.5 rounded-lg bg-amber-500 text-studio-950 border border-amber-300 text-xs font-bold transition whitespace-nowrap shadow-lg shadow-amber-500/20'
+                    : 'w-full py-1.5 px-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition whitespace-nowrap';
+            }
+
+            if (isLiquify) {
+                toolBadge.textContent = '윤곽 밀기 활성';
+                toolBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/40 font-semibold whitespace-nowrap';
+                if (hintEl) hintEl.textContent = '드래그 방향으로 윤곽을 밀어냅니다. 붉은 보호 마스크가 칠해진 영역은 브러시가 닿아도 움직이지 않습니다.';
+            } else if (isFreeze) {
+                toolBadge.textContent = '보호 마스크 칠하기';
+                toolBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-semibold whitespace-nowrap';
+                if (hintEl) hintEl.textContent = '배경 문틀·수평선·얼굴처럼 변형되면 안 되는 곳을 붉게 칠해 잠가두세요.';
+            } else if (isThaw) {
+                toolBadge.textContent = '마스크 지우기';
+                toolBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold whitespace-nowrap';
+                if (hintEl) hintEl.textContent = '칠해둔 붉은 보호 마스크를 드래그해 부분적으로 해제합니다.';
+            } else if (isBlemish) {
                 toolBadge.textContent = '잡티 제거 활성';
-                toolBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold';
-                const bTitle = document.getElementById('brushModeTitle');
-                const bDesc = document.getElementById('brushModeDesc');
-                if (bTitle) bTitle.textContent = '브러시 크기';
-                if (bDesc) bDesc.textContent = '클릭·드래그 시 주변의 점(기울기)·선(구조 텐서 엣지 결)·면(텍스처)을 분석해 경계선 위 잡티도 즉시 복원합니다.';
+                toolBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold whitespace-nowrap';
             } else if (isCrop) {
                 toolBadge.textContent = '자르기 활성';
-                toolBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold';
+                toolBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold whitespace-nowrap';
                 setCropRatioPreset(state.cropRatio);
             } else {
                 toolBadge.textContent = '일반 모드';
-                toolBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-studio-800 text-slate-400 font-medium';
+                toolBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-studio-800 text-slate-400 font-medium whitespace-nowrap';
             }
 
-            requestRender();
+            updateFreezeMaskVisibility();
+            requestCompositeOnly();
         }
 
         // 점(색상 기울기)·선(구조 텐서 엣지 결)·면(고주파 패치 질감) 인식 고속 인페인팅 함수
@@ -6870,6 +6664,7 @@
 
             const wCtx = state.targetWorkCanvas.getContext('2d');
             state.targetWorkOriginalData = wCtx.getImageData(0, 0, workW, workH);
+            state._origCanvas.getContext('2d').putImageData(state.targetWorkOriginalData, 0, 0);
             if (state.params.dreamBloom > 0 || state.params.clarity !== 0) {
                 state.targetWorkBloomData = createOpticalBloomBuffer(state.targetWorkCanvas, workW, workH);
             }
@@ -7021,9 +6816,15 @@
                 syncSlidersFromState();
                 renderAestheticPresetCards();
                 document.getElementById('lensFlareHandle').classList.add('hidden');
-                document.querySelectorAll('.lens-mode-btn').forEach(b => {
-                    b.classList.toggle('active', b.getAttribute('data-lens-mode') === 'none');
+                document.querySelectorAll('.lens-mode-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.light-mode-btn').forEach(b => {
+                    const isAuto = b.getAttribute('data-light-mode') === 'auto';
+                    b.className = isAuto
+                        ? 'light-mode-btn py-1 rounded text-[10px] font-bold bg-indigo-600 text-white transition whitespace-nowrap'
+                        : 'light-mode-btn py-1 rounded text-[10px] font-medium bg-studio-850 text-slate-400 hover:text-white transition whitespace-nowrap';
                 });
+                const descEl = document.getElementById('lensFilterDescText');
+                if (descEl) descEl.textContent = '원하는 광학 필터를 클릭해 장착하세요';
                 requestRender();
                 showToast('모든 색감 및 세부 보정값이 초기화되었습니다.');
             });
@@ -7245,10 +7046,7 @@
                     document.getElementById('rightPanelTone').classList.toggle('hidden', tab !== 'tone');
                     document.getElementById('rightPanelPortrait').classList.toggle('hidden', tab !== 'portrait');
                     document.getElementById('rightPanelOptics').classList.toggle('hidden', tab !== 'optics');
-                    updateFaceGuideDOM();
-                    if (tab === 'portrait' && !state.aiLandmarks.face && !state.aiVision.loading) {
-                        runAiPortraitAnalysis(false);
-                    }
+                    updateFreezeMaskVisibility();
                 });
             });
 
@@ -7286,136 +7084,185 @@
                 showToast('HSL 색상별 조율값이 초기화되었습니다.');
             });
 
-            // 7) Face Guide Drag & Sculpt Confirmation
-            const faceGuide = document.getElementById('faceGuideOverlay');
-            const chkFaceGuide = document.getElementById('chkShowFaceGuide');
-            chkFaceGuide.addEventListener('change', updateFaceGuideDOM);
+            // 7) & 8) 보호 마스크 (Freeze/Thaw Mask) + 초고속 정밀 윤곽 밀기 (Liquify)
+            document.getElementById('btnToggleLiquifyTool')?.addEventListener('click', () => setActiveStudioTool('liquify'));
+            document.getElementById('btnToggleFreezeMask')?.addEventListener('click', () => setActiveStudioTool('freeze_mask'));
+            document.getElementById('btnToggleThawMask')?.addEventListener('click', () => setActiveStudioTool('thaw_mask'));
 
-            document.getElementById('chkPreventBgWarp')?.addEventListener('change', (e) => {
-                state.params.preventBgWarp = e.target.checked;
-                requestRender();
+            const sliderLiqR = document.getElementById('sliderLiquifyRadius');
+            const valLiqR = document.getElementById('valLiquifyRadius');
+            sliderLiqR?.addEventListener('input', () => {
+                state.liquifyRadius = parseInt(sliderLiqR.value, 10);
+                if (valLiqR) valLiqR.textContent = `${state.liquifyRadius}px`;
             });
 
-            document.getElementById('btnAutoDetectFace').addEventListener('click', () => {
-                runAiPortraitAnalysis(true);
+            const sliderLiqS = document.getElementById('sliderLiquifyStrength');
+            const valLiqS = document.getElementById('valLiquifyStrength');
+            sliderLiqS?.addEventListener('input', () => {
+                state.liquifyStrength = parseInt(sliderLiqS.value, 10);
+                if (valLiqS) valLiqS.textContent = `${state.liquifyStrength}%`;
             });
 
-            let draggingFaceGuide = false;
-            faceGuide.addEventListener('mousedown', (e) => {
-                e.stopPropagation();
-                draggingFaceGuide = true;
-            });
-            window.addEventListener('mousemove', (e) => {
-                if (!draggingFaceGuide) return;
-                const rect = mainCanvas.getBoundingClientRect();
-                if (rect.width <= 0 || rect.height <= 0) return;
-                state.faceRegion.cx = Math.max(0.1, Math.min(0.9, (e.clientX - rect.left) / rect.width));
-                state.faceRegion.cy = Math.max(0.1, Math.min(0.9, (e.clientY - rect.top) / rect.height));
-                updateFaceGuideDOM();
-                requestRender();
-            });
-            window.addEventListener('mouseup', () => { draggingFaceGuide = false; });
-
-            document.getElementById('btnResetFaceSliders').addEventListener('click', () => {
-                state.params.jawlineSlim = 0;
-                state.params.faceScale = 0;
-                state.params.cheekboneSlim = 0;
-                state.params.eyeScale = 0;
-                state.params.waistSlim = 0;
-                state.params.shoulderSlim = 0;
-                state.params.legLengthen = 0;
-                syncSlidersFromState();
-                requestRender();
+            const chkShowFreeze = document.getElementById('chkShowFreezeMask');
+            chkShowFreeze?.addEventListener('change', () => {
+                state.showFreezeMask = chkShowFreeze.checked;
+                updateFreezeMaskVisibility();
             });
 
-            document.getElementById('btnApplyFaceSculpt').addEventListener('click', () => {
-                const p = state.params;
-                if (
-                    p.jawlineSlim === 0 && p.faceScale === 0 && p.cheekboneSlim === 0 &&
-                    p.eyeScale === 0 && p.waistSlim === 0 && p.shoulderSlim === 0 && p.legLengthen === 0
-                ) return;
-                pushEditHistorySnapshot();
-                applyFaceSculptToCanvas(state.targetFullCanvas);
-                p.jawlineSlim = 0;
-                p.faceScale = 0;
-                p.cheekboneSlim = 0;
-                p.eyeScale = 0;
-                p.waistSlim = 0;
-                p.shoulderSlim = 0;
-                p.legLengthen = 0;
-                loadTargetFromCanvas(state.targetFullCanvas, state.targetLabelName);
-                syncActivePhotoEntryFromFullCanvas();
-                runAiPortraitAnalysis(false);
-                showToast('얼굴·체형 윤곽 변형이 원본 해상도에 확정 적용되었습니다.');
-            });
-
-            // 8) Manual Contour Push Brush (수동 윤곽 밀기 Liquify)
-            document.getElementById('btnToggleLiquifyTool').addEventListener('click', () => {
-                const isLiq = state.activeTool === 'liquify';
-                setActiveStudioTool('none');
-                if (!isLiq) {
-                    state.activeTool = 'liquify';
-                    document.getElementById('blemishToolPanel').classList.remove('hidden');
-                    document.getElementById('btnToggleLiquifyTool').className = 'py-2 px-3 rounded-xl bg-pink-600 text-white border border-pink-400 text-xs font-bold flex items-center justify-center gap-1.5 transition';
-                    document.getElementById('activeToolBadge').textContent = '윤곽 밀기 활성';
-                    document.getElementById('brushModeTitle').textContent = '윤곽 브러시 크기';
-                    document.getElementById('brushModeDesc').textContent = '턱선·광대·헤어라인·어깨선을 마우스로 살며시 밀어 원하는 실루엣으로 다듬습니다.';
-                    requestRender();
-                }
+            document.getElementById('btnClearFreezeMask')?.addEventListener('click', () => {
+                if (!state.targetWorkCanvas.width) return;
+                resetFreezeMaskBuffer(state.targetWorkCanvas.width, state.targetWorkCanvas.height);
+                showToast('보호 마스크가 모두 초기화되었습니다.');
             });
 
             let lastLiqPos = null;
-            canvasStage.addEventListener('mousedown', (e) => {
-                if (state.activeTool !== 'liquify' || e.button !== 0) return;
-                e.preventDefault();
-                pushEditHistorySnapshot();
-                const rect = mainCanvas.getBoundingClientRect();
-                lastLiqPos = {
-                    nx: (e.clientX - rect.left) / rect.width,
-                    ny: (e.clientY - rect.top) / rect.height
-                };
-            });
+            let pendingFullLiquifySegments = [];
+            let isPaintingMask = false;
+            let lastMaskPos = null;
 
-            canvasStage.addEventListener('mousemove', (e) => {
-                if (state.activeTool !== 'liquify') return;
+            const isLiquifyOrMaskTool = () => ['liquify', 'freeze_mask', 'thaw_mask'].includes(state.activeTool);
+
+            const startLiquifyOrMaskPointer = (clientX, clientY) => {
                 const rect = mainCanvas.getBoundingClientRect();
-                if (rect.width <= 0) return;
+                if (rect.width <= 0 || rect.height <= 0) return;
+                const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+
+                if (state.activeTool === 'liquify') {
+                    pushEditHistorySnapshot();
+                    lastLiqPos = { nx, ny };
+                    pendingFullLiquifySegments = [];
+                } else if (state.activeTool === 'freeze_mask' || state.activeTool === 'thaw_mask') {
+                    isPaintingMask = true;
+                    lastMaskPos = { nx, ny };
+                    paintFreezeMaskStroke(nx, ny, nx, ny, state.activeTool === 'thaw_mask');
+                }
+            };
+
+            const moveLiquifyOrMaskPointer = (clientX, clientY) => {
+                if (!isLiquifyOrMaskTool()) return;
+                const rect = mainCanvas.getBoundingClientRect();
+                if (rect.width <= 0 || rect.height <= 0) return;
+
                 const scaleDisplay = (rect.width / state.zoomLevel) / state.targetWorkCanvas.width;
-                const ringDiameter = state.blemishRadius * 2 * scaleDisplay;
+                const ringDiameter = state.liquifyRadius * 2 * scaleDisplay;
                 cursorRing.classList.remove('hidden');
                 cursorRing.style.width = `${ringDiameter}px`;
                 cursorRing.style.height = `${ringDiameter}px`;
-                cursorRing.style.left = `${(e.clientX - rect.left) / state.zoomLevel}px`;
-                cursorRing.style.top = `${(e.clientY - rect.top) / state.zoomLevel}px`;
+                cursorRing.style.left = `${(clientX - rect.left) / state.zoomLevel}px`;
+                cursorRing.style.top = `${(clientY - rect.top) / state.zoomLevel}px`;
 
-                if (lastLiqPos) {
-                    const curNx = (e.clientX - rect.left) / rect.width;
-                    const curNy = (e.clientY - rect.top) / rect.height;
+                const curNx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                const curNy = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+
+                if (state.activeTool === 'liquify' && lastLiqPos) {
                     const dNx = curNx - lastLiqPos.nx;
                     const dNy = curNy - lastLiqPos.ny;
-                    if (Math.hypot(dNx, dNy) > 0.002) {
-                        applyLiquifyStroke(lastLiqPos.nx, lastLiqPos.ny, dNx, dNy);
+                    if (Math.hypot(dNx, dNy) > 0.0012) {
+                        const seg = {
+                            nx0: lastLiqPos.nx,
+                            ny0: lastLiqPos.ny,
+                            dnx: dNx,
+                            dny: dNy,
+                            radiusRatio: state.liquifyRadius / Math.max(1, state.targetWorkCanvas.width),
+                            strength: state.liquifyStrength
+                        };
+                        pendingFullLiquifySegments.push(seg);
+                        applyLiquifySegmentToCanvas(state.targetWorkCanvas, seg);
+
+                        const wCtx = state.targetWorkCanvas.getContext('2d');
+                        state.targetWorkOriginalData = wCtx.getImageData(0, 0, state.targetWorkCanvas.width, state.targetWorkCanvas.height);
+                        state._origCanvas.getContext('2d').putImageData(state.targetWorkOriginalData, 0, 0);
+                        requestRender();
                         lastLiqPos = { nx: curNx, ny: curNy };
                     }
+                } else if (isPaintingMask && lastMaskPos && (state.activeTool === 'freeze_mask' || state.activeTool === 'thaw_mask')) {
+                    paintFreezeMaskStroke(lastMaskPos.nx, lastMaskPos.ny, curNx, curNy, state.activeTool === 'thaw_mask');
+                    lastMaskPos = { nx: curNx, ny: curNy };
                 }
-            });
-            window.addEventListener('mouseup', () => {
+            };
+
+            const endLiquifyOrMaskPointer = () => {
                 if (lastLiqPos) {
                     lastLiqPos = null;
-                    syncActivePhotoEntryFromFullCanvas();
-                }
-            });
+                    if (pendingFullLiquifySegments.length > 0) {
+                        // 드래그 종료 시 고해상도 원본 캔버스에 일괄 정밀 반영 (드래그 중 60fps 유지)
+                        pendingFullLiquifySegments.forEach(seg => {
+                            applyLiquifySegmentToCanvas(state.targetFullCanvas, seg);
+                        });
+                        pendingFullLiquifySegments = [];
 
-            // 9) Broken Lens Filter & Prism Mode + Draggable Flare Center
+                        if (state.params.dreamBloom > 0 || state.params.clarity !== 0 || state.params.dehaze > 0) {
+                            state.targetWorkBloomData = createOpticalBloomBuffer(
+                                state.targetWorkCanvas,
+                                state.targetWorkCanvas.width,
+                                state.targetWorkCanvas.height
+                            );
+                        }
+                        syncActivePhotoEntryFromFullCanvas();
+                        requestRender();
+                    }
+                }
+                isPaintingMask = false;
+                lastMaskPos = null;
+            };
+
+            canvasStage.addEventListener('mousedown', (e) => {
+                if (!isLiquifyOrMaskTool() || e.button !== 0) return;
+                e.preventDefault();
+                startLiquifyOrMaskPointer(e.clientX, e.clientY);
+            });
+            canvasStage.addEventListener('mousemove', (e) => {
+                if (!isLiquifyOrMaskTool()) return;
+                moveLiquifyOrMaskPointer(e.clientX, e.clientY);
+            });
+            window.addEventListener('mouseup', endLiquifyOrMaskPointer);
+
+            // 아이패드·모바일 터치 지원
+            canvasStage.addEventListener('touchstart', (e) => {
+                if (!isLiquifyOrMaskTool() || e.touches.length !== 1) return;
+                e.preventDefault();
+                startLiquifyOrMaskPointer(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: false });
+            canvasStage.addEventListener('touchmove', (e) => {
+                if (!isLiquifyOrMaskTool() || e.touches.length !== 1) return;
+                e.preventDefault();
+                moveLiquifyOrMaskPointer(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: false });
+            window.addEventListener('touchend', endLiquifyOrMaskPointer);
+
+            // 9) Optical Lens Filter 6종 (블랙/화이트 미스트 · 빈티지 플레어 · 아나모픽 · 별빛 · CPL) + 플레어 광원 드래그
             const flareHandle = document.getElementById('lensFlareHandle');
+            const lensDescMap = {
+                none:       '원하는 광학 필터를 클릭해 장착하세요',
+                black_mist: '블랙 미스트 · 블랙 대비 유지 + 광원 할레이션 확산',
+                white_mist: '화이트 미스트 · 부드러운 크림 베일 + 몽환적 확산',
+                sun_flare:  '빈티지 플레어 · 캔버스 태양 아이콘을 드래그해 위치 이동',
+                anamorphic: '아나모픽 · 영화 블루 스트릭 빛줄기 확산',
+                starburst:  '크로스 별빛 · 윤슬/야간 점광원 6갈래 회절',
+                cpl:        'CPL 편광 · 하늘 심화 및 수면·나뭇잎 반사광 억제'
+            };
+
+            const setOpticalLensFilterMode = (nextMode) => {
+                state.params.lensFilterMode = nextMode;
+                document.querySelectorAll('.lens-mode-btn').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-lens-mode') === nextMode);
+                });
+                // 태양 위치 드래그 핸들은 빈티지 플레어 모드에서만 표시
+                flareHandle.classList.toggle('hidden', nextMode !== 'sun_flare');
+                const descEl = document.getElementById('lensFilterDescText');
+                if (descEl) descEl.textContent = lensDescMap[nextMode] || lensDescMap.none;
+                requestRender();
+            };
+
             document.querySelectorAll('.lens-mode-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    state.params.lensFilterMode = btn.getAttribute('data-lens-mode');
-                    document.querySelectorAll('.lens-mode-btn').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    flareHandle.classList.toggle('hidden', state.params.lensFilterMode === 'none');
-                    requestRender();
+                    const clicked = btn.getAttribute('data-lens-mode');
+                    setOpticalLensFilterMode(state.params.lensFilterMode === clicked ? 'none' : clicked);
                 });
+            });
+            document.getElementById('btnClearLensFilter')?.addEventListener('click', () => {
+                setOpticalLensFilterMode('none');
             });
 
             let draggingFlare = false;
@@ -7529,29 +7376,39 @@
             window.addEventListener('mouseup', () => { isPanning = false; });
         }
 
-        function updateFaceGuideDOM() {
-            const guide = document.getElementById('faceGuideOverlay');
-            const chk = document.getElementById('chkShowFaceGuide');
-            if (!guide) return;
-            const show = state.activeRightTab === 'portrait' && chk && chk.checked;
-            guide.classList.toggle('hidden', !show);
-            guide.style.left = `${state.faceRegion.cx * 100}%`;
-            guide.style.top = `${state.faceRegion.cy * 100}%`;
-            guide.style.width = `${state.faceRegion.rx * 200}%`;
-            guide.style.height = `${state.faceRegion.ry * 200}%`;
-        }
+        // 보호 마스크(Freeze Mask) 존중 서브스텝 보간 윤곽 밀기 엔진
+        function applyLiquifySegmentToCanvas(canvas, seg) {
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const r = Math.max(8, seg.radiusRatio * w);
+            const rSq = r * r;
 
-        function applyLiquifyStroke(normX, normY, dNormX, dNormY) {
-            const warpCanvas = (canvas, radiusPx) => {
-                const ctx = canvas.getContext('2d');
-                const w = canvas.width;
-                const h = canvas.height;
-                const cx = normX * w;
-                const cy = normY * h;
-                const dx = dNormX * w * 0.65;
-                const dy = dNormY * h * 0.65;
-                const r = Math.max(8, radiusPx);
-                const rSq = r * r;
+            const totalDx = seg.dnx * w;
+            const totalDy = seg.dny * h;
+            const moveDist = Math.hypot(totalDx, totalDy);
+            if (moveDist < 0.25) return;
+
+            const strengthScale = 0.25 + ((seg.strength || 50) / 100) * 0.75;
+            const steps = Math.max(1, Math.min(10, Math.ceil(moveDist / Math.max(3, r * 0.22))));
+            const stepMoveX = totalDx / steps;
+            const stepMoveY = totalDy / steps;
+
+            // 1스텝당 과도한 찢어짐(Folding) 방지를 위해 최대 변위 클램핑
+            const maxStepDisp = r * 0.36;
+            const rawDispMag = Math.hypot(stepMoveX * strengthScale, stepMoveY * strengthScale);
+            const clampScale = rawDispMag > maxStepDisp ? (maxStepDisp / rawDispMag) : 1.0;
+            const dispX = stepMoveX * strengthScale * clampScale;
+            const dispY = stepMoveY * strengthScale * clampScale;
+
+            const mask = state.freezeMaskData;
+            const mw = state.freezeMaskW;
+            const mh = state.freezeMaskH;
+            const hasMask = Boolean(mask && mw > 0 && mh > 0);
+
+            for (let s = 0; s < steps; s++) {
+                const cx = seg.nx0 * w + stepMoveX * s;
+                const cy = seg.ny0 * h + stepMoveY * s;
 
                 const x0 = Math.max(1, Math.floor(cx - r));
                 const y0 = Math.max(1, Math.floor(cy - r));
@@ -7559,24 +7416,38 @@
                 const y1 = Math.min(h - 2, Math.ceil(cy + r));
                 const roiW = x1 - x0 + 1;
                 const roiH = y1 - y0 + 1;
-                if (roiW <= 4 || roiH <= 4) return;
+                if (roiW <= 4 || roiH <= 4) continue;
 
                 const roi = ctx.getImageData(x0, y0, roiW, roiH);
                 const src = new Uint8ClampedArray(roi.data);
                 const dst = roi.data;
 
                 for (let y = 0; y < roiH; y++) {
-                    const py = y0 + y - cy;
+                    const gy = y0 + y;
+                    const py = gy - cy;
+                    const my = hasMask ? Math.min(mh - 1, Math.floor((gy / h) * mh)) : 0;
+                    const maskRow = my * mw;
+
                     for (let x = 0; x < roiW; x++) {
-                        const px = x0 + x - cx;
+                        const gx = x0 + x;
+                        const px = gx - cx;
                         const distSq = px * px + py * py;
                         if (distSq >= rSq) continue;
 
-                        const falloff = Math.pow(1 - distSq / rSq, 2);
-                        const sx = Math.max(0, Math.min(roiW - 2, x - dx * falloff));
-                        const sy = Math.max(0, Math.min(roiH - 2, y - dy * falloff));
-                        const sx0 = Math.floor(sx);
-                        const sy0 = Math.floor(sy);
+                        // 보호 마스크 값(0=이동 허용 ~ 1=완전 잠금) 적용
+                        let protect = 0;
+                        if (hasMask) {
+                            const mx = Math.min(mw - 1, Math.floor((gx / w) * mw));
+                            protect = mask[maskRow + mx];
+                            if (protect >= 0.99) continue;
+                        }
+
+                        const t = 1 - distSq / rSq;
+                        const falloff = t * t * (1 - protect);
+                        const sx = Math.max(0, Math.min(roiW - 2, x - dispX * falloff));
+                        const sy = Math.max(0, Math.min(roiH - 2, y - dispY * falloff));
+                        const sx0 = sx | 0;
+                        const sy0 = sy | 0;
                         const fx = sx - sx0;
                         const fy = sy - sy0;
 
@@ -7594,16 +7465,7 @@
                     }
                 }
                 ctx.putImageData(roi, x0, y0);
-            };
-
-            const workR = state.blemishRadius * 1.4;
-            const fullR = workR * (state.targetFullCanvas.width / state.targetWorkCanvas.width);
-            warpCanvas(state.targetWorkCanvas, workR);
-            warpCanvas(state.targetFullCanvas, fullR);
-
-            const wCtx = state.targetWorkCanvas.getContext('2d');
-            state.targetWorkOriginalData = wCtx.getImageData(0, 0, state.targetWorkCanvas.width, state.targetWorkCanvas.height);
-            requestRender();
+            }
         }
 
         /**************************************************************************
@@ -7695,7 +7557,7 @@
                 document.getElementById('btnNextPhoto')?.click();
             } else if (actionId === 'toggleOriginal') {
                 state.isHoldingOriginal = !state.isHoldingOriginal;
-                requestRender();
+                requestCompositeOnly();
             } else if (actionId === 'viewSplit') {
                 document.querySelector('.view-mode-btn[data-view="split"]')?.click();
             } else if (actionId === 'viewAfter') {
@@ -7709,17 +7571,33 @@
                 document.querySelector('.right-tab-btn[data-right-tab="optics"]')?.click();
                 document.getElementById('btnToggleCropTool')?.click();
             } else if (actionId === 'brushSmaller') {
-                state.blemishRadius = Math.max(5, state.blemishRadius - 4);
-                const sl = document.getElementById('sliderBlemishRadius');
-                if (sl) sl.value = state.blemishRadius;
-                const lb = document.getElementById('valBlemishRadius');
-                if (lb) lb.textContent = `${state.blemishRadius}px`;
+                if (['liquify', 'freeze_mask', 'thaw_mask'].includes(state.activeTool)) {
+                    state.liquifyRadius = Math.max(10, state.liquifyRadius - 8);
+                    const sl = document.getElementById('sliderLiquifyRadius');
+                    if (sl) sl.value = state.liquifyRadius;
+                    const lb = document.getElementById('valLiquifyRadius');
+                    if (lb) lb.textContent = `${state.liquifyRadius}px`;
+                } else {
+                    state.blemishRadius = Math.max(5, state.blemishRadius - 4);
+                    const sl = document.getElementById('sliderBlemishRadius');
+                    if (sl) sl.value = state.blemishRadius;
+                    const lb = document.getElementById('valBlemishRadius');
+                    if (lb) lb.textContent = `${state.blemishRadius}px`;
+                }
             } else if (actionId === 'brushLarger') {
-                state.blemishRadius = Math.min(80, state.blemishRadius + 4);
-                const sl = document.getElementById('sliderBlemishRadius');
-                if (sl) sl.value = state.blemishRadius;
-                const lb = document.getElementById('valBlemishRadius');
-                if (lb) lb.textContent = `${state.blemishRadius}px`;
+                if (['liquify', 'freeze_mask', 'thaw_mask'].includes(state.activeTool)) {
+                    state.liquifyRadius = Math.min(160, state.liquifyRadius + 8);
+                    const sl = document.getElementById('sliderLiquifyRadius');
+                    if (sl) sl.value = state.liquifyRadius;
+                    const lb = document.getElementById('valLiquifyRadius');
+                    if (lb) lb.textContent = `${state.liquifyRadius}px`;
+                } else {
+                    state.blemishRadius = Math.min(80, state.blemishRadius + 4);
+                    const sl = document.getElementById('sliderBlemishRadius');
+                    if (sl) sl.value = state.blemishRadius;
+                    const lb = document.getElementById('valBlemishRadius');
+                    if (lb) lb.textContent = `${state.blemishRadius}px`;
+                }
             } else if (actionId === 'zoomIn') {
                 document.getElementById('btnZoomIn')?.click();
             } else if (actionId === 'zoomOut') {
