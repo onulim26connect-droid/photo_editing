@@ -168,7 +168,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col bg-studio-950 text-slate-100">
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-studio-950 text-slate-100">
 
     <!-- Top Navigation Bar -->
     <header class="h-14 bg-studio-900 border-b border-studio-700/80 px-4 flex items-center justify-between gap-3 shrink-0 z-30">
@@ -1156,7 +1156,7 @@
             <!-- RIGHT TAB 3: 렌즈 & 구도 (드롭다운 아코디언 구성) -->
             <div id="rightPanelOptics" class="hidden flex-1 overflow-y-auto divide-y divide-studio-800">
                 
-                <!-- Accordion 1: 실전 카메라 광학 렌즈 필터 6종 (블랙/화이트 미스트 · 플레어 · 아나모픽 · 별빛 · CPL) -->
+                <!-- Accordion 1: 실전 카메라 광학 렌즈 필터 8종 (블랙/화이트 미스트 · 글리머 · 플레어 · 아나모픽 · 별빛 · CPL · 오튼) -->
                 <details class="studio-accordion p-3.5" open>
                     <summary class="flex items-center justify-between gap-2">
                         <h3 class="text-xs font-bold text-sky-200 flex items-center gap-1.5 whitespace-nowrap">
@@ -1167,33 +1167,36 @@
                     </summary>
                     <div class="mt-3 space-y-3">
                         <div class="flex items-center justify-between text-[10px]">
-                            <span id="lensFilterDescText" class="text-slate-400 truncate">원하는 광학 필터를 클릭해 장착하세요</span>
-                            <button id="btnClearLensFilter" type="button" class="text-slate-400 hover:text-white underline whitespace-nowrap ml-2">필터 끄기</button>
+                            <span id="lensFilterDescText" class="text-slate-400 truncate">원하는 카메라 광학 필터를 장착하세요</span>
+                            <button id="btnClearLensFilter" type="button" class="text-slate-400 hover:text-white underline whitespace-nowrap ml-2">해제</button>
                         </div>
 
                         <div class="grid grid-cols-3 gap-1.5">
+                            <button data-lens-mode="none" type="button" class="lens-mode-btn active py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-200 transition whitespace-nowrap">없음</button>
                             <button data-lens-mode="black_mist" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="암부 대비는 유지하고 밝은 광원 주변만 영화처럼 확산">블랙 미스트</button>
-                            <button data-lens-mode="white_mist" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="암부까지 은은하게 들어올리는 몽환적 크림 확산">화이트 미스트</button>
-                            <button data-lens-mode="sun_flare" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="드래그한 태양 위치에서 따뜻한 글레어와 광축 고스트 링 생성">빈티지 플레어</button>
-                            <button data-lens-mode="anamorphic" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="시네마 아나모픽 렌즈의 수평 블루 스트릭">아나모픽</button>
-                            <button data-lens-mode="starburst" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="바다 윤슬·야간 조명의 6갈래 크로스 회절 별빛">크로스 별빛</button>
-                            <button data-lens-mode="cpl" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="하늘을 깊게, 수면·나뭇잎 반사광을 줄여 선명하게">CPL 편광</button>
+                            <button data-lens-mode="white_mist" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="중간톤·암부까지 부드럽게 들어올리는 파스텔 올드렌즈 확산">화이트 미스트</button>
+                            <button data-lens-mode="glimmer" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="눈동자 선예도는 유지하고 피부결과 하이라이트에 은은한 펄 광택">글리머 글래스</button>
+                            <button data-lens-mode="sun_flare" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="드래그한 태양 위치에서 따뜻한 글레어·무지개 호·6각 조리개 고스트 생성">빈티지 플레어</button>
+                            <button data-lens-mode="anamorphic" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="시네마 아나모픽 렌즈의 연속 블루 코팅 스트릭">아나모픽</button>
+                            <button data-lens-mode="starburst" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="바다 윤슬·야간 점광원의 6갈래 크로스 회절 별빛">크로스 별빛</button>
+                            <button data-lens-mode="cpl" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="하늘·바다를 깊게, 수면·나뭇잎 난반사를 줄여 선명하게">CPL 편광</button>
+                            <button data-lens-mode="orton" type="button" class="lens-mode-btn py-1.5 px-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap" title="선명한 원본과 몽환적 소프트 글로우를 결합한 오튼 효과">오튼 소프트</button>
                         </div>
 
                         <div id="lensFilterControls" class="bg-studio-950/70 border border-studio-800 rounded-xl p-3 space-y-2.5">
                             <div>
                                 <div class="flex justify-between text-xs mb-1">
-                                    <span id="lblLensIntensityTitle" class="text-slate-300 whitespace-nowrap">필터 농도 (1/8 ~ 1)</span>
-                                    <span id="valLensFilterIntensity" class="font-mono text-sky-300 font-bold">45%</span>
+                                    <span id="lblLensIntensityTitle" class="text-slate-300 whitespace-nowrap">필터 농도 (1/8 ~ No.1)</span>
+                                    <span id="valLensFilterIntensity" class="font-mono text-sky-300 font-bold">55%</span>
                                 </div>
-                                <input id="sliderLensFilterIntensity" type="range" min="0" max="100" value="45" class="studio-slider">
+                                <input id="sliderLensFilterIntensity" type="range" min="0" max="100" value="55" class="studio-slider">
                             </div>
                             <div>
                                 <div class="flex justify-between text-xs mb-1">
-                                    <span id="lblLensAngleTitle" class="text-slate-300 whitespace-nowrap">필터 회전 · 빛 각도</span>
-                                    <span id="valLensFilterAngle" class="font-mono text-sky-300 font-bold">0°</span>
+                                    <span id="lblLensAngleTitle" class="text-slate-300 whitespace-nowrap">확산 범위 · 필터 각도</span>
+                                    <span id="valLensFilterAngle" class="font-mono text-sky-300 font-bold">50%</span>
                                 </div>
-                                <input id="sliderLensFilterAngle" type="range" min="0" max="360" value="0" class="studio-slider">
+                                <input id="sliderLensFilterAngle" type="range" min="0" max="100" value="50" class="studio-slider">
                             </div>
                         </div>
                     </div>
@@ -1571,10 +1574,10 @@
             // Lighting Scene Adaptation ('auto' | 'midday' | 'sunrise' | 'sunset' | 'night')
             lightingSceneMode: 'auto',
 
-            // Optical Lens Filters ('none' | 'black_mist' | 'white_mist' | 'sun_flare' | 'anamorphic' | 'starburst' | 'cpl')
+            // Optical Lens Filters ('none' | 'black_mist' | 'white_mist' | 'glimmer' | 'sun_flare' | 'anamorphic' | 'starburst' | 'cpl' | 'orton')
             lensFilterMode: 'none',
-            lensFilterIntensity: 45,
-            lensFilterAngle: 0,
+            lensFilterIntensity: 55,
+            lensFilterAngle: 50,
 
             // Straighten Fine Rotation
             straightenAngle: 0,     // -45 ~ +45 deg
@@ -2934,8 +2937,79 @@
         /**************************************************************************
          * 5. TARGET IMAGE LOADING, OPTICAL BLOOM BUFFER & SMART TONE GUARD
          **************************************************************************/
+        // Safari/iOS/Chrome 모든 브라우저에서 100% 동일하게 작동하는 O(N) 고속 가우시안 근사 블러
+        function fastBoxBlurRGBA(data, w, h, radiusX, radiusY = radiusX, passes = 2) {
+            const rx = Math.max(0, Math.min(Math.floor(w * 0.45), Math.round(radiusX)));
+            const ry = Math.max(0, Math.min(Math.floor(h * 0.45), Math.round(radiusY)));
+            if (rx === 0 && ry === 0) return;
+
+            const tmp = new Uint8ClampedArray(w * h * 4);
+            for (let pass = 0; pass < passes; pass++) {
+                if (rx > 0) {
+                    const invX = 1 / (rx * 2 + 1);
+                    for (let y = 0; y < h; y++) {
+                        const row = y * w;
+                        let sr = 0, sg = 0, sb = 0;
+                        for (let k = -rx; k <= rx; k++) {
+                            const cx = k < 0 ? 0 : (k >= w ? w - 1 : k);
+                            const p = (row + cx) * 4;
+                            sr += data[p]; sg += data[p + 1]; sb += data[p + 2];
+                        }
+                        for (let x = 0; x < w; x++) {
+                            const dp = (row + x) * 4;
+                            tmp[dp]     = sr * invX;
+                            tmp[dp + 1] = sg * invX;
+                            tmp[dp + 2] = sb * invX;
+                            tmp[dp + 3] = 255;
+
+                            const outX = x - rx < 0 ? 0 : x - rx;
+                            const inX  = x + rx + 1 >= w ? w - 1 : x + rx + 1;
+                            const pOut = (row + outX) * 4;
+                            const pIn  = (row + inX) * 4;
+                            sr += data[pIn] - data[pOut];
+                            sg += data[pIn + 1] - data[pOut + 1];
+                            sb += data[pIn + 2] - data[pOut + 2];
+                        }
+                    }
+                    if (ry === 0) {
+                        data.set(tmp);
+                        continue;
+                    }
+                } else {
+                    tmp.set(data);
+                }
+
+                if (ry > 0) {
+                    const invY = 1 / (ry * 2 + 1);
+                    for (let x = 0; x < w; x++) {
+                        let sr = 0, sg = 0, sb = 0;
+                        for (let k = -ry; k <= ry; k++) {
+                            const cy = k < 0 ? 0 : (k >= h ? h - 1 : k);
+                            const p = (cy * w + x) * 4;
+                            sr += tmp[p]; sg += tmp[p + 1]; sb += tmp[p + 2];
+                        }
+                        for (let y = 0; y < h; y++) {
+                            const dp = (y * w + x) * 4;
+                            data[dp]     = sr * invY;
+                            data[dp + 1] = sg * invY;
+                            data[dp + 2] = sb * invY;
+                            data[dp + 3] = 255;
+
+                            const outY = y - ry < 0 ? 0 : y - ry;
+                            const inY  = y + ry + 1 >= h ? h - 1 : y + ry + 1;
+                            const pOut = (outY * w + x) * 4;
+                            const pIn  = (inY * w + x) * 4;
+                            sr += tmp[pIn] - tmp[pOut];
+                            sg += tmp[pIn + 1] - tmp[pOut + 1];
+                            sb += tmp[pIn + 2] - tmp[pOut + 2];
+                        }
+                    }
+                }
+            }
+        }
+
         function createOpticalBloomBuffer(sourceCanvas, width, height) {
-            const blurScale = 0.22;
+            const blurScale = Math.min(0.22, 260 / Math.max(width, height));
             const bw = Math.max(16, Math.round(width * blurScale));
             const bh = Math.max(16, Math.round(height * blurScale));
 
@@ -2943,14 +3017,18 @@
             smallCanvas.width = bw;
             smallCanvas.height = bh;
             const sCtx = smallCanvas.getContext('2d');
-            sCtx.filter = 'blur(8px)';
             sCtx.drawImage(sourceCanvas, 0, 0, bw, bh);
+
+            const imgData = sCtx.getImageData(0, 0, bw, bh);
+            fastBoxBlurRGBA(imgData.data, bw, bh, Math.max(2, Math.round(Math.min(bw, bh) * 0.045)), undefined, 2);
+            sCtx.putImageData(imgData, 0, 0);
 
             const upCanvas = document.createElement('canvas');
             upCanvas.width = width;
             upCanvas.height = height;
             const uCtx = upCanvas.getContext('2d');
-            uCtx.filter = 'blur(6px)';
+            uCtx.imageSmoothingEnabled = true;
+            uCtx.imageSmoothingQuality = 'high';
             uCtx.drawImage(smallCanvas, 0, 0, width, height);
 
             return uCtx.getImageData(0, 0, width, height).data;
@@ -3869,7 +3947,7 @@
             }
         }
 
-        // 실전 카메라 광학 렌즈 필터 6종 (블랙 미스트 · 화이트 미스트 · 빈티지 플레어 · 아나모픽 · 크로스 별빛 · CPL 편광)
+        // 실전 카메라 광학 렌즈 필터 8종 (Safari/Chrome 100% 동일 작동 · 순수 JS 다중 스케일 광학 확산 엔진)
         function applyBrokenLensOpticsToCanvas(targetCanvas) {
             const mode = state.params.lensFilterMode;
             const intensity = (state.params.lensFilterIntensity || 0) / 100;
@@ -3877,17 +3955,256 @@
 
             const w = targetCanvas.width;
             const h = targetCanvas.height;
-            const rad = ((state.params.lensFilterAngle || 0) * Math.PI) / 180;
-            const dx = Math.cos(rad);
-            const dy = Math.sin(rad);
+            const param2 = state.params.lensFilterAngle || 0;
+            const subNorm = Math.max(0, Math.min(1, param2 / 100));
+            const rad = (param2 * Math.PI) / 180;
             const cx = state.lensFlareCenter.x * w;
             const cy = state.lensFlareCenter.y * h;
             const minDim = Math.min(w, h);
             const ctx = targetCanvas.getContext('2d');
 
-            // 6) CPL 원편광 필터: 하늘 파란색 심화 · 수면/나뭇잎 표면 반사광 억제
+            // 고속 다운샘플 + 순수 JS 가우시안 블러 레이어 생성 헬퍼
+            const buildBlurredLumaLayer = (threshold, gamma, radiusRatio, colorGain = [1, 1, 1], blurPasses = 2) => {
+                const scale = Math.min(0.32, 320 / Math.max(w, h));
+                const bw = Math.max(32, Math.round(w * scale));
+                const bh = Math.max(32, Math.round(h * scale));
+                const c = document.createElement('canvas');
+                c.width = bw;
+                c.height = bh;
+                const bCtx = c.getContext('2d');
+                bCtx.drawImage(targetCanvas, 0, 0, bw, bh);
+
+                const imgData = bCtx.getImageData(0, 0, bw, bh);
+                const d = imgData.data;
+                const denom = Math.max(1, 255 - threshold);
+                for (let i = 0; i < d.length; i += 4) {
+                    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                    let keep = 0;
+                    if (lum > threshold) {
+                        keep = Math.pow((lum - threshold) / denom, gamma);
+                        if (lum > 218) keep = Math.min(1.45, keep * 1.28); // 점광원·태양 코어 강조
+                    }
+                    d[i]     = Math.min(255, d[i]     * keep * colorGain[0]);
+                    d[i + 1] = Math.min(255, d[i + 1] * keep * colorGain[1]);
+                    d[i + 2] = Math.min(255, d[i + 2] * keep * colorGain[2]);
+                    d[i + 3] = 255;
+                }
+                const blurR = Math.max(1, Math.round(Math.min(bw, bh) * radiusRatio));
+                fastBoxBlurRGBA(d, bw, bh, blurR, blurR, blurPasses);
+                bCtx.putImageData(imgData, 0, 0);
+                return c;
+            };
+
+            // 연속 1D 방향성 광학 스트릭 생성 헬퍼 (아나모픽 / 6각 크로스 별빛 공용)
+            const buildDirectionalStreakCanvas = (angleRad, threshold, gamma, streakLenRatio, colorTint = [1, 1, 1]) => {
+                const scale = Math.min(0.28, 280 / Math.max(w, h));
+                const bw = Math.max(32, Math.round(w * scale));
+                const bh = Math.max(32, Math.round(h * scale));
+                const diag = Math.ceil(Math.hypot(bw, bh));
+
+                // 1) 점광원 추출
+                const srcSmall = document.createElement('canvas');
+                srcSmall.width = bw;
+                srcSmall.height = bh;
+                const sCtx = srcSmall.getContext('2d');
+                sCtx.drawImage(targetCanvas, 0, 0, bw, bh);
+                const sData = sCtx.getImageData(0, 0, bw, bh);
+                const sd = sData.data;
+                const denom = Math.max(1, 255 - threshold);
+                for (let i = 0; i < sd.length; i += 4) {
+                    const lum = 0.299 * sd[i] + 0.587 * sd[i + 1] + 0.114 * sd[i + 2];
+                    const keep = lum > threshold ? Math.pow((lum - threshold) / denom, gamma) : 0;
+                    sd[i]     = Math.min(255, sd[i]     * keep * colorTint[0]);
+                    sd[i + 1] = Math.min(255, sd[i + 1] * keep * colorTint[1]);
+                    sd[i + 2] = Math.min(255, sd[i + 2] * keep * colorTint[2]);
+                    sd[i + 3] = 255;
+                }
+                sCtx.putImageData(sData, 0, 0);
+
+                // 2) -angleRad 회전 후 순수 1D 수평 블러 (끊김 없는 연속 광학 스트릭)
+                const rot = document.createElement('canvas');
+                rot.width = diag;
+                rot.height = diag;
+                const rCtx = rot.getContext('2d');
+                rCtx.translate(diag * 0.5, diag * 0.5);
+                rCtx.rotate(-angleRad);
+                rCtx.drawImage(srcSmall, -bw * 0.5, -bh * 0.5);
+
+                const rData = rCtx.getImageData(0, 0, diag, diag);
+                const lenR = Math.max(4, Math.round(diag * streakLenRatio));
+                fastBoxBlurRGBA(rData.data, diag, diag, lenR, 1, 2);
+                rCtx.putImageData(rData, 0, 0);
+
+                // 3) +angleRad 복원 회전
+                const out = document.createElement('canvas');
+                out.width = bw;
+                out.height = bh;
+                const oCtx = out.getContext('2d');
+                oCtx.translate(bw * 0.5, bh * 0.5);
+                oCtx.rotate(angleRad);
+                oCtx.drawImage(rot, -diag * 0.5, -diag * 0.5);
+                return out;
+            };
+
+            // 1) 블랙 미스트 (Tiffen Black Pro-Mist / Kenko Black Mist): 암부 블랙 대비 유지 + 2단 시네마 할레이션 + 미세 소프트닝
+            if (mode === 'black_mist') {
+                const tightHalo = buildBlurredLumaLayer(128, 1.45, 0.016 + subNorm * 0.016, [1.04, 1.01, 0.98], 2);
+                const wideHalo  = buildBlurredLumaLayer(148, 1.60, 0.050 + subNorm * 0.055, [1.05, 1.00, 0.96], 2);
+
+                const upTight = state._scratchCanvasA;
+                const upWide  = state._scratchCanvasB;
+                if (upTight.width !== w || upTight.height !== h) { upTight.width = w; upTight.height = h; }
+                if (upWide.width !== w || upWide.height !== h) { upWide.width = w; upWide.height = h; }
+                const tCtx = upTight.getContext('2d');
+                const wCtx = upWide.getContext('2d');
+                tCtx.imageSmoothingEnabled = true; tCtx.imageSmoothingQuality = 'high';
+                wCtx.imageSmoothingEnabled = true; wCtx.imageSmoothingQuality = 'high';
+                tCtx.drawImage(tightHalo, 0, 0, w, h);
+                wCtx.drawImage(wideHalo, 0, 0, w, h);
+
+                const baseImg = ctx.getImageData(0, 0, w, h);
+                const bd = baseImg.data;
+                const td = tCtx.getImageData(0, 0, w, h).data;
+                const wd = wCtx.getImageData(0, 0, w, h).data;
+
+                const tightGain = 0.72 * intensity;
+                const wideGain  = 0.62 * intensity;
+
+                for (let i = 0; i < bd.length; i += 4) {
+                    const br = bd[i], bg = bd[i + 1], bb = bd[i + 2];
+                    const baseLum = (0.299 * br + 0.587 * bg + 0.114 * bb) / 255;
+
+                    // 흑색 입자 특성: 깊은 암부(Shadow)의 블랙 밀도는 최대한 보존하고, 광원·하이라이트 중심으로 할레이션 확산
+                    const shadowAnchor = 0.34 + 0.66 * Math.min(1, baseLum * 2.2);
+                    const hr = (td[i] * tightGain + wd[i] * wideGain) * shadowAnchor;
+                    const hg = (td[i + 1] * tightGain + wd[i + 1] * wideGain) * shadowAnchor;
+                    const hb = (td[i + 2] * tightGain + wd[i + 2] * wideGain) * shadowAnchor;
+
+                    // 광학 Screen 블렌딩 (하이라이트가 타지 않고 매끄럽게 겹침)
+                    const nr = 255 - ((255 - br) * (255 - Math.min(255, hr))) / 255;
+                    const ng = 255 - ((255 - bg) * (255 - Math.min(255, hg))) / 255;
+                    const nb = 255 - ((255 - bb) * (255 - Math.min(255, hb))) / 255;
+
+                    bd[i]     = nr > 255 ? 255 : nr;
+                    bd[i + 1] = ng > 255 ? 255 : ng;
+                    bd[i + 2] = nb > 255 ? 255 : nb;
+                }
+                ctx.putImageData(baseImg, 0, 0);
+                return;
+            }
+
+            // 2) 화이트 미스트 (Kenko White Mist / White Pro-Mist): 중간톤·하이라이트 광범위 확산 + 포근한 암부 리프트 + 파스텔 완화
+            if (mode === 'white_mist') {
+                const midGlow  = buildBlurredLumaLayer(52, 0.95, 0.028 + subNorm * 0.025, [1.02, 1.01, 1.00], 2);
+                const veilGlow = buildBlurredLumaLayer(24, 0.80, 0.085 + subNorm * 0.075, [1.03, 1.01, 0.99], 2);
+
+                const upMid  = state._scratchCanvasA;
+                const upVeil = state._scratchCanvasB;
+                if (upMid.width !== w || upMid.height !== h) { upMid.width = w; upMid.height = h; }
+                if (upVeil.width !== w || upVeil.height !== h) { upVeil.width = w; upVeil.height = h; }
+                const mCtx = upMid.getContext('2d');
+                const vCtx = upVeil.getContext('2d');
+                mCtx.imageSmoothingEnabled = true; mCtx.imageSmoothingQuality = 'high';
+                vCtx.imageSmoothingEnabled = true; vCtx.imageSmoothingQuality = 'high';
+                mCtx.drawImage(midGlow, 0, 0, w, h);
+                vCtx.drawImage(veilGlow, 0, 0, w, h);
+
+                const baseImg = ctx.getImageData(0, 0, w, h);
+                const bd = baseImg.data;
+                const md = mCtx.getImageData(0, 0, w, h).data;
+                const vd = vCtx.getImageData(0, 0, w, h).data;
+
+                const midGain  = 0.56 * intensity;
+                const veilGain = (0.34 + subNorm * 0.34) * intensity;
+                const desatAmt = (0.10 + subNorm * 0.08) * intensity;
+                const floorLiftAmt = (12 + subNorm * 22) * intensity;
+
+                for (let i = 0; i < bd.length; i += 4) {
+                    const br = bd[i], bg = bd[i + 1], bb = bd[i + 2];
+                    const baseLum = (0.299 * br + 0.587 * bg + 0.114 * bb) / 255;
+
+                    // 백색 확산 입자 특성: 주변 밝은 빛이 어두운 영역까지 스며들어 자연스럽게 블랙을 들어올리고 대비 완화
+                    const hr = Math.min(255, md[i] * midGain + vd[i] * veilGain);
+                    const hg = Math.min(255, md[i + 1] * midGain + vd[i + 1] * veilGain);
+                    const hb = Math.min(255, md[i + 2] * midGain + vd[i + 2] * veilGain);
+
+                    let nr = 255 - ((255 - br) * (255 - hr)) / 255;
+                    let ng = 255 - ((255 - bg) * (255 - hg)) / 255;
+                    let nb = 255 - ((255 - bb) * (255 - hb)) / 255;
+
+                    // 암부 크림 페이드 (주변 광량에 비례해 들뜨는 올드렌즈 베일)
+                    const localScatter = (0.299 * vd[i] + 0.587 * vd[i + 1] + 0.114 * vd[i + 2]) / 255;
+                    const lift = Math.pow(1 - baseLum, 1.8) * floorLiftAmt * (0.45 + localScatter * 0.85);
+                    nr += lift * 1.03;
+                    ng += lift * 1.01;
+                    nb += lift * 0.98;
+
+                    // 파스텔 톤으로 원색 채도 미세 완화
+                    const lumOut = 0.299 * nr + 0.587 * ng + 0.114 * nb;
+                    nr = nr + (lumOut - nr) * desatAmt;
+                    ng = ng + (lumOut - ng) * desatAmt;
+                    nb = nb + (lumOut - nb) * desatAmt;
+
+                    bd[i]     = nr > 255 ? 255 : nr;
+                    bd[i + 1] = ng > 255 ? 255 : ng;
+                    bd[i + 2] = nb > 255 ? 255 : nb;
+                }
+                ctx.putImageData(baseImg, 0, 0);
+                return;
+            }
+
+            // 3) 글리머 글래스 (Tiffen Glimmerglass): 펄 광택 하이라이트 + 선예도 유지 피부결 소프트닝
+            if (mode === 'glimmer') {
+                const pearlGlow = buildBlurredLumaLayer(158, 1.75, 0.022 + subNorm * 0.018, [1.03, 1.02, 1.05], 2);
+                const softSkin  = buildBlurredLumaLayer(0, 0.0, 0.010 + subNorm * 0.008, [1, 1, 1], 2);
+
+                const upPearl = state._scratchCanvasA;
+                const upSoft  = state._scratchCanvasB;
+                if (upPearl.width !== w || upPearl.height !== h) { upPearl.width = w; upPearl.height = h; }
+                if (upSoft.width !== w || upSoft.height !== h) { upSoft.width = w; upSoft.height = h; }
+                const pCtx = upPearl.getContext('2d');
+                const sCtx = upSoft.getContext('2d');
+                pCtx.imageSmoothingEnabled = true; pCtx.imageSmoothingQuality = 'high';
+                sCtx.imageSmoothingEnabled = true; sCtx.imageSmoothingQuality = 'high';
+                pCtx.drawImage(pearlGlow, 0, 0, w, h);
+                sCtx.drawImage(softSkin, 0, 0, w, h);
+
+                const baseImg = ctx.getImageData(0, 0, w, h);
+                const bd = baseImg.data;
+                const pd = pCtx.getImageData(0, 0, w, h).data;
+                const sd = sCtx.getImageData(0, 0, w, h).data;
+
+                const pearlAmt = 0.78 * intensity;
+                const softAmt  = (0.12 + subNorm * 0.22) * intensity;
+
+                for (let i = 0; i < bd.length; i += 4) {
+                    let br = bd[i], bg = bd[i + 1], bb = bd[i + 2];
+                    const lum = (0.299 * br + 0.587 * bg + 0.114 * bb) / 255;
+
+                    // 눈동자·머리카락 같은 강한 윤곽선은 살리고(Edge-Aware), 중간톤 피부결만 부드럽게 정돈
+                    const edgeDiff = (Math.abs(br - sd[i]) + Math.abs(bg - sd[i + 1]) + Math.abs(bb - sd[i + 2])) / 765;
+                    const skinBand = Math.sin(Math.min(1, Math.max(0, (lum - 0.18) / 0.72)) * Math.PI);
+                    const blendSoft = softAmt * skinBand * Math.max(0, 1 - edgeDiff * 6.5);
+                    br = br * (1 - blendSoft) + sd[i] * blendSoft;
+                    bg = bg * (1 - blendSoft) + sd[i + 1] * blendSoft;
+                    bb = bb * (1 - blendSoft) + sd[i + 2] * blendSoft;
+
+                    // 하이라이트 실버-펄 광택 스크린 합성
+                    const pr = Math.min(255, pd[i] * pearlAmt);
+                    const pg = Math.min(255, pd[i + 1] * pearlAmt);
+                    const pb = Math.min(255, pd[i + 2] * pearlAmt);
+
+                    bd[i]     = Math.min(255, 255 - ((255 - br) * (255 - pr)) / 255);
+                    bd[i + 1] = Math.min(255, 255 - ((255 - bg) * (255 - pg)) / 255);
+                    bd[i + 2] = Math.min(255, 255 - ((255 - bb) * (255 - pb)) / 255);
+                }
+                ctx.putImageData(baseImg, 0, 0);
+                return;
+            }
+
+            // 4) CPL 원편광 필터: 하늘·바다 심화 + 수면/나뭇잎 표면 반사광 억제
             if (mode === 'cpl') {
-                const polStrength = intensity * (0.55 + 0.45 * Math.abs(Math.cos(rad)));
+                const polStrength = intensity * (0.45 + 0.55 * Math.abs(Math.cos(rad)));
                 const imgData = ctx.getImageData(0, 0, w, h);
                 const d = imgData.data;
                 for (let i = 0; i < d.length; i += 4) {
@@ -3897,24 +4214,20 @@
                     const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
                     const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
 
-                    // 하늘/바다 블루-시안 영역: 명도를 묵직하게 낮추고 깊은 청색 채도 강화
-                    if (b > r + 8 && b >= g * 0.92 && lum > 0.24) {
-                        const skyWeight = Math.min(1, (b - r) / 72) * Math.min(1, lum * 1.4) * polStrength;
-                        const darken = 1.0 - skyWeight * 0.22;
-                        r *= darken * (1.0 - skyWeight * 0.10);
-                        g *= darken * (1.0 - skyWeight * 0.03);
-                        b = Math.min(255, b * (1.0 - skyWeight * 0.06) + skyWeight * 10);
-                    }
-                    // 초록 나뭇잎/수풀 표면 반사광 억제: 들뜬 하얀 반사를 빼고 짙은 엽록소 색감 복원
-                    else if (g > r + 4 && g > b + 6) {
-                        const leafW = Math.min(1, (g - Math.max(r, b)) / 65) * polStrength;
-                        r *= (1.0 - leafW * 0.14);
+                    if (b > r + 8 && b >= g * 0.90 && lum > 0.22) {
+                        const skyWeight = Math.min(1, (b - r) / 68) * Math.min(1, lum * 1.4) * polStrength;
+                        const darken = 1.0 - skyWeight * 0.28;
+                        r *= darken * (1.0 - skyWeight * 0.12);
+                        g *= darken * (1.0 - skyWeight * 0.04);
+                        b = Math.min(255, b * (1.0 - skyWeight * 0.05) + skyWeight * 12);
+                    } else if (g > r + 4 && g > b + 6) {
+                        const leafW = Math.min(1, (g - Math.max(r, b)) / 62) * polStrength;
+                        r *= (1.0 - leafW * 0.16);
                         g *= (1.0 - leafW * 0.05);
-                        b *= (1.0 - leafW * 0.16);
+                        b *= (1.0 - leafW * 0.18);
                     }
-                    // 밝은 수면/유리 반사광(고명도 저채도) 미세 억제 및 대비 강화
-                    if (lum > 0.58 && sat < 0.24) {
-                        const glareW = ((lum - 0.58) / 0.42) * (1 - sat / 0.24) * polStrength * 0.16;
+                    if (lum > 0.55 && sat < 0.25) {
+                        const glareW = ((lum - 0.55) / 0.45) * (1 - sat / 0.25) * polStrength * 0.20;
                         r *= (1.0 - glareW);
                         g *= (1.0 - glareW);
                         b *= (1.0 - glareW);
@@ -3928,183 +4241,146 @@
                 return;
             }
 
-            // 재사용 가능한 저해상도 하이라이트 추출 버퍼
-            const extractLumaDiffusionLayer = (threshold, gamma, scaleRatio = 0.25) => {
-                const bw = Math.max(32, Math.round(w * scaleRatio));
-                const bh = Math.max(32, Math.round(h * scaleRatio));
-                const hiCanvas = state._scratchCanvasA;
-                if (hiCanvas.width !== bw || hiCanvas.height !== bh) {
-                    hiCanvas.width = bw;
-                    hiCanvas.height = bh;
+            // 5) 오튼 소프트 (Orton Dream Glow): 선명한 원본 + 과노출 소프트 블러 광학 합성
+            if (mode === 'orton') {
+                const glowLayer = buildBlurredLumaLayer(0, 0.0, 0.025 + subNorm * 0.045, [1.06, 1.04, 1.01], 2);
+                const upGlow = state._scratchCanvasA;
+                if (upGlow.width !== w || upGlow.height !== h) { upGlow.width = w; upGlow.height = h; }
+                const gCtx = upGlow.getContext('2d');
+                gCtx.imageSmoothingEnabled = true; gCtx.imageSmoothingQuality = 'high';
+                gCtx.drawImage(glowLayer, 0, 0, w, h);
+
+                const baseImg = ctx.getImageData(0, 0, w, h);
+                const bd = baseImg.data;
+                const gd = gCtx.getImageData(0, 0, w, h).data;
+                const mix = 0.65 * intensity;
+
+                for (let i = 0; i < bd.length; i += 4) {
+                    const br = bd[i] / 255, bg = bd[i + 1] / 255, bb = bd[i + 2] / 255;
+                    // 오튼용 1.35배 밝고 채도 높은 블러 픽셀
+                    const gr = Math.min(1, (gd[i] / 255) * 1.28);
+                    const gg = Math.min(1, (gd[i + 1] / 255) * 1.28);
+                    const gb = Math.min(1, (gd[i + 2] / 255) * 1.28);
+
+                    const softLight = (a, b) => (b < 0.5 ? a - (1 - 2 * b) * a * (1 - a) : a + (2 * b - 1) * (Math.sqrt(a) - a));
+                    const sr = softLight(br, gr) * 0.72 + (1 - (1 - br) * (1 - gr * 0.45)) * 0.28;
+                    const sg = softLight(bg, gg) * 0.72 + (1 - (1 - bg) * (1 - gg * 0.45)) * 0.28;
+                    const sb = softLight(bb, gb) * 0.72 + (1 - (1 - bb) * (1 - gb * 0.45)) * 0.28;
+
+                    bd[i]     = Math.min(255, Math.round((br * (1 - mix) + sr * mix) * 255));
+                    bd[i + 1] = Math.min(255, Math.round((bg * (1 - mix) + sg * mix) * 255));
+                    bd[i + 2] = Math.min(255, Math.round((bb * (1 - mix) + sb * mix) * 255));
                 }
-                const hCtx = hiCanvas.getContext('2d');
-                hCtx.clearRect(0, 0, bw, bh);
-                hCtx.drawImage(targetCanvas, 0, 0, bw, bh);
-                const imgData = hCtx.getImageData(0, 0, bw, bh);
-                const d = imgData.data;
-                const denom = Math.max(1, 255 - threshold);
-                for (let i = 0; i < d.length; i += 4) {
-                    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                    const keep = lum > threshold ? Math.pow((lum - threshold) / denom, gamma) : 0;
-                    d[i] *= keep;
-                    d[i + 1] *= keep;
-                    d[i + 2] *= keep;
-                }
-                hCtx.putImageData(imgData, 0, 0);
-                return hiCanvas;
-            };
+                ctx.putImageData(baseImg, 0, 0);
+                return;
+            }
 
             ctx.save();
+            ctx.globalCompositeOperation = 'screen';
 
-            if (mode === 'black_mist') {
-                // 1) 블랙 미스트 (Black Pro-Mist): 암부/블랙 대비는 유지하고 밝은 광원·하이라이트만 2단 시네마틱 할레이션
-                const hiLayer = extractLumaDiffusionLayer(168, 1.55, 0.26);
-                ctx.globalCompositeOperation = 'screen';
+            if (mode === 'sun_flare') {
+                // 6) 빈티지 렌즈 플레어: 따뜻한 역광 베일링 글레어 + 무지개 굴절 아크 + 6각형 조리개 고스트 링
+                const ghostAmt = 0.25 + subNorm * 0.95;
 
-                // Tight Core Halo (광원 바로 주변의 매끄러운 링 확산)
-                ctx.filter = `blur(${Math.max(3, Math.round(minDim * 0.009))}px)`;
-                ctx.globalAlpha = 0.54 * intensity;
-                ctx.drawImage(hiLayer, 0, 0, w, h);
-
-                // Wide Atmospheric Halation (멀리까지 은은하게 퍼지는 시네마 글로우)
-                ctx.filter = `blur(${Math.max(10, Math.round(minDim * 0.028))}px)`;
-                ctx.globalAlpha = 0.42 * intensity;
-                ctx.drawImage(hiLayer, 0, 0, w, h);
-
-                // 피부 하이라이트 및 날카로운 디지털 엣지 미세 완화 (섀도우 보존)
-                ctx.filter = `blur(${Math.max(2, Math.round(minDim * 0.004))}px)`;
-                ctx.globalAlpha = 0.16 * intensity;
-                ctx.drawImage(hiLayer, 0, 0, w, h);
-
-            } else if (mode === 'white_mist') {
-                // 2) 화이트 미스트 (Allure / White Diffusion): 하이라이트+중간톤 광범위 확산 + 은은한 크림빛 암부 리프트
-                const midHiLayer = extractLumaDiffusionLayer(88, 1.15, 0.26);
-                ctx.globalCompositeOperation = 'screen';
-
-                // Broad Milky Diffusion
-                ctx.filter = `blur(${Math.max(7, Math.round(minDim * 0.018))}px)`;
-                ctx.globalAlpha = 0.42 * intensity;
-                ctx.drawImage(midHiLayer, 0, 0, w, h);
-
-                // Dreamy Wide Veil
-                ctx.filter = `blur(${Math.max(16, Math.round(minDim * 0.040))}px)`;
-                ctx.globalAlpha = 0.34 * intensity;
-                ctx.drawImage(midHiLayer, 0, 0, w, h);
-
-                // 섀도우 블랙을 살짝 들어올리는 화이트 미스트 고유의 크리미 베일
-                ctx.filter = 'none';
-                ctx.globalAlpha = 1.0;
-                ctx.fillStyle = `rgba(252, 248, 242, ${(0.12 * intensity).toFixed(3)})`;
-                ctx.fillRect(0, 0, w, h);
-
-            } else if (mode === 'sun_flare') {
-                // 3) 빈티지 렌즈 플레어: 드래그한 광원 중심의 따뜻한 베일링 글레어 + 광축 반대편 멀티 코팅 고스트 링
-                ctx.globalCompositeOperation = 'screen';
-
-                // A. 광원 주변 따뜻한 역광 베일링 글레어 (실제 역광 시 대비 하락 및 온기 재현)
-                const glareR = Math.max(w, h) * (0.48 + intensity * 0.24);
-                const sunGrad = ctx.createRadialGradient(cx, cy, minDim * 0.01, cx, cy, glareR);
-                sunGrad.addColorStop(0, `rgba(255, 250, 236, ${(0.82 * intensity).toFixed(3)})`);
-                sunGrad.addColorStop(0.14, `rgba(255, 224, 174, ${(0.52 * intensity).toFixed(3)})`);
-                sunGrad.addColorStop(0.42, `rgba(255, 178, 118, ${(0.22 * intensity).toFixed(3)})`);
-                sunGrad.addColorStop(0.75, `rgba(244, 134, 112, ${(0.07 * intensity).toFixed(3)})`);
-                sunGrad.addColorStop(1, 'rgba(255, 160, 100, 0)');
+                // A. 광원 주변의 실제 올드렌즈 베일링 글레어 (강한 중심 코어 + 넓은 황금빛 감싸기)
+                const glareR = Math.max(w, h) * (0.58 + intensity * 0.28);
+                const sunGrad = ctx.createRadialGradient(cx, cy, minDim * 0.008, cx, cy, glareR);
+                sunGrad.addColorStop(0,    `rgba(255, 253, 242, ${(0.92 * intensity).toFixed(3)})`);
+                sunGrad.addColorStop(0.08, `rgba(255, 236, 194, ${(0.72 * intensity).toFixed(3)})`);
+                sunGrad.addColorStop(0.24, `rgba(255, 196, 132, ${(0.36 * intensity).toFixed(3)})`);
+                sunGrad.addColorStop(0.55, `rgba(248, 148, 108, ${(0.14 * intensity).toFixed(3)})`);
+                sunGrad.addColorStop(0.85, `rgba(220, 118, 128, ${(0.04 * intensity).toFixed(3)})`);
+                sunGrad.addColorStop(1,    'rgba(255, 160, 100, 0)');
                 ctx.fillStyle = sunGrad;
                 ctx.fillRect(0, 0, w, h);
 
-                // B. 미세한 빈티지 빛줄기(Sun Rays)
-                ctx.save();
-                ctx.translate(cx, cy);
-                ctx.rotate(rad);
-                for (let k = 0; k < 8; k++) {
-                    const rayA = (k / 8) * Math.PI * 2;
-                    const rayLen = glareR * (k % 2 === 0 ? 0.52 : 0.34);
-                    const rg = ctx.createLinearGradient(0, 0, Math.cos(rayA) * rayLen, Math.sin(rayA) * rayLen);
-                    rg.addColorStop(0, `rgba(255, 245, 220, ${(0.28 * intensity).toFixed(3)})`);
-                    rg.addColorStop(1, 'rgba(255, 210, 150, 0)');
-                    ctx.strokeStyle = rg;
-                    ctx.lineWidth = Math.max(2, minDim * (k % 2 === 0 ? 0.012 : 0.006));
-                    ctx.beginPath();
-                    ctx.moveTo(0, 0);
-                    ctx.lineTo(Math.cos(rayA) * rayLen, Math.sin(rayA) * rayLen);
-                    ctx.stroke();
-                }
-                ctx.restore();
-
-                // C. 광학 축(광원 -> 화면 중앙 -> 반대편)을 따라 배치되는 렌즈 내부 반사 고스트 오브 & 무지개 코팅 링
+                // B. 광축 반대편 무지개 내부 반사 아크 (Vintage Lens Chromatic Flare Ring)
                 const axisX = w * 0.5 - cx;
                 const axisY = h * 0.5 - cy;
-                const ghosts = [
-                    { t: 0.45, r: 0.045, fill: 'rgba(255, 210, 155, 0.22)', ring: null },
-                    { t: 0.85, r: 0.024, fill: 'rgba(130, 230, 220, 0.20)', ring: null },
-                    { t: 1.28, r: 0.075, fill: 'rgba(255, 175, 145, 0.12)', ring: 'rgba(255, 220, 170, 0.20)' },
-                    { t: 1.72, r: 0.042, fill: 'rgba(190, 155, 255, 0.16)', ring: 'rgba(140, 220, 255, 0.18)' },
-                    { t: 2.12, r: 0.115, fill: 'rgba(255, 185, 125, 0.08)', ring: 'rgba(255, 190, 140, 0.22)' }
+                const axisAngle = Math.atan2(axisY, axisX);
+                const arcR = minDim * (0.36 + intensity * 0.08);
+                const arcBands = [
+                    { dr: -0.014, color: `rgba(255, 130, 110, ${(0.16 * intensity * ghostAmt).toFixed(3)})`, lw: 0.018 },
+                    { dr:  0.000, color: `rgba(255, 224, 150, ${(0.18 * intensity * ghostAmt).toFixed(3)})`, lw: 0.016 },
+                    { dr:  0.014, color: `rgba(120, 235, 215, ${(0.14 * intensity * ghostAmt).toFixed(3)})`, lw: 0.014 },
+                    { dr:  0.026, color: `rgba(140, 160, 255, ${(0.12 * intensity * ghostAmt).toFixed(3)})`, lw: 0.012 }
                 ];
-                ctx.filter = `blur(${Math.max(2, Math.round(minDim * 0.005))}px)`;
-                ghosts.forEach(g => {
+                arcBands.forEach(b => {
+                    ctx.strokeStyle = b.color;
+                    ctx.lineWidth = Math.max(2, minDim * b.lw);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, arcR + minDim * b.dr, axisAngle - 0.58, axisAngle + 0.58);
+                    ctx.stroke();
+                });
+
+                // C. 6각형 조리개 고스트 오브 & 멀티코팅 보케 링 (광원 -> 중심 -> 반대편 광축 정렬)
+                const drawHexagon = (gx, gy, gr, rot) => {
+                    ctx.beginPath();
+                    for (let v = 0; v < 6; v++) {
+                        const a = rot + (v * Math.PI) / 3;
+                        const vx = gx + Math.cos(a) * gr;
+                        const vy = gy + Math.sin(a) * gr;
+                        if (v === 0) ctx.moveTo(vx, vy);
+                        else ctx.lineTo(vx, vy);
+                    }
+                    ctx.closePath();
+                };
+
+                const ghosts = [
+                    { t: 0.42, r: 0.036, hex: true,  fill: 'rgba(255, 220, 160, 0.24)', ring: null },
+                    { t: 0.78, r: 0.018, hex: false, fill: 'rgba(125, 240, 220, 0.26)', ring: null },
+                    { t: 1.18, r: 0.068, hex: true,  fill: 'rgba(255, 185, 135, 0.14)', ring: 'rgba(255, 224, 170, 0.22)' },
+                    { t: 1.56, r: 0.032, hex: true,  fill: 'rgba(175, 150, 255, 0.18)', ring: 'rgba(130, 225, 255, 0.22)' },
+                    { t: 1.92, r: 0.105, hex: false, fill: 'rgba(255, 170, 125, 0.08)', ring: 'rgba(255, 200, 145, 0.24)' }
+                ];
+                ghosts.forEach((g, idx) => {
                     const gx = cx + axisX * g.t;
                     const gy = cy + axisY * g.t;
-                    const gr = minDim * g.r * (0.75 + intensity * 0.45);
-                    ctx.globalAlpha = intensity;
-                    ctx.fillStyle = g.fill;
-                    ctx.beginPath();
-                    ctx.arc(gx, gy, gr, 0, Math.PI * 2);
-                    ctx.fill();
-                    if (g.ring) {
-                        ctx.strokeStyle = g.ring;
-                        ctx.lineWidth = Math.max(1.5, gr * 0.09);
+                    const gr = minDim * g.r * (0.78 + intensity * 0.42);
+                    ctx.globalAlpha = Math.min(1, intensity * ghostAmt);
+
+                    if (g.hex) {
+                        drawHexagon(gx, gy, gr, axisAngle + idx * 0.2);
+                        ctx.fillStyle = g.fill;
+                        ctx.fill();
+                        if (g.ring) {
+                            ctx.strokeStyle = g.ring;
+                            ctx.lineWidth = Math.max(1.5, gr * 0.08);
+                            ctx.stroke();
+                        }
+                    } else {
+                        const og = ctx.createRadialGradient(gx, gy, gr * 0.2, gx, gy, gr);
+                        og.addColorStop(0, g.fill);
+                        og.addColorStop(0.82, g.ring || g.fill);
+                        og.addColorStop(1, 'rgba(0,0,0,0)');
+                        ctx.fillStyle = og;
                         ctx.beginPath();
-                        ctx.arc(gx, gy, gr * 0.94, 0, Math.PI * 2);
-                        ctx.stroke();
+                        ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+                        ctx.fill();
                     }
                 });
 
             } else if (mode === 'anamorphic') {
-                // 4) 시네마 아나모픽 블루 코팅 스트릭 (광원 수평/각도 확산)
-                const hiCanvas = extractLumaDiffusionLayer(192, 1.45, 0.25);
-                const bw = hiCanvas.width;
-                const bh = hiCanvas.height;
-                const blueTint = state._scratchCanvasB;
-                if (blueTint.width !== bw || blueTint.height !== bh) {
-                    blueTint.width = bw;
-                    blueTint.height = bh;
-                }
-                const bCtx = blueTint.getContext('2d');
-                bCtx.globalCompositeOperation = 'source-over';
-                bCtx.clearRect(0, 0, bw, bh);
-                bCtx.drawImage(hiCanvas, 0, 0);
-                bCtx.globalCompositeOperation = 'source-in';
-                bCtx.fillStyle = '#60a5fa';
-                bCtx.fillRect(0, 0, bw, bh);
-
-                ctx.globalCompositeOperation = 'screen';
-                ctx.filter = `blur(${Math.max(2, Math.round(w * 0.004))}px)`;
-                for (let step = -5; step <= 5; step++) {
-                    if (step === 0) continue;
-                    const dist = step * w * 0.022 * intensity;
-                    const falloff = 1 - Math.abs(step) / 6.2;
-                    ctx.globalAlpha = 0.42 * intensity * falloff;
-                    ctx.drawImage(blueTint, dx * dist, dy * dist, w, h);
-                    ctx.globalAlpha = 0.24 * intensity * falloff;
-                    ctx.drawImage(hiCanvas, dx * dist * 0.58, dy * dist * 0.58, w, h);
-                }
+                // 7) 시네마 아나모픽: 끊김 없는 연속 블루 코팅 스트릭 + 순백 중심 광선
+                const blueStreak  = buildDirectionalStreakCanvas(rad, 178, 1.45, 0.13 + intensity * 0.16, [0.42, 0.74, 1.45]);
+                const coreStreak  = buildDirectionalStreakCanvas(rad, 208, 1.50, 0.07 + intensity * 0.09, [1.05, 1.10, 1.25]);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.globalAlpha = Math.min(1, 0.95 * intensity);
+                ctx.drawImage(blueStreak, 0, 0, w, h);
+                ctx.globalAlpha = Math.min(1, 0.75 * intensity);
+                ctx.drawImage(coreStreak, 0, 0, w, h);
 
             } else if (mode === 'starburst') {
-                // 5) 6갈래 크로스 별빛 회절 (바다 윤슬 · 야간 점광원 특화)
-                const hiCanvas = extractLumaDiffusionLayer(202, 1.5, 0.25);
-                ctx.globalCompositeOperation = 'screen';
-                ctx.filter = `blur(${Math.max(1, Math.round(w * 0.0025))}px)`;
+                // 8) 6갈래 크로스 별빛 회절 (바다 윤슬 · 야간 점광원 특화)
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                const lenRatio = 0.055 + intensity * 0.075;
                 const angles = [rad, rad + Math.PI / 3, rad + (Math.PI * 2) / 3];
                 angles.forEach((a) => {
-                    const adx = Math.cos(a);
-                    const ady = Math.sin(a);
-                    for (let step = -4; step <= 4; step++) {
-                        if (step === 0) continue;
-                        const dist = step * w * 0.013 * intensity;
-                        ctx.globalAlpha = 0.36 * intensity * (1 - Math.abs(step) / 5);
-                        ctx.drawImage(hiCanvas, adx * dist, ady * dist, w, h);
-                    }
+                    const ray = buildDirectionalStreakCanvas(a, 194, 1.60, lenRatio, [1.10, 1.06, 1.00]);
+                    ctx.globalAlpha = Math.min(1, 0.85 * intensity);
+                    ctx.drawImage(ray, 0, 0, w, h);
                 });
             }
 
@@ -4549,9 +4825,47 @@
             if (vL) vL.textContent = (ch.l > 0 ? '+' : '') + ch.l;
         }
 
+        const LENS_FILTER_META = {
+            none:       { desc: '원하는 카메라 광학 필터를 장착하세요', intLbl: '필터 농도 (1/8 ~ No.1)', subLbl: '확산 범위 · 필터 각도', maxSub: 100, defInt: 55, defSub: 50 },
+            black_mist: { desc: '블랙 미스트 · 암부 대비 유지 + 광원 2단 할레이션', intLbl: '블랙 미스트 농도', subLbl: '할레이션 확산 범위', maxSub: 100, defInt: 55, defSub: 55 },
+            white_mist: { desc: '화이트 미스트 · 파스텔 베일 + 부드러운 암부 리프트', intLbl: '화이트 미스트 농도', subLbl: '파스텔 베일 · 암부 리프트', maxSub: 100, defInt: 55, defSub: 50 },
+            glimmer:    { desc: '글리머 글래스 · 펄 광택 하이라이트 + 피부 소프트닝', intLbl: '글리머 펄 광택 농도', subLbl: '피부결 소프트닝 강도', maxSub: 100, defInt: 55, defSub: 55 },
+            sun_flare:  { desc: '빈티지 플레어 · 캔버스 태양 아이콘을 드래그해 이동', intLbl: '역광 플레어 강도', subLbl: '고스트 링 · 무지개 색수차', maxSub: 100, defInt: 60, defSub: 45 },
+            anamorphic: { desc: '아나모픽 · 시네마 연속 블루 코팅 스트릭', intLbl: '스트릭 밝기 강도', subLbl: '스트릭 각도 (0°=수평)', maxSub: 180, defInt: 60, defSub: 0 },
+            starburst:  { desc: '크로스 별빛 · 바다 윤슬·야경 6갈래 회절 별빛', intLbl: '별빛 회절 강도', subLbl: '6각 별빛 회전 각도', maxSub: 180, defInt: 60, defSub: 15 },
+            cpl:        { desc: 'CPL 편광 · 하늘 심화 및 수면·나뭇잎 반사광 억제', intLbl: '편광 필터 강도', subLbl: '편광 링 회전 각도', maxSub: 180, defInt: 65, defSub: 0 },
+            orton:      { desc: '오튼 소프트 · 선명한 원본 + 몽환적 소프트 글로우', intLbl: '오튼 글로우 농도', subLbl: '글로우 확산 부드러움', maxSub: 100, defInt: 50, defSub: 55 }
+        };
+
+        function syncLensFilterUIFromState() {
+            const mode = state.params.lensFilterMode || 'none';
+            const cfg = LENS_FILTER_META[mode] || LENS_FILTER_META.none;
+            document.querySelectorAll('.lens-mode-btn').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-lens-mode') === mode);
+            });
+            const flareHandle = document.getElementById('lensFlareHandle');
+            if (flareHandle) flareHandle.classList.toggle('hidden', mode !== 'sun_flare');
+
+            const descEl = document.getElementById('lensFilterDescText');
+            if (descEl) descEl.textContent = cfg.desc;
+            const intLbl = document.getElementById('lblLensIntensityTitle');
+            if (intLbl) intLbl.textContent = cfg.intLbl;
+            const subLbl = document.getElementById('lblLensAngleTitle');
+            if (subLbl) subLbl.textContent = cfg.subLbl;
+
+            const subSlider = document.getElementById('sliderLensFilterAngle');
+            if (subSlider) {
+                subSlider.max = String(cfg.maxSub);
+                if (state.params.lensFilterAngle > cfg.maxSub) {
+                    state.params.lensFilterAngle = cfg.maxSub;
+                }
+            }
+        }
+
         function syncSlidersFromState() {
             const unsignedKeys = ['vignette', 'grain', 'grainSize'];
             syncHslSlidersUI();
+            syncLensFilterUIFromState();
             SLIDER_MAP.forEach(item => {
                 const slider = document.getElementById(item.sliderId);
                 const label = document.getElementById(item.labelId);
@@ -4559,6 +4873,21 @@
                 const val = state.params[item.key];
                 if (document.activeElement !== slider) {
                     slider.value = val;
+                }
+                if (item.key === 'lensFilterIntensity') {
+                    const lm = state.params.lensFilterMode;
+                    if (lm === 'black_mist' || lm === 'white_mist') {
+                        const grade = val === 0 ? 'OFF' : (val <= 28 ? '1/8' : (val <= 55 ? '1/4' : (val <= 80 ? '1/2' : 'No.1')));
+                        label.textContent = `${val}% (${grade})`;
+                    } else {
+                        label.textContent = `${val}%`;
+                    }
+                    return;
+                }
+                if (item.key === 'lensFilterAngle') {
+                    const isAngle = ['anamorphic', 'starburst', 'cpl'].includes(state.params.lensFilterMode);
+                    label.textContent = `${val}${isAngle ? '°' : '%'}`;
+                    return;
                 }
                 const sign = (val > 0 && item.suffix === '' && !unsignedKeys.includes(item.key)) ? '+' : '';
                 label.textContent = `${sign}${val}${item.suffix}`;
@@ -6815,16 +7144,12 @@
                 setActiveStudioTool('none');
                 syncSlidersFromState();
                 renderAestheticPresetCards();
-                document.getElementById('lensFlareHandle').classList.add('hidden');
-                document.querySelectorAll('.lens-mode-btn').forEach(b => b.classList.remove('active'));
                 document.querySelectorAll('.light-mode-btn').forEach(b => {
                     const isAuto = b.getAttribute('data-light-mode') === 'auto';
                     b.className = isAuto
                         ? 'light-mode-btn py-1 rounded text-[10px] font-bold bg-indigo-600 text-white transition whitespace-nowrap'
                         : 'light-mode-btn py-1 rounded text-[10px] font-medium bg-studio-850 text-slate-400 hover:text-white transition whitespace-nowrap';
                 });
-                const descEl = document.getElementById('lensFilterDescText');
-                if (descEl) descEl.textContent = '원하는 광학 필터를 클릭해 장착하세요';
                 requestRender();
                 showToast('모든 색감 및 세부 보정값이 초기화되었습니다.');
             });
@@ -7231,38 +7556,27 @@
             }, { passive: false });
             window.addEventListener('touchend', endLiquifyOrMaskPointer);
 
-            // 9) Optical Lens Filter 6종 (블랙/화이트 미스트 · 빈티지 플레어 · 아나모픽 · 별빛 · CPL) + 플레어 광원 드래그
+            // 9) Optical Lens Filter 8종 + 필터별 맞춤형 2번 슬라이더 + 플레어 광원 드래그
             const flareHandle = document.getElementById('lensFlareHandle');
-            const lensDescMap = {
-                none:       '원하는 광학 필터를 클릭해 장착하세요',
-                black_mist: '블랙 미스트 · 블랙 대비 유지 + 광원 할레이션 확산',
-                white_mist: '화이트 미스트 · 부드러운 크림 베일 + 몽환적 확산',
-                sun_flare:  '빈티지 플레어 · 캔버스 태양 아이콘을 드래그해 위치 이동',
-                anamorphic: '아나모픽 · 영화 블루 스트릭 빛줄기 확산',
-                starburst:  '크로스 별빛 · 윤슬/야간 점광원 6갈래 회절',
-                cpl:        'CPL 편광 · 하늘 심화 및 수면·나뭇잎 반사광 억제'
-            };
-
-            const setOpticalLensFilterMode = (nextMode) => {
-                state.params.lensFilterMode = nextMode;
-                document.querySelectorAll('.lens-mode-btn').forEach(b => {
-                    b.classList.toggle('active', b.getAttribute('data-lens-mode') === nextMode);
-                });
-                // 태양 위치 드래그 핸들은 빈티지 플레어 모드에서만 표시
-                flareHandle.classList.toggle('hidden', nextMode !== 'sun_flare');
-                const descEl = document.getElementById('lensFilterDescText');
-                if (descEl) descEl.textContent = lensDescMap[nextMode] || lensDescMap.none;
-                requestRender();
-            };
 
             document.querySelectorAll('.lens-mode-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const clicked = btn.getAttribute('data-lens-mode');
-                    setOpticalLensFilterMode(state.params.lensFilterMode === clicked ? 'none' : clicked);
+                    const nextMode = (clicked !== 'none' && state.params.lensFilterMode === clicked) ? 'none' : clicked;
+                    const cfg = LENS_FILTER_META[nextMode] || LENS_FILTER_META.none;
+                    state.params.lensFilterMode = nextMode;
+                    if (nextMode !== 'none') {
+                        state.params.lensFilterIntensity = cfg.defInt;
+                        state.params.lensFilterAngle = cfg.defSub;
+                    }
+                    syncSlidersFromState();
+                    requestRender();
                 });
             });
             document.getElementById('btnClearLensFilter')?.addEventListener('click', () => {
-                setOpticalLensFilterMode('none');
+                state.params.lensFilterMode = 'none';
+                syncSlidersFromState();
+                requestRender();
             });
 
             let draggingFlare = false;
