@@ -2,7 +2,7 @@
 <html lang="ko" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>컬러 매치 스튜디오 - 레퍼런스 색감 추출 & 감성 사진 보정</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -166,19 +166,55 @@
             border-color: #818cf8;
             box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.45);
         }
+
+        /* 모바일 최적화: iPhone/Galaxy 동적 뷰포트(100dvh) · 스크롤바 숨김 · Safe Area · 터치 슬라이더 */
+        html, body {
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .app-shell-height {
+            height: 100vh;
+            height: 100dvh;
+        }
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @media (max-width: 1023px) {
+            input[type="range"].studio-slider {
+                height: 8px;
+                touch-action: pan-y;
+            }
+            input[type="range"].studio-slider::-webkit-slider-thumb {
+                width: 22px;
+                height: 22px;
+            }
+            /* iOS Safari 입력창 포커스 시 강제 화면 확대 방지 */
+            input[type="text"],
+            select {
+                font-size: 16px !important;
+            }
+        }
     </style>
 </head>
-<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-studio-950 text-slate-100">
+<body class="app-shell-height overflow-hidden flex flex-col bg-studio-950 text-slate-100">
 
     <!-- Top Navigation Bar -->
-    <header class="h-14 bg-studio-900 border-b border-studio-700/80 px-4 flex items-center justify-between gap-3 shrink-0 z-30">
-        <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
-                <i class="fa-solid fa-wand-magic-sparkles text-white text-sm"></i>
+    <header class="h-12 lg:h-14 bg-studio-900 border-b border-studio-700/80 px-2.5 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div class="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+                <i class="fa-solid fa-wand-magic-sparkles text-white text-xs sm:text-sm"></i>
             </div>
             <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                    <h1 class="font-bold text-sm sm:text-base tracking-tight text-white whitespace-nowrap">컬러 매치 스튜디오</h1>
+                    <h1 class="font-bold text-xs sm:text-base tracking-tight text-white whitespace-nowrap truncate">컬러 매치 스튜디오</h1>
                     <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 hidden lg:inline-block whitespace-nowrap">Pro Film & Color Lab</span>
                 </div>
                 <p class="text-[11px] text-slate-400 hidden xl:block whitespace-nowrap">레퍼런스 색감 추출 · 시네마 필름 보정 · 멀티 사진 워크플로우</p>
@@ -186,42 +222,44 @@
         </div>
 
         <!-- Top Action Buttons -->
-        <div class="flex items-center gap-2 shrink-0">
-            <button id="btnOpenShortcuts" type="button" class="px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs font-medium text-sky-300 border border-sky-500/30 transition flex items-center gap-1.5 whitespace-nowrap" title="키보드 단축키 확인 및 사용자 설정">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button id="btnOpenShortcuts" type="button" class="hidden lg:flex px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs font-medium text-sky-300 border border-sky-500/30 transition items-center gap-1.5 whitespace-nowrap" title="키보드 단축키 확인 및 사용자 설정">
                 <i class="fa-regular fa-keyboard"></i>
                 <span class="hidden xl:inline">단축키</span>
             </button>
 
-            <button id="btnOpenTutorial" type="button" class="px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs font-medium text-amber-300 border border-amber-500/30 transition flex items-center gap-1.5 whitespace-nowrap" title="사용법 튜토리얼 보기">
+            <button id="btnOpenTutorial" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs font-medium text-amber-300 border border-amber-500/30 transition flex items-center gap-1.5 whitespace-nowrap" title="사용법 튜토리얼 보기">
                 <i class="fa-regular fa-circle-question"></i>
                 <span class="hidden xl:inline">가이드</span>
             </button>
 
-            <button id="btnUndoWork" type="button" disabled class="px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs font-medium text-slate-300 border border-studio-700 transition flex items-center gap-1.5 whitespace-nowrap disabled:opacity-40 disabled:pointer-events-none" title="잡티 제거 / 자르기 실행 취소 (Ctrl+Z)">
+            <button id="btnUndoWork" type="button" disabled class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs font-medium text-slate-300 border border-studio-700 transition flex items-center gap-1.5 whitespace-nowrap disabled:opacity-40 disabled:pointer-events-none" title="잡티 제거 / 자르기 실행 취소 (Ctrl+Z)">
                 <i class="fa-solid fa-rotate-left text-emerald-400"></i>
                 <span class="hidden md:inline">되돌리기</span>
             </button>
 
-            <button id="btnResetAll" type="button" class="px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs font-medium text-slate-300 border border-studio-700 transition flex items-center gap-1.5 whitespace-nowrap" title="모든 보정값 초기화">
+            <button id="btnResetAll" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs font-medium text-slate-300 border border-studio-700 transition flex items-center gap-1.5 whitespace-nowrap" title="모든 보정값 초기화">
                 <i class="fa-solid fa-arrows-rotate text-slate-400"></i>
                 <span class="hidden md:inline">초기화</span>
             </button>
 
-            <button id="btnOpenTargetFile" type="button" class="px-3 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs font-semibold text-indigo-200 border border-indigo-500/50 cursor-pointer transition flex items-center gap-1.5 whitespace-nowrap">
+            <button id="btnOpenTargetFile" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-[11px] sm:text-xs font-semibold text-indigo-200 border border-indigo-500/50 cursor-pointer transition flex items-center gap-1.5 whitespace-nowrap">
                 <i class="fa-solid fa-images text-indigo-400"></i>
-                <span>사진 불러오기 (다중)</span>
+                <span class="hidden sm:inline">사진 불러오기 (다중)</span>
+                <span class="sm:hidden">불러오기</span>
             </button>
-            <input id="targetFileInput" type="file" multiple accept="image/*,.dng,.arw,.cr2,.cr3,.nef,.raf,.orf,.rw2,.pef,.srw,.raw" class="hidden">
+            <input id="targetFileInput" type="file" multiple accept="image/*,.dng,.arw,.cr2,.cr3,.nef,.raf,.orf,.rw2,.rwl,.pef,.srw,.raw" class="hidden">
 
             <!-- 고화질 / 저화질 자동 세팅 내보내기 메뉴 -->
             <div class="relative" id="exportDropdownContainer">
-                <button id="btnExportDropdownToggle" type="button" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-xs font-semibold text-white shadow-lg shadow-indigo-600/25 transition flex items-center gap-1.5 whitespace-nowrap">
+                <button id="btnExportDropdownToggle" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-[11px] sm:text-xs font-semibold text-white shadow-lg shadow-indigo-600/25 transition flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-download"></i>
-                    <span>내보내기</span>
-                    <i class="fa-solid fa-chevron-down text-[10px] opacity-80"></i>
+                    <span class="hidden sm:inline">내보내기</span>
+                    <span class="sm:hidden">저장</span>
+                    <i class="fa-solid fa-chevron-down text-[9px] sm:text-[10px] opacity-80"></i>
                 </button>
 
-                <div id="exportQuickMenu" class="hidden absolute right-0 mt-2 w-72 bg-studio-900 border border-studio-700 rounded-xl shadow-2xl p-2 z-50">
+                <div id="exportQuickMenu" class="hidden absolute right-0 mt-2 w-72 max-w-[calc(100vw-1rem)] max-h-[75dvh] overflow-y-auto bg-studio-900 border border-studio-700 rounded-xl shadow-2xl p-2 z-50">
                     <div class="text-[10px] font-bold text-slate-400 px-2.5 py-1 uppercase tracking-wider">원클릭 자동 세팅 저장</div>
                     <button id="btnQuickExportHigh" type="button" class="w-full text-left px-3 py-2 rounded-lg hover:bg-studio-800 transition flex items-start gap-2.5 group">
                         <div class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-300 mt-0.5 shrink-0">
@@ -292,10 +330,10 @@
     <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
 
         <!-- LEFT PANEL: Mode Switcher Tabs (Aesthetic Photo vs Reference Color Match) -->
-        <aside class="w-full lg:w-80 xl:w-96 bg-studio-900 border-b lg:border-b-0 lg:border-r border-studio-700/80 flex flex-col overflow-hidden shrink-0 max-h-[52vh] lg:max-h-[calc(100vh-3.5rem)]">
+        <aside id="leftStudioAside" class="order-2 lg:order-1 w-full lg:w-80 xl:w-96 bg-studio-900 border-t lg:border-t-0 lg:border-r border-studio-700/80 flex flex-col overflow-hidden shrink-0 h-[40dvh] sm:h-[43dvh] lg:h-auto lg:max-h-[calc(100dvh-3.5rem)]">
             
-            <!-- Primary Mode Tab Bar -->
-            <div class="p-2.5 bg-studio-950 border-b border-studio-800 shrink-0">
+            <!-- Primary Mode Tab Bar (데스크톱 전용 · 모바일은 하단 5탭 도크 사용) -->
+            <div class="hidden lg:block p-2.5 bg-studio-950 border-b border-studio-800 shrink-0">
                 <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-studio-900 border border-studio-800">
                     <button id="tabBtnAesthetic" type="button" class="mode-tab-btn py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-gradient-to-r from-pink-500/25 to-amber-500/20 text-pink-200 border border-pink-500/40 shadow-sm">
                         <i class="fa-solid fa-film text-pink-400"></i>
@@ -331,20 +369,21 @@
                     </button>
                 </div>
 
-                <!-- 35 Curated Camera, Film, Cinema & Trending Presets -->
+                <!-- 63 Curated Camera, Film, Vintage Apps, Cinema & Aesthetic Presets -->
                 <div class="p-4 border-b border-studio-700/70">
                     <div class="flex items-center justify-between gap-2 mb-2.5">
-                        <h3 class="text-xs font-bold text-slate-200 whitespace-nowrap">스톡 컬렉션 (35종)</h3>
-                        <span class="text-[10px] text-pink-300 whitespace-nowrap">자동 플랫 정규화</span>
+                        <h3 class="text-xs font-bold text-slate-200 whitespace-nowrap">스톡 컬렉션 (63종)</h3>
+                        <span class="text-[10px] text-pink-300 whitespace-nowrap">제조사별 입력 보정</span>
                     </div>
 
-                    <!-- Category Filter Buttons (줄바꿈 없는 5단 탭) -->
-                    <div class="grid grid-cols-5 gap-1 p-1 mb-3 rounded-lg bg-studio-950 border border-studio-800">
-                        <button data-film-cat="all" type="button" class="film-cat-btn py-1 px-0.5 rounded text-[10px] font-bold bg-studio-800 text-white transition whitespace-nowrap">전체</button>
-                        <button data-film-cat="camera" type="button" class="film-cat-btn py-1 px-0.5 rounded text-[10px] font-medium text-slate-400 hover:text-white transition whitespace-nowrap">카메라</button>
-                        <button data-film-cat="film" type="button" class="film-cat-btn py-1 px-0.5 rounded text-[10px] font-medium text-slate-400 hover:text-white transition whitespace-nowrap">필름</button>
-                        <button data-film-cat="cinema" type="button" class="film-cat-btn py-1 px-0.5 rounded text-[10px] font-medium text-slate-400 hover:text-white transition whitespace-nowrap">시네마</button>
-                        <button data-film-cat="aesthetic" type="button" class="film-cat-btn py-1 px-0.5 rounded text-[10px] font-medium text-slate-400 hover:text-white transition whitespace-nowrap">감성</button>
+                    <!-- Category Filter Buttons (모바일 가로 스와이프 알약 바 · 데스크톱 6단 탭) -->
+                    <div class="flex lg:grid lg:grid-cols-6 gap-1 p-1 mb-3 rounded-lg bg-studio-950 border border-studio-800 overflow-x-auto no-scrollbar">
+                        <button data-film-cat="all" type="button" class="film-cat-btn shrink-0 py-1 px-2.5 lg:px-0.5 rounded text-[11px] lg:text-[10px] font-bold bg-studio-800 text-white transition whitespace-nowrap">전체</button>
+                        <button data-film-cat="camera" type="button" class="film-cat-btn shrink-0 py-1 px-2.5 lg:px-0.5 rounded text-[11px] lg:text-[10px] font-medium text-slate-400 hover:text-white transition whitespace-nowrap">카메라</button>
+                        <button data-film-cat="film" type="button" class="film-cat-btn shrink-0 py-1 px-2.5 lg:px-0.5 rounded text-[11px] lg:text-[10px] font-medium text-slate-400 hover:text-white transition whitespace-nowrap">필름</button>
+                        <button data-film-cat="vintage" type="button" class="film-cat-btn shrink-0 py-1 px-2.5 lg:px-0.5 rounded text-[11px] lg:text-[10px] font-medium text-slate-400 hover:text-white transition whitespace-nowrap">빈티지</button>
+                        <button data-film-cat="cinema" type="button" class="film-cat-btn shrink-0 py-1 px-2.5 lg:px-0.5 rounded text-[11px] lg:text-[10px] font-medium text-slate-400 hover:text-white transition whitespace-nowrap">시네마</button>
+                        <button data-film-cat="aesthetic" type="button" class="film-cat-btn shrink-0 py-1 px-2.5 lg:px-0.5 rounded text-[11px] lg:text-[10px] font-medium text-slate-400 hover:text-white transition whitespace-nowrap">감성</button>
                     </div>
 
                     <div id="aestheticPresetsGrid" class="grid grid-cols-2 gap-2">
@@ -402,6 +441,59 @@
                             <span id="valAiryLift" class="font-mono text-sky-300 font-semibold">58%</span>
                         </div>
                         <input id="sliderAiryLift" type="range" min="0" max="100" value="58" class="studio-slider">
+                    </div>
+
+                    <!-- 원본 카메라 제조사 캘리브레이션 & JPG/RAW 플랫 정규화 제어 -->
+                    <div class="p-2.5 rounded-xl bg-studio-950/75 border border-studio-800 space-y-2">
+                        <div class="flex items-center justify-between gap-2 text-[10px]">
+                            <span class="text-indigo-300 font-semibold whitespace-nowrap"><i class="fa-solid fa-camera mr-1"></i>원본 입력 프로파일</span>
+                            <select id="selectCameraProfile" class="bg-studio-900 border border-studio-700 rounded-md px-1.5 py-0.5 text-[10px] text-slate-200 focus:outline-none focus:border-indigo-400">
+                                <option value="AUTO">자동 감지 (EXIF)</option>
+                                <option value="PANASONIC">파나소닉 (Lumix / RW2)</option>
+                                <option value="LEICA">라이카 (Leica / DNG)</option>
+                                <option value="SONY">소니 (Alpha / ARW)</option>
+                                <option value="CANON">캐논 (EOS / CR2·CR3)</option>
+                                <option value="NIKON">니콘 (Z·DSLR / NEF)</option>
+                                <option value="FUJIFILM">후지필름 (X·GFX / RAF)</option>
+                                <option value="OLYMPUS">올림푸스 · OM (ORF)</option>
+                                <option value="RICOH">리코 (GR / DNG)</option>
+                                <option value="APPLE">아이폰 (Apple HDR / ProRAW)</option>
+                                <option value="SAMSUNG">갤럭시 (Samsung / Expert RAW)</option>
+                                <option value="STANDARD">표준 JPG (일반)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center text-[11px] mb-1">
+                                <span class="text-slate-300 whitespace-nowrap" title="원본 JPG/RAW의 기본 대비·색 편향을 중립화해 필름 프리셋이 온전히 먹도록 보정합니다">원본 플랫 정규화 (프리셋 수용)</span>
+                                <span id="valAutoFlatStrength" class="font-mono text-indigo-300 font-semibold">75%</span>
+                            </div>
+                            <input id="sliderAutoFlatStrength" type="range" min="0" max="100" value="75" class="studio-slider">
+                        </div>
+                    </div>
+
+                    <!-- 빈티지 필름 마감: 아날로그 빛샘 (Light Leak) & 90년대 LED 날짜 각인 -->
+                    <div class="pt-3 border-t border-studio-800 space-y-3">
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-slate-300 whitespace-nowrap" title="빈티지 필름 카메라 특유의 따뜻한 가장자리 빛샘 효과를 추가합니다">필름 빛샘 (Light Leak)</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button id="btnCycleLightLeakSide" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-studio-800 hover:bg-studio-700 text-amber-300 border border-studio-700 transition whitespace-nowrap">좌측 웜</button>
+                                    <span id="valFilmLightLeak" class="font-mono text-orange-300 font-semibold">0%</span>
+                                </div>
+                            </div>
+                            <input id="sliderFilmLightLeak" type="range" min="0" max="100" value="0" class="studio-slider">
+                        </div>
+
+                        <div class="p-2.5 rounded-xl bg-studio-950/75 border border-studio-800 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="inline-flex items-center gap-1.5 text-xs text-slate-200 font-semibold cursor-pointer whitespace-nowrap">
+                                    <input id="chkDateStamp" type="checkbox" class="accent-orange-500 rounded w-3.5 h-3.5">
+                                    <span>필름 날짜 각인 (LED)</span>
+                                </label>
+                                <button id="btnToggleDateColor" type="button" class="text-[10px] px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/40 font-semibold whitespace-nowrap">오렌지 LED</button>
+                            </div>
+                            <input id="inputDateStampText" type="text" maxlength="14" value="'26 12 13" placeholder="'26 12 13" class="w-full px-2.5 py-1 rounded-lg bg-studio-900 border border-studio-700 text-xs font-mono text-orange-300 focus:outline-none focus:border-orange-400 select-text">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -524,39 +616,47 @@
             </div>
         </aside>
 
-        <!-- CENTER WORKSPACE: Main Canvas & Before/After Comparison -->
-        <section class="flex-1 min-h-0 flex flex-col bg-studio-950 relative overflow-hidden min-h-[380px]">
+        <!-- CENTER WORKSPACE: Main Canvas & Before/After Comparison (모바일 최상단 고정) -->
+        <section id="centerWorkspace" class="order-1 lg:order-2 flex-1 min-h-0 flex flex-col bg-studio-950 relative overflow-hidden">
             
             <!-- Workspace Top Sub-toolbar -->
-            <div class="h-11 bg-studio-900/90 border-b border-studio-800 px-4 flex items-center justify-between gap-2 shrink-0 z-10">
+            <div class="h-10 lg:h-11 bg-studio-900/90 border-b border-studio-800 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 z-10 overflow-x-auto no-scrollbar">
                 <!-- Active Photo Navigator (Prev / Name / Next) -->
-                <div class="flex items-center gap-1.5 min-w-0">
-                    <button id="btnPrevPhoto" type="button" class="px-2 py-1 rounded-md bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 text-[11px] transition shrink-0" title="이전 사진 (←)">
+                <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 shrink">
+                    <button id="btnPrevPhoto" type="button" class="px-1.5 sm:px-2 py-1 rounded-md bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 text-[11px] transition shrink-0" title="이전 사진 (←)">
                         <i class="fa-solid fa-chevron-left text-[10px]"></i>
                     </button>
-                    <span id="activePhotoHeaderName" class="text-[11px] font-semibold text-slate-200 truncate max-w-[140px] sm:max-w-[220px] px-1">🌿 자연 샘플</span>
-                    <button id="btnNextPhoto" type="button" class="px-2 py-1 rounded-md bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 text-[11px] transition shrink-0" title="다음 사진 (→)">
+                    <span id="activePhotoHeaderName" class="text-[11px] font-semibold text-slate-200 truncate max-w-[82px] sm:max-w-[180px] md:max-w-[220px] px-0.5 sm:px-1 whitespace-nowrap">🌿 자연 샘플</span>
+                    <button id="btnNextPhoto" type="button" class="px-1.5 sm:px-2 py-1 rounded-md bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 text-[11px] transition shrink-0" title="다음 사진 (→)">
                         <i class="fa-solid fa-chevron-right text-[10px]"></i>
                     </button>
                 </div>
 
                 <!-- View Mode Switcher -->
-                <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <div class="inline-flex rounded-lg bg-studio-850 p-0.5 border border-studio-700">
-                        <button data-view="split" type="button" class="view-mode-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-indigo-600 text-white transition flex items-center gap-1">
+                        <button data-view="split" type="button" class="view-mode-btn px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium bg-indigo-600 text-white transition flex items-center gap-1 whitespace-nowrap">
                             <i class="fa-solid fa-arrows-left-right text-[10px]"></i>
-                            <span>비교 슬라이더</span>
+                            <span class="hidden sm:inline">비교 슬라이더</span>
+                            <span class="sm:hidden">비교</span>
                         </button>
-                        <button data-view="after" type="button" class="view-mode-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-white transition">
-                            <span>보정본만 보기</span>
+                        <button data-view="after" type="button" class="view-mode-btn px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-white transition whitespace-nowrap">
+                            <span class="hidden sm:inline">보정본만 보기</span>
+                            <span class="sm:hidden">보정</span>
                         </button>
-                        <button data-view="original" type="button" class="view-mode-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-white transition hidden sm:inline-block">
+                        <button data-view="original" type="button" class="view-mode-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-white transition hidden sm:inline-block whitespace-nowrap">
                             <span>원본 보기</span>
                         </button>
                     </div>
 
-                    <button id="btnHoldOriginal" type="button" class="px-2.5 py-1 rounded-lg bg-studio-800 hover:bg-studio-700 active:bg-indigo-600 text-[11px] font-medium text-slate-300 border border-studio-700 transition select-none" title="누르고 있는 동안 원본 사진 표시">
-                        <i class="fa-regular fa-eye mr-1"></i>꾹 눌러 원본
+                    <button id="btnHoldOriginal" type="button" class="px-2 sm:px-2.5 py-1 rounded-lg bg-studio-800 hover:bg-studio-700 active:bg-indigo-600 text-[11px] font-medium text-slate-300 border border-studio-700 transition select-none whitespace-nowrap" title="누르고 있는 동안 원본 사진 표시">
+                        <i class="fa-regular fa-eye sm:mr-1"></i><span class="hidden sm:inline">꾹 눌러 원본</span><span class="sm:hidden ml-0.5">원본</span>
+                    </button>
+
+                    <!-- 모바일 전용 하단 편집 서랍 접기/펼치기 (사진 크게 보기) -->
+                    <button id="btnToggleMobileSheet" type="button" class="lg:hidden px-2 py-1 rounded-lg bg-studio-800 hover:bg-studio-700 text-[11px] font-semibold text-indigo-300 border border-indigo-500/35 transition flex items-center gap-1 whitespace-nowrap" title="하단 보정 패널 접기/열기">
+                        <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                        <span>접기</span>
                     </button>
 
                     <!-- 캔버스 확대/축소 (Zoom) 컨트롤 -->
@@ -569,7 +669,11 @@
             </div>
 
             <!-- Main Interactive Canvas Area -->
-            <div id="workspaceContainer" class="flex-1 min-h-0 canvas-backdrop relative flex items-center justify-center p-4 sm:p-6 overflow-hidden">
+            <div id="workspaceContainer" class="flex-1 min-h-0 canvas-backdrop relative flex items-center justify-center p-2 sm:p-4 lg:p-6 overflow-hidden">
+                <!-- 모바일 핀치 확대 시 1탭 화면 맞춤 칩 -->
+                <button id="btnMobileZoomBadge" type="button" class="hidden md:hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-30 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-indigo-400/50 text-[10px] font-mono font-bold text-indigo-200 shadow-lg whitespace-nowrap">
+                    100% · 탭하여 맞춤
+                </button>
                 
                 <!-- Wrapper matching rendered canvas dimensions (깜빡임·잔상 유발 CSS 트랜지션 제거) -->
                 <div id="canvasStage" class="relative touch-none shadow-2xl shadow-black/80 rounded-lg overflow-hidden border border-studio-700/60 flex items-center justify-center">
@@ -594,9 +698,9 @@
                         </div>
                     </div>
 
-                    <!-- 빈티지 렌즈 플레어 광원 위치 드래그 핸들 -->
-                    <div id="lensFlareHandle" class="hidden absolute z-30 -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-amber-400/35 border-2 border-amber-300 shadow-[0_0_14px_rgba(251,191,36,0.9)] flex items-center justify-center cursor-move" style="left: 68%; top: 24%;" title="드래그하여 태양·플레어 광원 위치 이동">
-                        <i class="fa-solid fa-sun text-white text-[11px]"></i>
+                    <!-- 빈티지 렌즈 플레어 광원 위치 드래그 핸들 (모바일 터치 영역 확대) -->
+                    <div id="lensFlareHandle" class="hidden absolute z-30 -translate-x-1/2 -translate-y-1/2 w-9 h-9 lg:w-7 lg:h-7 rounded-full bg-amber-400/35 border-2 border-amber-300 shadow-[0_0_14px_rgba(251,191,36,0.9)] flex items-center justify-center cursor-move touch-none" style="left: 68%; top: 24%;" title="드래그하여 태양·플레어 광원 위치 이동">
+                        <i class="fa-solid fa-sun text-white text-xs lg:text-[11px]"></i>
                     </div>
 
                     <!-- 윤곽 밀기 보호 마스크(Freeze Mask) 시각화 레이어 -->
@@ -620,11 +724,11 @@
                                 <div class="border-r border-white/30"></div>
                                 <div></div>
                             </div>
-                            <!-- 4방향 모서리 리사이즈 핸들 -->
-                            <div data-crop-handle="nw" class="absolute -top-1.5 -left-1.5 w-3.5 h-3.5 bg-white border-2 border-amber-500 rounded-sm cursor-nwse-resize"></div>
-                            <div data-crop-handle="ne" class="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-white border-2 border-amber-500 rounded-sm cursor-nesw-resize"></div>
-                            <div data-crop-handle="sw" class="absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 bg-white border-2 border-amber-500 rounded-sm cursor-nesw-resize"></div>
-                            <div data-crop-handle="se" class="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 bg-white border-2 border-amber-500 rounded-sm cursor-nwse-resize"></div>
+                            <!-- 4방향 모서리 리사이즈 핸들 (모바일 손가락 터치 최적화) -->
+                            <div data-crop-handle="nw" class="absolute -top-3 -left-3 lg:-top-1.5 lg:-left-1.5 w-6 h-6 lg:w-3.5 lg:h-3.5 bg-white border-2 border-amber-500 rounded-full lg:rounded-sm cursor-nwse-resize touch-none shadow"></div>
+                            <div data-crop-handle="ne" class="absolute -top-3 -right-3 lg:-top-1.5 lg:-right-1.5 w-6 h-6 lg:w-3.5 lg:h-3.5 bg-white border-2 border-amber-500 rounded-full lg:rounded-sm cursor-nesw-resize touch-none shadow"></div>
+                            <div data-crop-handle="sw" class="absolute -bottom-3 -left-3 lg:-bottom-1.5 lg:-left-1.5 w-6 h-6 lg:w-3.5 lg:h-3.5 bg-white border-2 border-amber-500 rounded-full lg:rounded-sm cursor-nesw-resize touch-none shadow"></div>
+                            <div data-crop-handle="se" class="absolute -bottom-3 -right-3 lg:-bottom-1.5 lg:-right-1.5 w-6 h-6 lg:w-3.5 lg:h-3.5 bg-white border-2 border-amber-500 rounded-full lg:rounded-sm cursor-nwse-resize touch-none shadow"></div>
                         </div>
                     </div>
                 </div>
@@ -638,31 +742,31 @@
                     <p class="text-xs text-indigo-200 mt-1">JPG, PNG, WEBP 및 카메라 RAW (DNG, ARW, CR2, CR3, NEF, RAF) 다중 업로드 지원</p>
                 </div>
 
-                <!-- 튜토리얼 웰컴 가이드 오버레이 (예시 배경 위에 떠서 사용법 안내) -->
-                <div id="tutorialOverlay" class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-studio-950/55 backdrop-blur-[3px] transition-opacity">
-                    <div class="max-w-lg w-full bg-studio-900/95 border border-indigo-500/40 rounded-2xl p-5 shadow-2xl space-y-4">
+                <!-- 튜토리얼 웰컴 가이드 오버레이 (모바일 스크롤·줄바꿈 대응) -->
+                <div id="tutorialOverlay" class="absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-studio-950/60 backdrop-blur-[3px] transition-opacity">
+                    <div class="max-w-lg w-full max-h-[92%] overflow-y-auto bg-studio-900/95 border border-indigo-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3.5 sm:space-y-4">
                         <div class="flex items-start justify-between gap-3">
-                            <div>
+                            <div class="min-w-0">
                                 <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 text-[10px] font-bold mb-1.5 whitespace-nowrap">
                                     <i class="fa-solid fa-graduation-cap"></i>
                                     <span>QUICK START GUIDE</span>
                                 </div>
-                                <h2 class="text-base font-bold text-white whitespace-nowrap">컬러 매치 스튜디오 시작하기</h2>
-                                <p class="text-xs text-slate-400 mt-0.5">자연·인물 샘플 사진으로 필름·프리즘·AI 인물 보정을 체험하거나 내 사진을 여러 장 올려 보정해 보세요.</p>
+                                <h2 class="text-sm sm:text-base font-bold text-white">컬러 매치 스튜디오 시작하기</h2>
+                                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">자연·인물 샘플로 필름·미스트 필터·윤곽 보정을 체험하거나 내 사진을 여러 장 올려 보정해 보세요.</p>
                             </div>
-                            <button id="btnCloseTutorialX" type="button" class="text-slate-400 hover:text-white p-1">
+                            <button id="btnCloseTutorialX" type="button" class="text-slate-400 hover:text-white p-1 shrink-0">
                                 <i class="fa-solid fa-xmark text-sm"></i>
                             </button>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2.5 text-left">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 text-left">
                             <div class="p-3 rounded-xl bg-studio-950/80 border border-studio-800 space-y-1">
                                 <div class="text-xs font-bold text-indigo-300 whitespace-nowrap"><i class="fa-solid fa-images mr-1"></i>1. 여러 장 불러오기</div>
                                 <p class="text-[11px] text-slate-400 leading-relaxed">사진을 여러 장 올리면 하단 필름스트립에서 <kbd class="px-1 rounded bg-studio-800 text-slate-200 font-mono">←</kbd> <kbd class="px-1 rounded bg-studio-800 text-slate-200 font-mono">→</kbd> 키로 넘기며 보정합니다.</p>
                             </div>
                             <div class="p-3 rounded-xl bg-studio-950/80 border border-studio-800 space-y-1">
-                                <div class="text-xs font-bold text-pink-300 whitespace-nowrap"><i class="fa-solid fa-film mr-1"></i>2. 카메라 · 필름 35종</div>
-                                <p class="text-[11px] text-slate-400 leading-relaxed">라이카·GR3·후지 클래식 네거티브 등 35종 룩과 레퍼런스 색감 전이를 지원합니다.</p>
+                                <div class="text-xs font-bold text-pink-300 whitespace-nowrap"><i class="fa-solid fa-film mr-1"></i>2. 카메라 · 필름 63종</div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">엑타100·에테르나·클래식 네거티브·다즈캠·일회용 등 63종 룩과 레퍼런스 매칭을 지원합니다.</p>
                             </div>
                             <div class="p-3 rounded-xl bg-studio-950/80 border border-studio-800 space-y-1">
                                 <div class="text-xs font-bold text-emerald-300 whitespace-nowrap"><i class="fa-solid fa-wand-sparkles mr-1"></i>3. 미스트·플레어 · 윤곽 마스크</div>
@@ -687,48 +791,49 @@
                 </div>
             </div>
 
-            <!-- 멀티 사진 필름스트립 셀렉터 바 (설정 복사/붙여넣기/전체 적용 포함) -->
-            <div id="photoFilmstripBar" class="bg-studio-900/95 border-t border-studio-800 px-3 py-2 flex items-center gap-2.5 shrink-0">
-                <div class="flex flex-col gap-1 shrink-0 pr-2.5 border-r border-studio-800">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-[11px] font-bold text-slate-200 whitespace-nowrap">작업 목록</span>
-                        <span id="filmstripCountBadge" class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300 font-bold">1</span>
+            <!-- 멀티 사진 필름스트립 셀렉터 바 (모바일 컴팩트 · 썸네일 공간 최대화) -->
+            <div id="photoFilmstripBar" class="bg-studio-900/95 border-t border-studio-800 px-2 py-1.5 lg:px-3 lg:py-2 flex items-center gap-1.5 lg:gap-2.5 shrink-0">
+                <div class="flex flex-col gap-0.5 lg:gap-1 shrink-0 pr-1.5 lg:pr-2.5 border-r border-studio-800">
+                    <div class="flex items-center gap-1">
+                        <span class="hidden sm:inline text-[11px] font-bold text-slate-200 whitespace-nowrap">작업 목록</span>
+                        <span id="filmstripCountBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold leading-none">1</span>
                     </div>
                     <label class="inline-flex items-center gap-1 text-[10px] text-slate-400 cursor-pointer whitespace-nowrap" title="다른 사진을 선택할 때 현재 적용 중인 필름·색감 보정값을 자동 유지합니다">
                         <input id="chkKeepLookOnSwitch" type="checkbox" class="accent-indigo-500 rounded w-3 h-3">
-                        <span>자동 유지</span>
+                        <span class="hidden sm:inline">자동 유지</span>
+                        <span class="sm:hidden">유지</span>
                     </label>
                 </div>
 
                 <!-- 설정 복사 / 붙여넣기 / 전체 일괄 적용 컨트롤 -->
-                <div class="flex flex-col gap-1 shrink-0 pr-2.5 border-r border-studio-800">
+                <div class="flex flex-col gap-1 shrink-0 pr-1.5 lg:pr-2.5 border-r border-studio-800">
                     <div class="flex items-center gap-1">
-                        <button id="btnCopySettings" type="button" class="px-2 py-1 rounded-md bg-studio-850 hover:bg-studio-700 text-[10px] font-semibold text-indigo-300 border border-studio-700 transition whitespace-nowrap" title="현재 사진의 색감·필름 설정 복사 (Ctrl+Shift+C)">
-                            <i class="fa-regular fa-copy mr-0.5"></i>복사
+                        <button id="btnCopySettings" type="button" class="px-1.5 sm:px-2 py-1 rounded-md bg-studio-850 hover:bg-studio-700 text-[10px] font-semibold text-indigo-300 border border-studio-700 transition whitespace-nowrap" title="현재 사진의 색감·필름 설정 복사 (Ctrl+Shift+C)">
+                            <i class="fa-regular fa-copy sm:mr-0.5"></i><span class="hidden sm:inline">복사</span>
                         </button>
-                        <button id="btnPasteSettings" type="button" disabled class="px-2 py-1 rounded-md bg-studio-850 hover:bg-studio-700 text-[10px] font-semibold text-emerald-300 border border-studio-700 transition whitespace-nowrap disabled:opacity-35 disabled:pointer-events-none" title="복사한 설정을 현재 사진에 붙여넣기 (Ctrl+Shift+V)">
-                            <i class="fa-regular fa-paste mr-0.5"></i>붙여넣기
+                        <button id="btnPasteSettings" type="button" disabled class="px-1.5 sm:px-2 py-1 rounded-md bg-studio-850 hover:bg-studio-700 text-[10px] font-semibold text-emerald-300 border border-studio-700 transition whitespace-nowrap disabled:opacity-35 disabled:pointer-events-none" title="복사한 설정을 현재 사진에 붙여넣기 (Ctrl+Shift+V)">
+                            <i class="fa-regular fa-paste sm:mr-0.5"></i><span class="hidden sm:inline">붙여넣기</span>
                         </button>
                     </div>
-                    <button id="btnApplySettingsAll" type="button" class="w-full px-2 py-0.5 rounded-md bg-indigo-500/15 hover:bg-indigo-500/30 text-[10px] font-semibold text-indigo-200 border border-indigo-500/30 transition whitespace-nowrap" title="현재 사진의 색감 설정을 작업 목록의 모든 사진에 일괄 적용 (얼굴·수평 제외)">
-                        <i class="fa-solid fa-wand-magic-sparkles mr-1 text-[9px]"></i>전체 사진에 적용
+                    <button id="btnApplySettingsAll" type="button" class="w-full px-1.5 sm:px-2 py-0.5 rounded-md bg-indigo-500/15 hover:bg-indigo-500/30 text-[10px] font-semibold text-indigo-200 border border-indigo-500/30 transition whitespace-nowrap" title="현재 사진의 색감 설정을 작업 목록의 모든 사진에 일괄 적용 (수평 제외)">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-0.5 sm:mr-1 text-[9px]"></i><span class="hidden sm:inline">전체 사진에 적용</span><span class="sm:hidden">전체적용</span>
                     </button>
                 </div>
 
                 <!-- 썸네일 가로 스크롤 영역 -->
-                <div id="photoFilmstripList" class="flex-1 flex items-center gap-2 overflow-x-auto py-0.5">
+                <div id="photoFilmstripList" class="flex-1 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
                     <!-- Populated by JS -->
                 </div>
 
                 <!-- 사진 추가(+) 버튼 -->
-                <button id="btnFilmstripAdd" type="button" class="h-12 px-3 rounded-lg bg-studio-850 hover:bg-studio-800 border border-dashed border-studio-600 hover:border-indigo-400 text-indigo-300 text-xs font-semibold flex flex-col items-center justify-center gap-0.5 shrink-0 transition whitespace-nowrap" title="작업 목록에 사진 여러 장 추가">
+                <button id="btnFilmstripAdd" type="button" class="h-10 sm:h-12 px-2.5 sm:px-3 rounded-lg bg-studio-850 hover:bg-studio-800 border border-dashed border-studio-600 hover:border-indigo-400 text-indigo-300 text-xs font-semibold flex flex-col items-center justify-center gap-0.5 shrink-0 transition whitespace-nowrap" title="작업 목록에 사진 여러 장 추가">
                     <i class="fa-solid fa-plus text-xs"></i>
-                    <span class="text-[10px]">사진 추가</span>
+                    <span class="hidden sm:inline text-[10px]">사진 추가</span>
                 </button>
             </div>
 
-            <!-- Workspace Bottom Status Bar -->
-            <div class="h-8 bg-studio-950 border-t border-studio-800 px-4 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
+            <!-- Workspace Bottom Status Bar (데스크톱 전용 · 모바일 세로 공간 확보) -->
+            <div class="hidden lg:flex h-8 bg-studio-950 border-t border-studio-800 px-4 items-center justify-between text-[11px] text-slate-400 shrink-0">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span id="targetInfoLabel" class="truncate whitespace-nowrap">원본 해상도: 1200 × 800 px</span>
                     <span id="inputPipelineBadge" class="hidden sm:inline px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-mono shrink-0 whitespace-nowrap">JPG 자동 플랫 정규화</span>
@@ -741,10 +846,10 @@
         </section>
 
         <!-- RIGHT PANEL: 3-Tab Pro Controls (빛 & 색감 / 인물 & 리터칭 / 렌즈 & 구도) -->
-        <aside class="w-full lg:w-80 xl:w-[22rem] bg-studio-900 border-t lg:border-t-0 lg:border-l border-studio-700/80 flex flex-col overflow-hidden shrink-0 max-h-[50vh] lg:max-h-[calc(100vh-3.5rem)]">
+        <aside id="rightStudioAside" class="order-3 hidden lg:flex w-full lg:w-80 xl:w-[22rem] bg-studio-900 border-t lg:border-t-0 lg:border-l border-studio-700/80 flex-col overflow-hidden shrink-0 h-[40dvh] sm:h-[43dvh] lg:h-auto lg:max-h-[calc(100dvh-3.5rem)]">
             
-            <!-- Right Panel 3-Tab Switcher (절대 줄바꿈 안 됨) -->
-            <div class="p-2.5 bg-studio-950 border-b border-studio-800 shrink-0">
+            <!-- Right Panel 3-Tab Switcher (데스크톱 전용 · 모바일은 하단 5탭 도크 사용) -->
+            <div class="hidden lg:block p-2.5 bg-studio-950 border-b border-studio-800 shrink-0">
                 <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-studio-900 border border-studio-800">
                     <button data-right-tab="tone" type="button" class="right-tab-btn py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition flex items-center justify-center gap-1 whitespace-nowrap">
                         <i class="fa-solid fa-sliders text-[10px]"></i>
@@ -1314,6 +1419,32 @@
         </aside>
     </main>
 
+    <!-- MOBILE BOTTOM DOCK NAVIGATION (아이폰 홈바 Safe Area 대응 · 5탭 직관 전환) -->
+    <nav id="mobileBottomNav" class="lg:hidden bg-studio-900/95 backdrop-blur-md border-t border-studio-700/80 shrink-0 z-30 pb-safe">
+        <div class="grid grid-cols-5 h-14 px-1">
+            <button data-mobile-nav="film" type="button" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-pink-300 font-bold transition whitespace-nowrap">
+                <i class="fa-solid fa-film text-sm"></i>
+                <span class="text-[10px] leading-none">필름</span>
+            </button>
+            <button data-mobile-nav="reference" type="button" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition whitespace-nowrap">
+                <i class="fa-solid fa-eye-dropper text-sm"></i>
+                <span class="text-[10px] leading-none">매칭</span>
+            </button>
+            <button data-mobile-nav="tone" type="button" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition whitespace-nowrap">
+                <i class="fa-solid fa-sliders text-sm"></i>
+                <span class="text-[10px] leading-none">빛·색감</span>
+            </button>
+            <button data-mobile-nav="portrait" type="button" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition whitespace-nowrap">
+                <i class="fa-solid fa-face-smile text-sm"></i>
+                <span class="text-[10px] leading-none">인물</span>
+            </button>
+            <button data-mobile-nav="optics" type="button" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition whitespace-nowrap">
+                <i class="fa-solid fa-camera-retro text-sm"></i>
+                <span class="text-[10px] leading-none">렌즈</span>
+            </button>
+        </div>
+    </nav>
+
     <!-- Custom Preset Name Modal -->
     <div id="presetModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-studio-900 border border-studio-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
@@ -1349,21 +1480,21 @@
                         <span id="exportPreviewLabel" class="font-semibold text-slate-200 whitespace-nowrap">미리보기 (원본 그대로)</span>
                         <span id="exportResolutionText" class="font-mono text-indigo-300 font-semibold whitespace-nowrap">1200 × 800 px</span>
                     </div>
-                    <div class="w-full h-44 sm:h-52 flex items-center justify-center overflow-hidden rounded-lg bg-[#0a0b10]">
+                    <div class="w-full h-36 sm:h-52 flex items-center justify-center overflow-hidden rounded-lg bg-[#0a0b10]">
                         <canvas id="exportFramePreviewCanvas" class="max-w-full max-h-full block rounded shadow-lg"></canvas>
                     </div>
                 </div>
 
                 <!-- 1) 이어지는 캐러셀 3종 (넘기면 연결되는 인스타 피드) -->
                 <div>
-                    <div class="flex items-center justify-between mb-1.5">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
                         <label class="text-xs font-bold text-pink-300 flex items-center gap-1.5 whitespace-nowrap">
                             <i class="fa-solid fa-arrows-left-right text-[10px]"></i>
-                            <span>이어지는 캐러셀 (자동 분할 · 3종)</span>
+                            <span>이어지는 캐러셀 (3종)</span>
                         </label>
                         <span class="text-[10px] text-slate-400 whitespace-nowrap">인스타 슬라이드 연결용</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-1.5">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                         <button data-frame-style="carousel_pano" type="button" class="export-frame-btn py-2 px-2 rounded-xl border border-studio-700 bg-studio-850 hover:border-pink-400 text-left transition">
                             <div class="text-[11px] font-bold text-slate-100 whitespace-nowrap">심리스 파노라마</div>
                             <div class="text-[9px] text-slate-400 truncate">1장을 2~3장 무이음 분할</div>
@@ -1382,7 +1513,7 @@
                 <!-- 2) 단일 컷 미니멀 프레임 5종 + 여백 없음 -->
                 <div>
                     <label class="block text-xs font-bold text-indigo-300 mb-1.5 whitespace-nowrap">단일 컷 트렌디 프레임 (5종)</label>
-                    <div class="grid grid-cols-3 gap-1.5">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                         <button data-frame-style="none" type="button" class="export-frame-btn py-2 px-2 rounded-xl border border-indigo-500 bg-indigo-500/20 text-left transition">
                             <div class="text-[11px] font-bold text-white whitespace-nowrap">프레임 없음</div>
                             <div class="text-[9px] text-indigo-200 truncate">원본 비율 그대로</div>
@@ -1483,9 +1614,9 @@
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
-        <div class="px-4 py-2.5 rounded-xl bg-studio-800/95 backdrop-blur-md border border-indigo-500/40 shadow-xl flex items-center gap-2.5 text-xs text-white">
+    <!-- Toast Notification (모바일 하단 도크 위로 띄워 가림 방지) -->
+    <div id="toastBox" class="fixed bottom-16 lg:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 flex justify-center sm:justify-end">
+        <div class="px-3.5 py-2.5 rounded-xl bg-studio-800/95 backdrop-blur-md border border-indigo-500/40 shadow-xl flex items-center gap-2 text-xs text-white max-w-full">
             <i class="fa-solid fa-circle-check text-emerald-400"></i>
             <span id="toastMessage">설정이 적용되었습니다.</span>
         </div>
@@ -1602,6 +1733,20 @@
             grainSize: 35,
             colorGrain: true,
 
+            // Source Camera Profile & Auto-Flat Normalization Strength
+            cameraProfileOverride: 'AUTO',
+            autoFlatStrength: 75,       // 0 ~ 100% (프리셋/레퍼런스 활성 시에만 적용)
+
+            // Vintage Film Finishing (Light Leak & 90s Quartz Date Stamp)
+            filmLightLeak: 0,           // 0 ~ 100%
+            lightLeakStyle: 'left',     // 'left' | 'right' | 'both'
+            dateStampEnabled: false,
+            dateStampText: (() => {
+                const n = new Date();
+                return `'${String(n.getFullYear()).slice(-2)} ${String(n.getMonth() + 1).padStart(2, '0')} ${String(n.getDate()).padStart(2, '0')}`;
+            })(),
+            dateStampColor: 'orange',   // 'orange' | 'gold'
+
             // HSL 6-Channel Selective Mixer
             hsl: {
                 red:    { h: 0, s: 0, l: 0 },
@@ -1667,26 +1812,32 @@
                 id: 'fuji_classic_neg',
                 category: 'camera',
                 name: '후지 클래식 네거티브',
-                subtitle: '명도별 레드·그린 변조 · 시안 섀도우 & 하드 톤',
+                subtitle: '명도별 레드·그린 변조 · 시안 암부 & 웜 마젠타 하이라이트',
                 badge: 'CLASSIC NEG',
                 gradient: 'linear-gradient(135deg, #fda4af 0%, #fb923c 45%, #0f766e 100%)',
-                defaults: { aestheticIntensity: 84, dreamBloom: 20, airyLift: 28 },
+                defaults: { aestheticIntensity: 84, dreamBloom: 20, airyLift: 26 },
                 recipe: {
                     classicNegDynamics: true,
-                    exposureLift: 0.05,
-                    shadowFloor: 9,
-                    blackCrush: 12,
-                    shoulderCompress: 0.22,
-                    contrastCurve: 0.16,
+                    exposureLift: 0.04,
+                    shadowFloor: 8,
+                    blackCrush: 13,
+                    shoulderCompress: 0.24,
+                    contrastCurve: 0.17,
                     clarityBoost: 0.12,
                     pastelDesat: 0.08,
-                    tempShift: -3,
-                    tintShift: 4,
+                    tempShift: -2,
+                    tintShift: 5,
                     matrix: [1.04, -0.03, -0.01, -0.03, 1.02, 0.01, -0.02, 0.05, 0.97],
-                    highTint: [255, 242, 244],
-                    shadTint: [194, 232, 228],
-                    tintStrength: 0.22,
-                    bloomWarmth: [255, 238, 236]
+                    highTint: [255, 240, 236],
+                    shadTint: [190, 232, 226],
+                    tintStrength: 0.24,
+                    bloomWarmth: [255, 236, 230],
+                    presetHsl: {
+                        red:   { h: -5, s: 10, l: -4 },
+                        green: { h: 12, s: -18, l: -8 },
+                        cyan:  { h: -8, s: 8, l: -4 },
+                        blue:  { h: 7, s: -10, l: -6 }
+                    }
                 }
             },
             {
@@ -1739,24 +1890,29 @@
                 id: 'fuji_classic_chrome',
                 category: 'camera',
                 name: '후지 클래식 크롬',
-                subtitle: '차분한 다큐멘터리 톤 · 절제된 그린 & 단단한 암부',
+                subtitle: '시안-슬레이트 하늘 · 절제된 올리브 그린 & 단단한 암부',
                 badge: 'FUJI CC',
                 gradient: 'linear-gradient(135deg, #cbd5e1 0%, #64748b 50%, #1e293b 100%)',
-                defaults: { aestheticIntensity: 82, dreamBloom: 18, airyLift: 32 },
+                defaults: { aestheticIntensity: 82, dreamBloom: 16, airyLift: 28 },
                 recipe: {
-                    exposureLift: 0.06,
-                    shadowFloor: 10,
-                    blackCrush: 8,
-                    shoulderCompress: 0.26,
-                    contrastCurve: 0.08,
+                    exposureLift: 0.05,
+                    shadowFloor: 9,
+                    blackCrush: 9,
+                    shoulderCompress: 0.28,
+                    contrastCurve: 0.10,
                     pastelDesat: 0.18,
-                    tempShift: -5,
-                    tintShift: 1,
-                    matrix: [1.02, -0.01, -0.01, -0.02, 0.99, 0.03, -0.01, 0.02, 1.00],
-                    highTint: [248, 248, 245],
-                    shadTint: [216, 226, 236],
-                    tintStrength: 0.18,
-                    bloomWarmth: [246, 246, 242]
+                    tempShift: -4,
+                    tintShift: -1,
+                    matrix: [1.02, -0.01, -0.01, -0.02, 0.99, 0.03, -0.01, 0.03, 0.99],
+                    highTint: [250, 249, 244],
+                    shadTint: [212, 228, 236],
+                    tintStrength: 0.19,
+                    bloomWarmth: [248, 247, 242],
+                    presetHsl: {
+                        red:   { h: 4, s: -8, l: -4 },
+                        green: { h: -12, s: -24, l: -6 },
+                        blue:  { h: -16, s: -20, l: 2 }
+                    }
                 }
             },
             {
@@ -1953,23 +2109,28 @@
                 id: 'cinestill_800t',
                 category: 'cinema',
                 name: '씨네스틸 800T',
-                subtitle: '텅스텐 시네마 나이트 · 레드 할레이션',
-                badge: '시네마',
+                subtitle: '텅스텐 시네마 나이트 · 점광원 레드 할레이션',
+                badge: '800T',
                 gradient: 'linear-gradient(135deg, #0ea5e9 0%, #312e81 50%, #f43f5e 100%)',
-                defaults: { aestheticIntensity: 78, dreamBloom: 56, airyLift: 36 },
+                defaults: { aestheticIntensity: 82, dreamBloom: 48, airyLift: 30 },
                 recipe: {
-                    exposureLift: 0.06,
-                    shadowFloor: 12,
-                    shoulderCompress: 0.22,
-                    contrastCurve: 0.06,
+                    redHalation: 0.78,
+                    exposureLift: 0.05,
+                    shadowFloor: 10,
+                    shoulderCompress: 0.24,
+                    contrastCurve: 0.08,
                     pastelDesat: 0.02,
-                    tempShift: -15,
-                    tintShift: 5,
-                    matrix: [1.02, -0.04, 0.02, -0.02, 1.00, 0.02, -0.03, 0.04, 1.05],
-                    highTint: [255, 230, 224],
-                    shadTint: [206, 228, 245],
-                    tintStrength: 0.22,
-                    bloomWarmth: [255, 195, 180]
+                    tempShift: -16,
+                    tintShift: 3,
+                    matrix: [1.02, -0.04, 0.02, -0.02, 1.01, 0.01, -0.03, 0.05, 1.06],
+                    highTint: [255, 232, 222],
+                    shadTint: [198, 228, 244],
+                    tintStrength: 0.24,
+                    bloomWarmth: [255, 178, 155],
+                    presetHsl: {
+                        cyan: { h: -6, s: 12, l: -4 },
+                        blue: { h: -10, s: 10, l: -6 }
+                    }
                 }
             },
             {
@@ -2351,53 +2512,59 @@
             },
             {
                 id: 'dazz_cpm35',
-                category: 'aesthetic',
+                category: 'vintage',
                 name: '다즈캠 CPM35',
-                subtitle: '90년대 컴팩트 필름 · 쿨 페이드 & 몽환 헤이즈',
-                badge: '인기 앱',
-                gradient: 'linear-gradient(135deg, #fde68a 0%, #c4b5fd 50%, #64748b 100%)',
-                defaults: { aestheticIntensity: 82, dreamBloom: 46, airyLift: 58 },
+                subtitle: '도쿄 스냅 · 소프트 포커스 & 들뜬 쿨 매트 암부',
+                badge: 'DAZZ CPM',
+                gradient: 'linear-gradient(135deg, #93c5fd 0%, #fb923c 50%, #334155 100%)',
+                defaults: { aestheticIntensity: 84, dreamBloom: 46, airyLift: 62 },
                 recipe: {
-                    exposureLift: 0.12,
-                    shadowFloor: 19,
-                    shoulderCompress: 0.28,
-                    contrastCurve: -0.08,
-                    pastelDesat: 0.08,
-                    tempShift: 5,
-                    tintShift: 4,
-                    matrix: [1.02, -0.01, -0.01, 0.00, 1.01, -0.01, -0.01, 0.03, 1.02],
-                    highTint: [255, 245, 232],
-                    shadTint: [212, 224, 240],
+                    matteNightFade: true,
+                    lensSoften: 0.20,
+                    exposureLift: 0.10,
+                    shadowFloor: 22,
+                    shadowCastRGB: [6, 13, 18],
+                    shoulderCompress: 0.29,
+                    contrastCurve: -0.09,
+                    pastelDesat: 0.13,
+                    tempShift: -3,
+                    tintShift: 1,
+                    matrix: [1.03, 0.00, -0.03, -0.01, 1.01, 0.00, -0.01, 0.03, 1.01],
+                    highTint: [252, 248, 242],
+                    shadTint: [208, 224, 238],
                     tintStrength: 0.21,
-                    bloomWarmth: [255, 240, 224]
+                    bloomWarmth: [250, 246, 240],
+                    presetHsl: { blue: { h: -10, s: -14, l: 4 } }
                 }
             },
             {
                 id: 'dazz_fxn_r',
-                category: 'aesthetic',
+                category: 'vintage',
                 name: '다즈캠 FXN R',
-                subtitle: '따뜻한 피치 하이라이트 · 카페 & 도시 스냅',
+                subtitle: '웜 피치 하이라이트 · 쿨 블루그린 섀도우 도심 스냅',
                 badge: 'FXN R',
-                gradient: 'linear-gradient(135deg, #fed7aa 0%, #fb923c 48%, #334155 100%)',
-                defaults: { aestheticIntensity: 80, dreamBloom: 34, airyLift: 46 },
+                gradient: 'linear-gradient(135deg, #fed7aa 0%, #fb923c 48%, #1e3a5f 100%)',
+                defaults: { aestheticIntensity: 82, dreamBloom: 34, airyLift: 46 },
                 recipe: {
-                    exposureLift: 0.11,
+                    lensSoften: 0.12,
+                    exposureLift: 0.10,
                     shadowFloor: 15,
+                    shadowCastRGB: [2, 11, 16],
                     shoulderCompress: 0.27,
-                    contrastCurve: -0.03,
-                    pastelDesat: 0.06,
-                    tempShift: 12,
-                    tintShift: 3,
-                    matrix: [1.04, -0.01, -0.03, 0.01, 1.00, -0.01, -0.02, 0.03, 0.99],
-                    highTint: [255, 236, 220],
-                    shadTint: [214, 226, 232],
-                    tintStrength: 0.20,
+                    contrastCurve: -0.02,
+                    pastelDesat: 0.07,
+                    tempShift: 9,
+                    tintShift: 1,
+                    matrix: [1.04, -0.01, -0.03, 0.00, 1.01, -0.01, -0.02, 0.04, 1.00],
+                    highTint: [255, 238, 220],
+                    shadTint: [202, 224, 236],
+                    tintStrength: 0.22,
                     bloomWarmth: [255, 232, 212]
                 }
             },
             {
                 id: 'y2k_digicam_ccd',
-                category: 'aesthetic',
+                category: 'vintage',
                 name: 'Y2K 디지캠 CCD',
                 subtitle: '2000년대 쿨 시안 CCD · 선명한 플래시 감성',
                 badge: 'Y2K CCD',
@@ -2442,6 +2609,734 @@
                     shadTint: [212, 232, 224],
                     tintStrength: 0.22,
                     bloomWarmth: [255, 234, 198]
+                }
+            },
+            /* === 신규 클래식 필름 · 시네마 12종 (작례 기반 정교 튜닝) === */
+            {
+                id: 'kodak_ektar_100',
+                category: 'film',
+                name: '코닥 엑타 100',
+                subtitle: '극세입자 초고채도 · 강렬한 레드·블루 풍경 최강',
+                badge: 'EKTAR 100',
+                gradient: 'linear-gradient(135deg, #ef4444 0%, #f59e0b 48%, #0284c7 100%)',
+                defaults: { aestheticIntensity: 84, dreamBloom: 16, airyLift: 20 },
+                recipe: {
+                    exposureLift: 0.04,
+                    shadowFloor: 5,
+                    blackCrush: 10,
+                    shoulderCompress: 0.22,
+                    contrastCurve: 0.14,
+                    clarityBoost: 0.14,
+                    pastelDesat: -0.18,
+                    tempShift: 5,
+                    tintShift: 3,
+                    matrix: [1.09, -0.04, -0.05, -0.01, 1.03, -0.02, -0.02, -0.01, 1.06],
+                    highTint: [255, 247, 236],
+                    shadTint: [210, 226, 242],
+                    tintStrength: 0.17,
+                    bloomWarmth: [255, 240, 224],
+                    presetHsl: {
+                        red:    { h: -4, s: 18, l: -4 },
+                        orange: { h: -3, s: 6, l: 0 },
+                        green:  { h: 6, s: 10, l: -4 },
+                        blue:   { h: -8, s: 16, l: -6 }
+                    }
+                }
+            },
+            {
+                id: 'fuji_eterna',
+                category: 'cinema',
+                name: '후지 에테르나 시네마',
+                subtitle: '영화용 저대비 · 절제된 채도 & 부드러운 하이라이트',
+                badge: 'ETERNA',
+                gradient: 'linear-gradient(135deg, #cbd5e1 0%, #64748b 50%, #0f4c5c 100%)',
+                defaults: { aestheticIntensity: 84, dreamBloom: 28, airyLift: 62 },
+                recipe: {
+                    exposureLift: 0.10,
+                    shadowFloor: 20,
+                    shadowCastRGB: [3, 10, 12],
+                    shoulderCompress: 0.38,
+                    contrastCurve: -0.14,
+                    pastelDesat: 0.24,
+                    tempShift: -3,
+                    tintShift: -2,
+                    matrix: [1.00, 0.00, 0.00, -0.01, 1.02, -0.01, -0.01, 0.03, 0.99],
+                    highTint: [250, 250, 245],
+                    shadTint: [210, 228, 232],
+                    tintStrength: 0.18,
+                    bloomWarmth: [246, 248, 244],
+                    presetHsl: {
+                        red:   { h: 3, s: -16, l: 2 },
+                        green: { h: 8, s: -20, l: -2 },
+                        blue:  { h: -10, s: -18, l: 4 }
+                    }
+                }
+            },
+            {
+                id: 'fuji_eterna_bleach',
+                category: 'cinema',
+                name: '후지 에테르나 블리치',
+                subtitle: '은잔류 시네마 · 강렬한 고대비 & 묵직한 탈채도',
+                badge: 'BLEACH',
+                gradient: 'linear-gradient(135deg, #e2e8f0 0%, #52525b 50%, #09090b 100%)',
+                defaults: { aestheticIntensity: 86, dreamBloom: 18, airyLift: 16 },
+                recipe: {
+                    exposureLift: 0.03,
+                    shadowFloor: 4,
+                    blackCrush: 18,
+                    shoulderCompress: 0.20,
+                    contrastCurve: 0.26,
+                    clarityBoost: 0.22,
+                    pastelDesat: 0.52,
+                    tempShift: -4,
+                    tintShift: -2,
+                    matrix: [1.01, -0.01, 0.00, -0.01, 1.01, 0.00, -0.01, 0.02, 1.00],
+                    highTint: [248, 248, 244],
+                    shadTint: [208, 218, 224],
+                    tintStrength: 0.18,
+                    bloomWarmth: [244, 244, 240]
+                }
+            },
+            {
+                id: 'fuji_velvia_50',
+                category: 'film',
+                name: '후지 벨비아 50',
+                subtitle: '풍경 슬라이드 전설 · 딥 블루 & 에메랄드·노을 마젠타',
+                badge: 'VELVIA 50',
+                gradient: 'linear-gradient(135deg, #ec4899 0%, #10b981 48%, #1e3a8a 100%)',
+                defaults: { aestheticIntensity: 86, dreamBloom: 16, airyLift: 14 },
+                recipe: {
+                    exposureLift: 0.02,
+                    shadowFloor: 3,
+                    blackCrush: 16,
+                    shoulderCompress: 0.20,
+                    contrastCurve: 0.20,
+                    clarityBoost: 0.16,
+                    pastelDesat: -0.22,
+                    tempShift: 2,
+                    tintShift: 7,
+                    matrix: [1.08, -0.04, -0.04, -0.02, 1.06, -0.04, -0.02, -0.02, 1.07],
+                    highTint: [255, 240, 246],
+                    shadTint: [198, 214, 242],
+                    tintStrength: 0.22,
+                    bloomWarmth: [255, 232, 242],
+                    presetHsl: {
+                        red:    { h: -4, s: 20, l: -6 },
+                        green:  { h: 10, s: 22, l: -8 },
+                        blue:   { h: -4, s: 20, l: -12 }
+                    }
+                }
+            },
+            {
+                id: 'fuji_provia_100f',
+                category: 'film',
+                name: '후지 프로비아 100F',
+                subtitle: '만능 E-6 슬라이드 · 투명한 계조 & 정직한 블루',
+                badge: 'PROVIA',
+                gradient: 'linear-gradient(135deg, #e0f2fe 0%, #38bdf8 48%, #0f172a 100%)',
+                defaults: { aestheticIntensity: 80, dreamBloom: 18, airyLift: 28 },
+                recipe: {
+                    exposureLift: 0.06,
+                    shadowFloor: 8,
+                    blackCrush: 7,
+                    shoulderCompress: 0.24,
+                    contrastCurve: 0.10,
+                    clarityBoost: 0.10,
+                    pastelDesat: -0.08,
+                    tempShift: -3,
+                    tintShift: 1,
+                    matrix: [1.03, -0.01, -0.02, -0.01, 1.02, -0.01, -0.01, 0.01, 1.03],
+                    highTint: [252, 252, 255],
+                    shadTint: [216, 228, 242],
+                    tintStrength: 0.14,
+                    bloomWarmth: [250, 250, 255]
+                }
+            },
+            {
+                id: 'kodak_portra_160',
+                category: 'film',
+                name: '코닥 포트라 160',
+                subtitle: '극세입자 웨딩·인물 · 맑고 투명한 피치-크림 스킨',
+                badge: 'PORTRA 160',
+                gradient: 'linear-gradient(135deg, #fff1e6 0%, #f4d8cd 50%, #b8d8d8 100%)',
+                defaults: { aestheticIntensity: 78, dreamBloom: 30, airyLift: 52 },
+                recipe: {
+                    exposureLift: 0.13,
+                    shadowFloor: 16,
+                    shoulderCompress: 0.30,
+                    contrastCurve: -0.08,
+                    pastelDesat: 0.10,
+                    tempShift: 6,
+                    tintShift: 2,
+                    matrix: [1.02, -0.01, -0.01, 0.00, 1.01, -0.01, -0.01, 0.02, 1.00],
+                    highTint: [255, 248, 238],
+                    shadTint: [228, 238, 238],
+                    tintStrength: 0.16,
+                    bloomWarmth: [255, 246, 236]
+                }
+            },
+            {
+                id: 'kodak_portra_800',
+                category: 'film',
+                name: '코닥 포트라 800',
+                subtitle: '저조도 인물 최강 · 풍성한 웜 골드 & 감도 입자',
+                badge: 'PORTRA 800',
+                gradient: 'linear-gradient(135deg, #fcd34d 0%, #f59e0b 48%, #475569 100%)',
+                defaults: { aestheticIntensity: 84, dreamBloom: 36, airyLift: 40 },
+                recipe: {
+                    exposureLift: 0.09,
+                    shadowFloor: 13,
+                    shoulderCompress: 0.25,
+                    contrastCurve: 0.04,
+                    pastelDesat: -0.06,
+                    tempShift: 13,
+                    tintShift: 4,
+                    matrix: [1.05, -0.02, -0.03, 0.01, 1.01, -0.02, -0.03, 0.02, 0.96],
+                    highTint: [255, 242, 220],
+                    shadTint: [216, 228, 234],
+                    tintStrength: 0.20,
+                    bloomWarmth: [255, 234, 202]
+                }
+            },
+            {
+                id: 'kodak_ultramax_400',
+                category: 'film',
+                name: '코닥 울트라맥스 400',
+                subtitle: '만능 일상 필름 · 선명한 블루 & 따뜻한 펀치감',
+                badge: 'ULTRAMAX',
+                gradient: 'linear-gradient(135deg, #fbbf24 0%, #ef4444 48%, #2563eb 100%)',
+                defaults: { aestheticIntensity: 82, dreamBloom: 24, airyLift: 36 },
+                recipe: {
+                    exposureLift: 0.08,
+                    shadowFloor: 12,
+                    shoulderCompress: 0.23,
+                    contrastCurve: 0.08,
+                    pastelDesat: -0.08,
+                    tempShift: 8,
+                    tintShift: 2,
+                    matrix: [1.06, -0.02, -0.04, 0.00, 1.02, -0.02, -0.02, 0.01, 1.03],
+                    highTint: [255, 245, 225],
+                    shadTint: [214, 226, 242],
+                    tintStrength: 0.19,
+                    bloomWarmth: [255, 240, 214],
+                    presetHsl: { blue: { h: -6, s: 12, l: -4 } }
+                }
+            },
+            {
+                id: 'kodak_colorplus_200',
+                category: 'film',
+                name: '코닥 컬러플러스 200',
+                subtitle: '따뜻한 옐로우-레트로 · 포근한 노스탤지어 일상',
+                badge: 'COLORPLUS',
+                gradient: 'linear-gradient(135deg, #fef08a 0%, #eab308 50%, #713f12 100%)',
+                defaults: { aestheticIntensity: 82, dreamBloom: 32, airyLift: 46 },
+                recipe: {
+                    exposureLift: 0.10,
+                    shadowFloor: 15,
+                    shoulderCompress: 0.26,
+                    contrastCurve: -0.02,
+                    pastelDesat: 0.04,
+                    tempShift: 15,
+                    tintShift: -1,
+                    matrix: [1.05, -0.01, -0.04, 0.02, 1.02, -0.04, -0.04, 0.02, 0.92],
+                    highTint: [255, 244, 210],
+                    shadTint: [232, 228, 210],
+                    tintStrength: 0.20,
+                    bloomWarmth: [255, 238, 198]
+                }
+            },
+            {
+                id: 'cinestill_400d',
+                category: 'cinema',
+                name: '씨네스틸 400D',
+                subtitle: '주광 시네마 필름 · 웜 캘리포니아 & 레드 할레이션',
+                badge: '400D',
+                gradient: 'linear-gradient(135deg, #fde68a 0%, #fb923c 50%, #0ea5e9 100%)',
+                defaults: { aestheticIntensity: 82, dreamBloom: 44, airyLift: 42 },
+                recipe: {
+                    redHalation: 0.56,
+                    exposureLift: 0.10,
+                    shadowFloor: 14,
+                    shoulderCompress: 0.28,
+                    contrastCurve: 0.01,
+                    pastelDesat: 0.02,
+                    tempShift: 11,
+                    tintShift: 2,
+                    matrix: [1.04, -0.02, -0.02, 0.01, 1.01, -0.02, -0.02, 0.02, 0.98],
+                    highTint: [255, 240, 218],
+                    shadTint: [216, 232, 238],
+                    tintStrength: 0.20,
+                    bloomWarmth: [255, 214, 184]
+                }
+            },
+            {
+                id: 'kodak_trix_400',
+                category: 'film',
+                name: '코닥 트라이-X 400',
+                subtitle: '스트리트 포토저널리즘 · 강렬한 흑백 대비 & 거친 입자',
+                badge: 'TRI-X B&W',
+                monochrome: true,
+                gradient: 'linear-gradient(135deg, #ffffff 0%, #475569 48%, #020617 100%)',
+                defaults: { aestheticIntensity: 90, dreamBloom: 16, airyLift: 20 },
+                recipe: {
+                    exposureLift: 0.04,
+                    shadowFloor: 6,
+                    blackCrush: 15,
+                    shoulderCompress: 0.22,
+                    contrastCurve: 0.24,
+                    clarityBoost: 0.20,
+                    pastelDesat: 1.0,
+                    tempShift: 0,
+                    tintShift: 0,
+                    matrix: [0.38, 0.52, 0.10, 0.38, 0.52, 0.10, 0.38, 0.52, 0.10],
+                    highTint: [252, 250, 246],
+                    shadTint: [224, 224, 228],
+                    tintStrength: 0.12,
+                    bloomWarmth: [248, 248, 248]
+                }
+            },
+            {
+                id: 'fuji_acros_100',
+                category: 'camera',
+                name: '후지 아크로스 100',
+                subtitle: '초미세 실버 흑백 · 부드러운 톤 & 깊은 블랙 계조',
+                badge: 'ACROS',
+                monochrome: true,
+                gradient: 'linear-gradient(135deg, #f1f5f9 0%, #64748b 50%, #09090b 100%)',
+                defaults: { aestheticIntensity: 90, dreamBloom: 18, airyLift: 26 },
+                recipe: {
+                    exposureLift: 0.06,
+                    shadowFloor: 8,
+                    blackCrush: 11,
+                    shoulderCompress: 0.26,
+                    contrastCurve: 0.16,
+                    clarityBoost: 0.14,
+                    pastelDesat: 1.0,
+                    tempShift: 0,
+                    tintShift: 0,
+                    matrix: [0.34, 0.58, 0.08, 0.34, 0.58, 0.08, 0.34, 0.58, 0.08],
+                    highTint: [250, 252, 254],
+                    shadTint: [226, 230, 236],
+                    tintStrength: 0.10,
+                    bloomWarmth: [248, 250, 252]
+                }
+            },
+            /* === 신규 빈티지 앱 · 일회용 · 즉석 · 감성 16종 (실제 작례 교정 반영) === */
+            {
+                id: 'disposable_quicksnap',
+                category: 'vintage',
+                name: '후지 퀵스냅 400',
+                subtitle: '일회용 쿨 그린-차콜 매트 · 보드라운 야경 질감',
+                badge: '일회용 400',
+                gradient: 'linear-gradient(135deg, #fca5a5 0%, #2dd4bf 48%, #1f2937 100%)',
+                defaults: { aestheticIntensity: 86, dreamBloom: 52, airyLift: 68 },
+                recipe: {
+                    matteNightFade: true,
+                    lensSoften: 0.24,
+                    chromaticEdge: 0.45,
+                    exposureLift: 0.09,
+                    shadowFloor: 26,
+                    shadowCastRGB: [4, 18, 16],
+                    shoulderCompress: 0.30,
+                    contrastCurve: -0.10,
+                    pastelDesat: 0.09,
+                    tempShift: -4,
+                    tintShift: -5,
+                    matrix: [1.00, 0.01, -0.01, -0.02, 1.05, -0.03, 0.00, 0.03, 1.01],
+                    highTint: [252, 248, 238],
+                    shadTint: [200, 232, 224],
+                    tintStrength: 0.22,
+                    bloomWarmth: [252, 242, 224]
+                }
+            },
+            {
+                id: 'kodak_funsaver',
+                category: 'vintage',
+                name: '코닥 펀세이버 800',
+                subtitle: '웜 골드 일회용 · 고감도 입자 & 포근한 90년대 스냅',
+                badge: '일회용 800',
+                gradient: 'linear-gradient(135deg, #fde047 0%, #f97316 50%, #3f3f46 100%)',
+                defaults: { aestheticIntensity: 84, dreamBloom: 46, airyLift: 62 },
+                recipe: {
+                    matteNightFade: true,
+                    lensSoften: 0.22,
+                    chromaticEdge: 0.45,
+                    exposureLift: 0.10,
+                    shadowFloor: 23,
+                    shadowCastRGB: [12, 15, 8],
+                    shoulderCompress: 0.28,
+                    contrastCurve: -0.06,
+                    pastelDesat: 0.05,
+                    tempShift: 15,
+                    tintShift: -2,
+                    matrix: [1.06, -0.01, -0.05, 0.01, 1.02, -0.03, -0.03, 0.02, 0.93],
+                    highTint: [255, 242, 212],
+                    shadTint: [224, 230, 212],
+                    tintStrength: 0.21,
+                    bloomWarmth: [255, 232, 190]
+                }
+            },
+            {
+                id: 'gudak_huji_98',
+                category: 'vintage',
+                name: '구닥 · 후지캠 98',
+                subtitle: '1998 아날로그 빛샘 · 외곽 색수차 & 레트로 노스탤지어',
+                badge: 'GUDAK 98',
+                gradient: 'linear-gradient(135deg, #fb923c 0%, #f43f5e 45%, #1e293b 100%)',
+                defaults: { aestheticIntensity: 85, dreamBloom: 48, airyLift: 58, lightLeak: 28 },
+                recipe: {
+                    matteNightFade: true,
+                    lensSoften: 0.18,
+                    chromaticEdge: 0.72,
+                    exposureLift: 0.09,
+                    shadowFloor: 22,
+                    shadowCastRGB: [14, 12, 16],
+                    shoulderCompress: 0.27,
+                    contrastCurve: -0.04,
+                    pastelDesat: 0.07,
+                    tempShift: 13,
+                    tintShift: 4,
+                    matrix: [1.05, -0.02, -0.03, 0.00, 1.01, -0.01, -0.02, 0.03, 0.97],
+                    highTint: [255, 238, 216],
+                    shadTint: [226, 222, 232],
+                    tintStrength: 0.22,
+                    bloomWarmth: [255, 226, 196]
+                }
+            },
+            {
+                id: 'dazz_classic_u',
+                category: 'vintage',
+                name: '다즈캠 Classic U',
+                subtitle: '90년대 웜 옐로우-골드 인화지 · 따뜻한 일상 필름',
+                badge: 'CLASSIC U',
+                gradient: 'linear-gradient(135deg, #fde68a 0%, #f59e0b 52%, #57534e 100%)',
+                defaults: { aestheticIntensity: 84, dreamBloom: 38, airyLift: 54 },
+                recipe: {
+                    matteNightFade: true,
+                    lensSoften: 0.16,
+                    exposureLift: 0.10,
+                    shadowFloor: 19,
+                    shadowCastRGB: [12, 14, 7],
+                    shoulderCompress: 0.28,
+                    contrastCurve: -0.05,
+                    pastelDesat: 0.08,
+                    tempShift: 14,
+                    tintShift: 1,
+                    matrix: [1.05, -0.01, -0.04, 0.01, 1.01, -0.02, -0.03, 0.02, 0.94],
+                    highTint: [255, 244, 216],
+                    shadTint: [228, 224, 212],
+                    tintStrength: 0.21,
+                    bloomWarmth: [255, 236, 202]
+                }
+            },
+            {
+                id: 'dazz_d_classic',
+                category: 'vintage',
+                name: '다즈캠 D Classic',
+                subtitle: '따뜻한 바·야간 조명 할레이션 · 딥 올리브 암부',
+                badge: 'D CLASSIC',
+                gradient: 'linear-gradient(135deg, #fbbf24 0%, #dc2626 48%, #14532d 100%)',
+                defaults: { aestheticIntensity: 86, dreamBloom: 62, airyLift: 60 },
+                recipe: {
+                    matteNightFade: true,
+                    lensSoften: 0.22,
+                    exposureLift: 0.09,
+                    shadowFloor: 24,
+                    shadowCastRGB: [8, 17, 12],
+                    shoulderCompress: 0.30,
+                    contrastCurve: -0.05,
+                    pastelDesat: 0.04,
+                    tempShift: 15,
+                    tintShift: -3,
+                    matrix: [1.06, -0.02, -0.04, 0.01, 1.03, -0.04, -0.03, 0.02, 0.94],
+                    highTint: [255, 238, 206],
+                    shadTint: [206, 228, 218],
+                    tintStrength: 0.23,
+                    bloomWarmth: [255, 224, 176]
+                }
+            },
+            {
+                id: 'oldroll_classic_m',
+                category: 'vintage',
+                name: '올드롤 Classic M',
+                subtitle: 'M6 아날로그 감성 · 부드러운 틸 암부 & 크림 톤',
+                badge: 'OLDROLL',
+                gradient: 'linear-gradient(135deg, #e7e5e4 0%, #94a3b8 48%, #0f4c5c 100%)',
+                defaults: { aestheticIntensity: 82, dreamBloom: 30, airyLift: 48 },
+                recipe: {
+                    lensSoften: 0.10,
+                    exposureLift: 0.09,
+                    shadowFloor: 16,
+                    shadowCastRGB: [4, 10, 14],
+                    shoulderCompress: 0.30,
+                    contrastCurve: 0.02,
+                    pastelDesat: 0.11,
+                    tempShift: 5,
+                    tintShift: -2,
+                    matrix: [1.03, -0.01, -0.02, 0.00, 1.01, -0.01, -0.02, 0.03, 1.00],
+                    highTint: [255, 248, 236],
+                    shadTint: [208, 228, 234],
+                    tintStrength: 0.19,
+                    bloomWarmth: [252, 244, 230]
+                }
+            },
+            {
+                id: 'proccd_z30',
+                category: 'vintage',
+                name: 'ProCCD Z30 빈티지',
+                subtitle: '레트로 웜 CCD · 로즈 하이라이트 & 쿨 암부',
+                badge: 'PROCCD',
+                gradient: 'linear-gradient(135deg, #f9a8d4 0%, #fbbf24 50%, #334155 100%)',
+                defaults: { aestheticIntensity: 82, dreamBloom: 40, airyLift: 44 },
+                recipe: {
+                    lensSoften: 0.12,
+                    exposureLift: 0.10,
+                    shadowFloor: 15,
+                    shadowCastRGB: [9, 10, 16],
+                    shoulderCompress: 0.24,
+                    contrastCurve: 0.05,
+                    pastelDesat: 0.02,
+                    tempShift: 6,
+                    tintShift: 7,
+                    matrix: [1.04, -0.02, -0.02, -0.01, 1.00, 0.01, -0.01, 0.02, 1.02],
+                    highTint: [255, 238, 244],
+                    shadTint: [212, 220, 238],
+                    tintStrength: 0.20,
+                    bloomWarmth: [255, 232, 240]
+                }
+            },
+            {
+                id: 'vsco_c1_vibrant',
+                category: 'vintage',
+                name: 'VSCO C1 크로매틱',
+                subtitle: '인기 VSCO · 화사한 햇살 발색 & 매트 페이드',
+                badge: 'VSCO C1',
+                gradient: 'linear-gradient(135deg, #fb7185 0%, #fbbf24 50%, #0ea5e9 100%)',
+                defaults: { aestheticIntensity: 80, dreamBloom: 24, airyLift: 46 },
+                recipe: {
+                    exposureLift: 0.10,
+                    shadowFloor: 16,
+                    shoulderCompress: 0.25,
+                    contrastCurve: 0.06,
+                    pastelDesat: -0.10,
+                    tempShift: 7,
+                    tintShift: 2,
+                    matrix: [1.06, -0.02, -0.04, 0.00, 1.02, -0.02, -0.02, 0.01, 1.03],
+                    highTint: [255, 246, 234],
+                    shadTint: [214, 228, 238],
+                    tintStrength: 0.17,
+                    bloomWarmth: [255, 242, 224]
+                }
+            },
+            {
+                id: 'vsco_a6_analog',
+                category: 'vintage',
+                name: 'VSCO A6 아날로그',
+                subtitle: '클린 에디토리얼 · 쿨 블루그레이 암부 & 그린 절제',
+                badge: 'VSCO A6',
+                gradient: 'linear-gradient(135deg, #f8fafc 0%, #94a3b8 50%, #334155 100%)',
+                defaults: { aestheticIntensity: 82, dreamBloom: 20, airyLift: 54 },
+                recipe: {
+                    exposureLift: 0.10,
+                    shadowFloor: 18,
+                    shadowCastRGB: [6, 10, 15],
+                    shoulderCompress: 0.28,
+                    contrastCurve: -0.06,
+                    clarityBoost: 0.10,
+                    pastelDesat: 0.14,
+                    tempShift: -4,
+                    tintShift: 1,
+                    matrix: [1.01, -0.01, 0.00, -0.01, 1.00, 0.01, 0.00, 0.02, 1.01],
+                    highTint: [252, 252, 250],
+                    shadTint: [216, 226, 238],
+                    tintStrength: 0.17,
+                    bloomWarmth: [248, 250, 252],
+                    presetHsl: {
+                        green: { h: -6, s: -26, l: -4 },
+                        cyan:  { h: 0, s: -18, l: 2 }
+                    }
+                }
+            },
+            {
+                id: 'vsco_m5_vintage',
+                category: 'vintage',
+                name: 'VSCO M5 웜 빈티지',
+                subtitle: '따뜻한 카페·일상 무드 · 바랜 브라운-아이보리 페이드',
+                badge: 'VSCO M5',
+                gradient: 'linear-gradient(135deg, #fef3c7 0%, #d6b892 50%, #57534e 100%)',
+                defaults: { aestheticIntensity: 82, dreamBloom: 28, airyLift: 56 },
+                recipe: {
+                    exposureLift: 0.11,
+                    shadowFloor: 19,
+                    shadowCastRGB: [12, 10, 8],
+                    shoulderCompress: 0.28,
+                    contrastCurve: -0.05,
+                    pastelDesat: 0.16,
+                    tempShift: 11,
+                    tintShift: 2,
+                    matrix: [1.03, -0.01, -0.02, 0.01, 1.00, -0.01, -0.02, 0.02, 0.96],
+                    highTint: [255, 248, 232],
+                    shadTint: [232, 224, 218],
+                    tintStrength: 0.19,
+                    bloomWarmth: [255, 244, 224]
+                }
+            },
+            {
+                id: 'polaroid_sx70',
+                category: 'vintage',
+                name: '폴라로이드 SX-70',
+                subtitle: '좁은 관용도 고대비 · 따뜻한 소프트 렌즈 & 그린 틴트',
+                badge: 'POLAROID',
+                gradient: 'linear-gradient(135deg, #fef08a 0%, #86efac 48%, #1e293b 100%)',
+                defaults: { aestheticIntensity: 84, dreamBloom: 42, airyLift: 34, vignette: 24 },
+                recipe: {
+                    lensSoften: 0.24,
+                    chromaticEdge: 0.35,
+                    exposureLift: 0.08,
+                    shadowFloor: 14,
+                    blackCrush: 12,
+                    shadowCastRGB: [4, 14, 10],
+                    shoulderCompress: 0.34,
+                    contrastCurve: 0.12,
+                    pastelDesat: 0.12,
+                    tempShift: 10,
+                    tintShift: -5,
+                    matrix: [1.03, 0.01, -0.04, 0.00, 1.03, -0.03, -0.02, 0.03, 0.95],
+                    highTint: [255, 246, 220],
+                    shadTint: [204, 228, 216],
+                    tintStrength: 0.23,
+                    bloomWarmth: [255, 244, 214]
+                }
+            },
+            {
+                id: 'instax_mini_soft',
+                category: 'vintage',
+                name: '인스탁스 미니 스냅',
+                subtitle: '균일하고 화사한 즉석 인화 · 맑은 민트-피치 스킨',
+                badge: 'INSTAX',
+                gradient: 'linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #94a3b8 100%)',
+                defaults: { aestheticIntensity: 80, dreamBloom: 38, airyLift: 58 },
+                recipe: {
+                    matteNightFade: true,
+                    lensSoften: 0.14,
+                    exposureLift: 0.15,
+                    shadowFloor: 20,
+                    shadowCastRGB: [8, 14, 18],
+                    shoulderCompress: 0.28,
+                    contrastCurve: -0.08,
+                    pastelDesat: 0.08,
+                    tempShift: -4,
+                    tintShift: 3,
+                    matrix: [1.01, 0.00, -0.01, -0.01, 1.02, -0.01, 0.00, 0.02, 1.03],
+                    highTint: [252, 248, 255],
+                    shadTint: [216, 236, 244],
+                    tintStrength: 0.19,
+                    bloomWarmth: [250, 246, 255]
+                }
+            },
+            {
+                id: 'lomo_lc_a',
+                category: 'vintage',
+                name: '로모 LC-A 크로스',
+                subtitle: '토이카메라 크로스 현상 · 진한 청록 암부 & 비네팅',
+                badge: 'LOMO',
+                gradient: 'linear-gradient(135deg, #facc15 0%, #10b981 48%, #0f172a 100%)',
+                defaults: { aestheticIntensity: 86, dreamBloom: 30, airyLift: 28, vignette: 34 },
+                recipe: {
+                    lensSoften: 0.14,
+                    chromaticEdge: 0.65,
+                    exposureLift: 0.06,
+                    shadowFloor: 10,
+                    blackCrush: 10,
+                    shoulderCompress: 0.24,
+                    contrastCurve: 0.16,
+                    pastelDesat: -0.14,
+                    tempShift: 6,
+                    tintShift: -7,
+                    matrix: [1.06, -0.02, -0.04, -0.02, 1.06, -0.04, -0.01, 0.04, 0.99],
+                    highTint: [255, 244, 208],
+                    shadTint: [192, 236, 228],
+                    tintStrength: 0.24,
+                    bloomWarmth: [255, 236, 194]
+                }
+            },
+            {
+                id: 'dreamy_memory_mist',
+                category: 'aesthetic',
+                name: '몽글 추억 스냅',
+                subtitle: '추억 속 한 장면 · 맑은 아쿠아 하늘 & 몽환 확산',
+                badge: '몽글 감성',
+                gradient: 'linear-gradient(135deg, #38bdf8 0%, #bae6fd 50%, #e0f2fe 100%)',
+                defaults: { aestheticIntensity: 84, dreamBloom: 72, airyLift: 68 },
+                recipe: {
+                    matteNightFade: true,
+                    lensSoften: 0.28,
+                    exposureLift: 0.16,
+                    shadowFloor: 24,
+                    shadowCastRGB: [10, 16, 22],
+                    shoulderCompress: 0.30,
+                    contrastCurve: -0.15,
+                    pastelDesat: 0.04,
+                    tempShift: -10,
+                    tintShift: -2,
+                    matrix: [0.97, 0.02, 0.01, -0.01, 1.03, -0.02, -0.01, 0.03, 1.05],
+                    highTint: [246, 252, 255],
+                    shadTint: [204, 232, 248],
+                    tintStrength: 0.21,
+                    bloomWarmth: [240, 250, 255]
+                }
+            },
+            {
+                id: 'tokyo_cinema_cross',
+                category: 'cinema',
+                name: '일본 영화 건널목',
+                subtitle: '투명한 여름 하늘 · 청량한 그림자 & 선명한 포인트',
+                badge: 'J-CINEMA',
+                gradient: 'linear-gradient(135deg, #0ea5e9 0%, #34d399 50%, #f59e0b 100%)',
+                defaults: { aestheticIntensity: 80, dreamBloom: 28, airyLift: 44 },
+                recipe: {
+                    exposureLift: 0.12,
+                    shadowFloor: 13,
+                    shoulderCompress: 0.26,
+                    contrastCurve: 0.02,
+                    pastelDesat: -0.04,
+                    tempShift: -9,
+                    tintShift: -2,
+                    matrix: [1.01, -0.01, 0.00, -0.01, 1.04, -0.03, -0.02, 0.03, 1.05],
+                    highTint: [248, 252, 255],
+                    shadTint: [206, 232, 246],
+                    tintStrength: 0.19,
+                    bloomWarmth: [242, 250, 255],
+                    presetHsl: {
+                        yellow: { h: -6, s: 10, l: -4 },
+                        blue:   { h: -8, s: 8, l: 2 }
+                    }
+                }
+            },
+            {
+                id: 'wong_kar_wai_94',
+                category: 'cinema',
+                name: '왕가위 중경삼림 94',
+                subtitle: '90년대 홍콩 네온 시네마 · 에메랄드 암부 & 크림슨',
+                badge: 'HK 1994',
+                gradient: 'linear-gradient(135deg, #10b981 0%, #f59e0b 50%, #991b1b 100%)',
+                defaults: { aestheticIntensity: 86, dreamBloom: 56, airyLift: 48 },
+                recipe: {
+                    matteNightFade: true,
+                    lensSoften: 0.14,
+                    exposureLift: 0.06,
+                    shadowFloor: 18,
+                    shadowCastRGB: [2, 18, 12],
+                    shoulderCompress: 0.24,
+                    contrastCurve: 0.08,
+                    pastelDesat: -0.06,
+                    tempShift: 5,
+                    tintShift: -10,
+                    matrix: [1.05, -0.02, -0.03, -0.02, 1.07, -0.05, -0.02, 0.03, 0.96],
+                    highTint: [255, 232, 198],
+                    shadTint: [188, 236, 214],
+                    tintStrength: 0.26,
+                    bloomWarmth: [255, 214, 168]
                 }
             }
         ];
@@ -2562,6 +3457,7 @@
 
             // Source Input Normalization (RAW vs EXIF JPG Auto-Flat Log)
             isRawSource: false,
+            rawDecodeKind: 'none', // 'none' | 'embedded_jpeg' | 'linear_tiff'
             exifDeviceTag: 'STANDARD',
             autoFlatProfile: {
                 enabled: true,
@@ -3034,58 +3930,65 @@
             return uCtx.getImageData(0, 0, width, height).data;
         }
 
+        // 제조사별 카메라 컬러 사이언스 역보정 프로파일 (파나소닉 · 라이카 · 소니 · 캐논 · 니콘 · 후지 · 올림푸스 · 리코 · 애플 · 삼성)
+        const CAMERA_MAKER_CALIBRATION = {
+            PANASONIC: { label: '파나소닉 Lumix', contrastMul: 0.78, satAdd: 0.00, shadowMul: 0.85, tempBias: -0.4, tintBias: -1.4, soften: 0.00 },
+            LEICA:     { label: '라이카 Leica',   contrastMul: 0.72, satAdd: 0.00, shadowMul: 1.05, tempBias: 0.0,  tintBias: 0.0,  soften: 0.00 },
+            SONY:      { label: '소니 Alpha',     contrastMul: 0.86, satAdd: 0.02, shadowMul: 0.90, tempBias: 0.6,  tintBias: 1.6,  soften: 0.00 },
+            CANON:     { label: '캐논 EOS',       contrastMul: 0.90, satAdd: 0.06, shadowMul: 0.90, tempBias: -0.8, tintBias: -1.6, soften: 0.00 },
+            NIKON:     { label: '니콘 Nikon',     contrastMul: 0.84, satAdd: 0.02, shadowMul: 0.90, tempBias: -0.8, tintBias: 1.0,  soften: 0.00 },
+            FUJIFILM:  { label: '후지필름 Fuji',  contrastMul: 0.66, satAdd: 0.03, shadowMul: 0.80, tempBias: 0.0,  tintBias: 0.0,  soften: 0.00 },
+            OLYMPUS:   { label: '올림푸스 · OM',  contrastMul: 0.88, satAdd: 0.04, shadowMul: 0.90, tempBias: -0.6, tintBias: 0.4,  soften: 0.00 },
+            RICOH:     { label: '리코 GR',        contrastMul: 0.80, satAdd: 0.04, shadowMul: 0.95, tempBias: -0.4, tintBias: 0.0,  soften: 0.00 },
+            APPLE:     { label: '아이폰 Apple',   contrastMul: 0.96, satAdd: 0.05, shadowMul: 0.58, tempBias: -2.4, tintBias: 0.4,  soften: 0.05 },
+            SAMSUNG:   { label: '갤럭시 Samsung', contrastMul: 1.00, satAdd: 0.11, shadowMul: 0.75, tempBias: -0.6, tintBias: -0.4, soften: 0.05 },
+            STANDARD:  { label: '표준 JPG',       contrastMul: 0.88, satAdd: 0.02, shadowMul: 0.88, tempBias: 0.0,  tintBias: 0.0,  soften: 0.00 }
+        };
+
         function computeAutoFlatAndFaceProfile(workW, workH, stats, labBuf, deviceTag, isRaw, opts = {}) {
             const allowAutoSkin = Boolean(opts.autoSetSkin);
             const silentUI = Boolean(opts.silentUI);
-            // 1) EXIF 기기별 역보정 + 자동 JPG 플랫(Log) 프로파일 산출
-            if (isRaw) {
+            const rawKind = opts.rawDecodeKind || state.rawDecodeKind || 'none';
+
+            // 수동 카메라 프로파일 오버라이드가 설정되어 있으면 우선 적용
+            const overrideTag = state.params.cameraProfileOverride;
+            const effTag = (overrideTag && overrideTag !== 'AUTO') ? overrideTag : (deviceTag || 'STANDARD');
+            const maker = CAMERA_MAKER_CALIBRATION[effTag] || CAMERA_MAKER_CALIBRATION.STANDARD;
+
+            // 1) 제조사별 RAW(선형 TIFF vs 내장 프리뷰) & JPG 자동 플랫(Neutral Film Base) 프로파일 산출
+            const contrastPolarization = Math.max(0, Math.min(1, (stats.stdL - 17) / 22));
+            const chromaExcess = Math.max(0, Math.min(1, (stats.avgSaturation - 0.25) / 0.35));
+            const lowLightGuard = Math.max(0, Math.min(1, (42 - stats.meanL) / 26));
+
+            if (isRaw && rawKind === 'linear_tiff') {
+                // 순수 선형 RAW/DNG 디코딩: 이미 플랫하므로 대비 펴기는 0, 제조사 미세 색 편향만 보정
                 state.autoFlatProfile = {
-                    enabled: false,
+                    enabled: true,
                     deContrast: 0,
                     deSat: 0,
                     shadowLift: 0,
-                    highCompress: 0,
-                    tempBias: 0,
-                    tintBias: 0,
+                    highCompress: 0.04,
+                    tempBias: maker.tempBias * 0.65,
+                    tintBias: maker.tintBias * 0.65,
                     microSoften: 0
                 };
             } else {
-                const contrastPolarization = Math.max(0, Math.min(1, (stats.stdL - 16) / 22));
-                const chromaExcess = Math.max(0, Math.min(1, (stats.avgSaturation - 0.24) / 0.35));
-                const lowLightGuard = Math.max(0, Math.min(1, (42 - stats.meanL) / 26));
-
-                let devDeContrast = 0.28 + contrastPolarization * 0.24;
-                let devDeSat = 0.14 + chromaExcess * 0.24;
-                let devShadowLift = (0.045 + contrastPolarization * 0.04) * (1.0 - lowLightGuard * 0.65);
-                let devHighCompress = 0.14 + stats.highlightClipRatio * 0.45;
-                let devTempBias = 0;
-                let devTintBias = 0;
-                let devMicroSoften = 0.08;
-
-                if (deviceTag === 'APPLE') {
-                    devMicroSoften = 0.15;
-                    devTempBias = -2.2;
-                    devShadowLift *= 0.72;
-                } else if (deviceTag === 'SAMSUNG') {
-                    devDeSat += 0.09;
-                    devMicroSoften = 0.14;
-                } else if (deviceTag === 'SONY') {
-                    devTintBias = 1.8;
-                } else if (deviceTag === 'CANON') {
-                    devDeSat += 0.06;
-                } else if (deviceTag === 'FUJIFILM') {
-                    devDeContrast *= 0.65;
-                }
+                // JPG 또는 RAW 내장 프리뷰(카메라 픽처스타일 포함): RAW 내장 프리뷰는 부드러운 55% 계수 적용
+                const rawDamp = isRaw ? 0.55 : 1.0;
+                const devDeContrast = (0.24 + contrastPolarization * 0.22) * maker.contrastMul * rawDamp;
+                const devDeSat = (0.10 + chromaExcess * 0.20 + maker.satAdd) * rawDamp;
+                const devShadowLift = (0.040 + contrastPolarization * 0.036) * maker.shadowMul * (1.0 - lowLightGuard * 0.65) * rawDamp;
+                const devHighCompress = (0.14 + stats.highlightClipRatio * 0.42) * rawDamp;
 
                 state.autoFlatProfile = {
                     enabled: true,
-                    deContrast: Math.min(0.65, devDeContrast),
-                    deSat: Math.min(0.45, devDeSat),
-                    shadowLift: Math.min(0.11, devShadowLift),
-                    highCompress: Math.min(0.38, devHighCompress),
-                    tempBias: devTempBias,
-                    tintBias: devTintBias,
-                    microSoften: devMicroSoften
+                    deContrast: Math.min(0.58, devDeContrast),
+                    deSat: Math.min(0.38, devDeSat),
+                    shadowLift: Math.min(0.095, devShadowLift),
+                    highCompress: Math.min(0.34, devHighCompress),
+                    tempBias: maker.tempBias * (isRaw ? 0.85 : 1.0),
+                    tintBias: maker.tintBias * (isRaw ? 0.85 : 1.0),
+                    microSoften: isRaw ? 0 : maker.soften
                 };
             }
 
@@ -3109,8 +4012,8 @@
                 const pipeBadge = document.getElementById('inputPipelineBadge');
                 if (pipeBadge) {
                     pipeBadge.textContent = isRaw
-                        ? 'RAW 원본 다이내믹 레인지'
-                        : `JPG 자동 플랫 정규화 (${deviceTag})`;
+                        ? `RAW 제조사 보정 (${maker.label})`
+                        : `JPG 플랫 정규화 (${maker.label})`;
                 }
             }
         }
@@ -3120,6 +4023,8 @@
             const fullH = sourceCanvas.height;
 
             if (typeof options.isRaw === 'boolean') state.isRawSource = options.isRaw;
+            if (options.rawDecodeKind) state.rawDecodeKind = options.rawDecodeKind;
+            else if (options.isRaw === false) state.rawDecodeKind = 'none';
             if (options.deviceTag) state.exifDeviceTag = options.deviceTag;
 
             state.targetFullCanvas.width = fullW;
@@ -3337,11 +4242,11 @@
                 sceneHighWarmBoost = 4.5 * aesStrength;
                 sceneShadCoolBoost = 5.5 * aesStrength;
             } else if (activeScene === 'night') {
-                // 야간·실내 저조도: 밤하늘 블랙 밀도 유지(뿌연 들뜸 방지) + 조명 발색 보호
-                sceneContrastAdj = 0.03 * aesStrength;
-                sceneShoulderAdj = 0.06;
-                sceneShadowLiftAdj = 0.55;
-                sceneCastCancelRatio = 0.09;
+                // 야간·실내 저조도: 일반 필름은 블랙 밀도 유지, 일회용/빈티지 스톡은 고유 매트 페이드 보존
+                sceneContrastAdj = recipe.matteNightFade ? -0.03 * aesStrength : 0.03 * aesStrength;
+                sceneShoulderAdj = 0.08;
+                sceneShadowLiftAdj = recipe.matteNightFade ? 1.15 : 0.55;
+                sceneCastCancelRatio = recipe.matteNightFade ? 0.04 : 0.09;
             } else {
                 // 흐림·실내 자연광: 입체감 살짝 보강
                 sceneContrastAdj = 0.035 * aesStrength;
@@ -3390,11 +4295,42 @@
             const halfH = height * 0.5;
             const maxDistSq = halfW * halfW + halfH * halfH;
 
-            // Auto-Flat (JPG -> Log Normalization) & Skin Retouch & HSL Pre-checks
+            // Auto-Flat (제조사별 RAW/JPG 정규화: 필름·감성 또는 레퍼런스 매칭이 켜졌을 때만 강도에 비례 작동)
             const flat = state.autoFlatProfile;
+            const flatUserScale = ((p.autoFlatStrength ?? 75) / 100);
+            const lookActivity = Math.max(doAesthetic ? Math.min(1, aesStrength * 1.15) : 0, doMatch ? matchRatio : 0);
+            const effFlatScale = flat.enabled ? (flatUserScale * lookActivity) : 0;
+            const flatDeContrast = flat.deContrast * effFlatScale;
+            const flatDeSat = flat.deSat * effFlatScale;
+            const flatShadowLift = flat.shadowLift * effFlatScale;
+            const flatHighCompress = flat.highCompress * effFlatScale;
+            const flatTempBias = flat.tempBias * effFlatScale;
+            const flatTintBias = flat.tintBias * effFlatScale;
+            const flatSoften = flat.microSoften * effFlatScale;
+
             const skinRetouchAmt = (p.skinRetouch || 0) / 100;
-            const hsl = p.hsl;
-            const hasHsl = Object.values(hsl).some(c => c.h !== 0 || c.s !== 0 || c.l !== 0);
+
+            // 사용자 HSL + 프리셋 내장 전용 HSL(presetHsl) 통합 병합
+            const presetHsl = (doAesthetic && !isMonochrome && recipe.presetHsl) ? recipe.presetHsl : null;
+            const mergeHslCh = (chName) => {
+                const u = p.hsl[chName];
+                const pr = presetHsl && presetHsl[chName];
+                if (!pr) return u;
+                return {
+                    h: u.h + (pr.h || 0) * aesStrength,
+                    s: u.s + (pr.s || 0) * aesStrength,
+                    l: u.l + (pr.l || 0) * aesStrength
+                };
+            };
+            const effHsl = {
+                red:    mergeHslCh('red'),
+                orange: mergeHslCh('orange'),
+                yellow: mergeHslCh('yellow'),
+                green:  mergeHslCh('green'),
+                cyan:   mergeHslCh('cyan'),
+                blue:   mergeHslCh('blue')
+            };
+            const hasHsl = Object.values(effHsl).some(c => Math.abs(c.h) > 0.05 || Math.abs(c.s) > 0.05 || Math.abs(c.l) > 0.05);
 
             for (let i = 0; i < numPixels; i++) {
                 const idx = i * 4;
@@ -3402,19 +4338,19 @@
                 let g = srcRgba[idx + 1];
                 let b = srcRgba[idx + 2];
 
-                // STEP 0: Automatic JPG -> Flat (Log) Normalization & EXIF Device Inverse Calibration
-                if (flat.enabled) {
+                // STEP 0: Camera Maker Calibration & Neutral Film Base Flattening (프리셋 ON 시에만 작동)
+                if (effFlatScale > 0.01) {
                     let nr = r / 255;
                     let ng = g / 255;
                     let nb = b / 255;
 
-                    // 1) Inverse S-Curve (카메라의 강한 명암 대비 펴기)
+                    // 1) Inverse S-Curve (카메라의 강한 기본 명암 대비를 부드럽게 펴서 필름 커브 수용 공간 확보)
                     const invS = (v) => {
-                        let out = v + Math.sin(v * Math.PI * 2.0) * flat.deContrast * 0.13;
-                        out += Math.pow(1.0 - Math.min(1, out), 2.2) * flat.shadowLift;
+                        let out = v + Math.sin(v * Math.PI * 2.0) * flatDeContrast * 0.13;
+                        out += Math.pow(1.0 - Math.min(1, out), 2.2) * flatShadowLift;
                         if (out > 0.72) {
                             const ex = out - 0.72;
-                            out = 0.72 + ex / (1.0 + ex * flat.highCompress * 3.8);
+                            out = 0.72 + ex / (1.0 + ex * flatHighCompress * 3.8);
                         }
                         return Math.max(0, Math.min(1, out));
                     };
@@ -3426,27 +4362,27 @@
                     const maxC = Math.max(nr, ng, nb);
                     const minC = Math.min(nr, ng, nb);
                     const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
-                    if (sat > 0.35 && flat.deSat > 0) {
+                    if (sat > 0.35 && flatDeSat > 0) {
                         const lumaF = 0.299 * nr + 0.587 * ng + 0.114 * nb;
-                        const calm = 1.0 - ((sat - 0.35) / 0.65) * flat.deSat;
+                        const calm = 1.0 - ((sat - 0.35) / 0.65) * flatDeSat;
                         nr = lumaF + (nr - lumaF) * calm;
                         ng = lumaF + (ng - lumaF) * calm;
                         nb = lumaF + (nb - lumaF) * calm;
                     }
 
-                    // 3) 스마트폰 과샤프닝 미세 완화 (아날로그 질감화)
-                    if (flat.microSoften > 0 && bloomRgba) {
+                    // 3) 스마트폰(Apple/Samsung) 과샤프닝만 미세 완화 (카메라 바디 JPG는 0으로 선예도 100% 보존)
+                    if (flatSoften > 0 && bloomRgba) {
                         const br = bloomRgba[idx] / 255;
                         const bg = bloomRgba[idx + 1] / 255;
                         const bb = bloomRgba[idx + 2] / 255;
-                        nr = nr * (1 - flat.microSoften) + br * flat.microSoften;
-                        ng = ng * (1 - flat.microSoften) + bg * flat.microSoften;
-                        nb = nb * (1 - flat.microSoften) + bb * flat.microSoften;
+                        nr = nr * (1 - flatSoften) + br * flatSoften;
+                        ng = ng * (1 - flatSoften) + bg * flatSoften;
+                        nb = nb * (1 - flatSoften) + bb * flatSoften;
                     }
 
-                    r = nr * 255 + flat.tempBias;
-                    g = ng * 255 - flat.tintBias * 0.5;
-                    b = nb * 255 - flat.tempBias;
+                    r = nr * 255 + flatTempBias + flatTintBias * 0.35;
+                    g = ng * 255 - flatTintBias * 0.65;
+                    b = nb * 255 - flatTempBias + flatTintBias * 0.35;
                 }
 
                 // STEP 0.5: Portrait Skin Tone Vector Alignment & Frequency-Separated Smoothing
@@ -3520,6 +4456,14 @@
                         skinProtect = 0.62;
                     }
 
+                    // 0. 빈티지·일회용 플라스틱 렌즈 소프트 포커스 (스마트폰 특유의 과선예도 완화)
+                    if (recipe.lensSoften && bloomRgba) {
+                        const softMix = Math.min(0.42, recipe.lensSoften * aesStrength);
+                        r = r * (1 - softMix) + bloomRgba[idx] * softMix;
+                        g = g * (1 - softMix) + bloomRgba[idx + 1] * softMix;
+                        b = b * (1 - softMix) + bloomRgba[idx + 2] * softMix;
+                    }
+
                     // 1. 필름 유제 채널 크로스 매트릭스 (Emulsion Cross-Matrix)
                     const mr = r * mat[0] + g * mat[1] + b * mat[2];
                     const mg = r * mat[3] + g * mat[4] + b * mat[5];
@@ -3562,13 +4506,19 @@
                     g *= liftMultiplier;
                     b *= liftMultiplier;
 
-                    // 3. 섀도우 필름 페이드 (Toe Lift) 및 슬라이드·경조흑백 딥 블랙 크러시 (Black Crush)
+                    // 3. 섀도우 필름 페이드 (Toe Lift) + 빈티지 암부 컬러 캐스트(그린/차콜/틸) & 딥 블랙 크러시
                     if (effectiveShadowFloor > 0) {
                         const darkWeight = Math.pow(1.0 - Math.min(1.0, normLum), 1.9);
                         const floorAdd = effectiveShadowFloor * darkWeight;
                         r += floorAdd;
                         g += floorAdd;
                         b += floorAdd;
+                    }
+                    if (recipe.shadowCastRGB && !isMonochrome) {
+                        const castWeight = Math.pow(1.0 - Math.min(1.0, normLum), 2.2) * aesStrength * (p.airyLift / 55);
+                        r += recipe.shadowCastRGB[0] * castWeight;
+                        g += recipe.shadowCastRGB[1] * castWeight;
+                        b += recipe.shadowCastRGB[2] * castWeight;
                     }
                     if (recipe.blackCrush) {
                         const crushWeight = Math.pow(1.0 - Math.min(1.0, normLum), 2.6);
@@ -3800,9 +4750,9 @@
                         const wCyan   = Math.max(0, 1 - angDist(hue, 185) / 40);
                         const wBlue   = Math.max(0, 1 - angDist(hue, 240) / 50);
 
-                        const dH = (wRed * hsl.red.h + wOrange * hsl.orange.h + wYellow * hsl.yellow.h + wGreen * hsl.green.h + wCyan * hsl.cyan.h + wBlue * hsl.blue.h) * 0.6;
-                        const dS = (wRed * hsl.red.s + wOrange * hsl.orange.s + wYellow * hsl.yellow.s + wGreen * hsl.green.s + wCyan * hsl.cyan.s + wBlue * hsl.blue.s) / 100;
-                        const dL = (wRed * hsl.red.l + wOrange * hsl.orange.l + wYellow * hsl.yellow.l + wGreen * hsl.green.l + wCyan * hsl.cyan.l + wBlue * hsl.blue.l) / 220;
+                        const dH = (wRed * effHsl.red.h + wOrange * effHsl.orange.h + wYellow * effHsl.yellow.h + wGreen * effHsl.green.h + wCyan * effHsl.cyan.h + wBlue * effHsl.blue.h) * 0.6;
+                        const dS = (wRed * effHsl.red.s + wOrange * effHsl.orange.s + wYellow * effHsl.yellow.s + wGreen * effHsl.green.s + wCyan * effHsl.cyan.s + wBlue * effHsl.blue.s) / 100;
+                        const dL = (wRed * effHsl.red.l + wOrange * effHsl.orange.l + wYellow * effHsl.yellow.l + wGreen * effHsl.green.l + wCyan * effHsl.cyan.l + wBlue * effHsl.blue.l) / 220;
 
                         if (dH !== 0 || dS !== 0 || dL !== 0) {
                             const newHue = (hue + dH + 360) % 360;
@@ -4500,6 +5450,150 @@
             updateFreezeMaskVisibility();
         }
 
+        // 빈티지 필름 광학 마감: 일회용 외곽 색수차 + 씨네스틸 레드 할레이션 + 아날로그 빛샘 + 90년대 LED 날짜 각인
+        function applyVintageFilmFinishingToCanvas(targetCanvas) {
+            const p = state.params;
+            const activeAesthetic = p.aestheticEnabled && p.aestheticIntensity > 0
+                ? AESTHETIC_PRESETS.find(item => item.id === p.activeAestheticId)
+                : null;
+            const recipe = activeAesthetic ? activeAesthetic.recipe : null;
+            const aesStr = (p.aestheticIntensity || 0) / 100;
+
+            const redHalAmt = (recipe && recipe.redHalation) ? recipe.redHalation * aesStr : 0;
+            const caAmt = (recipe && recipe.chromaticEdge) ? recipe.chromaticEdge * aesStr : 0;
+            const leak = (p.filmLightLeak || 0) / 100;
+            const showDate = Boolean(p.dateStampEnabled && (p.dateStampText || '').trim());
+            if (redHalAmt <= 0.01 && caAmt <= 0.01 && leak <= 0.01 && !showDate) return;
+
+            const w = targetCanvas.width;
+            const h = targetCanvas.height;
+            const minDim = Math.min(w, h);
+            const ctx = targetCanvas.getContext('2d');
+
+            // 1) 일회용·구닥·로모 외곽 방사형 미세 색수차 (Chromatic Aberration)
+            if (caAmt > 0.05) {
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const src = new Uint8ClampedArray(imgData.data);
+                const dst = imgData.data;
+                const halfW = w * 0.5;
+                const halfH = h * 0.5;
+                const maxShift = Math.max(1.2, Math.min(4.0, w * 0.0028 * caAmt));
+
+                for (let y = 0; y < h; y++) {
+                    const dy = (y - halfH) / halfH;
+                    const dy2 = dy * dy;
+                    const rowOff = y * w;
+                    for (let x = 0; x < w; x++) {
+                        const dx = (x - halfW) / halfW;
+                        const edgePow = dx * dx + dy2;
+                        if (edgePow < 0.22) continue;
+
+                        const shift = (edgePow - 0.22) * maxShift;
+                        const rx = Math.max(0, Math.min(w - 1, Math.round(x - dx * shift)));
+                        const ry = Math.max(0, Math.min(h - 1, Math.round(y - dy * shift)));
+                        const bx = Math.max(0, Math.min(w - 1, Math.round(x + dx * shift)));
+                        const by = Math.max(0, Math.min(h - 1, Math.round(y + dy * shift)));
+
+                        const dIdx = (rowOff + x) * 4;
+                        dst[dIdx]     = src[(ry * w + rx) * 4];
+                        dst[dIdx + 2] = src[(by * w + bx) * 4 + 2];
+                    }
+                }
+                ctx.putImageData(imgData, 0, 0);
+            }
+
+            // 2) 씨네스틸 800T / 400D 전용 점광원 레드 할레이션 (Rem-jet 제거 효과)
+            if (redHalAmt > 0.02) {
+                const scale = Math.min(0.28, 280 / Math.max(w, h));
+                const bw = Math.max(32, Math.round(w * scale));
+                const bh = Math.max(32, Math.round(h * scale));
+                const hiC = document.createElement('canvas');
+                hiC.width = bw;
+                hiC.height = bh;
+                const hCtx = hiC.getContext('2d');
+                hCtx.drawImage(targetCanvas, 0, 0, bw, bh);
+
+                const hiImg = hCtx.getImageData(0, 0, bw, bh);
+                const hd = hiImg.data;
+                for (let i = 0; i < hd.length; i += 4) {
+                    const lum = 0.299 * hd[i] + 0.587 * hd[i + 1] + 0.114 * hd[i + 2];
+                    if (lum > 196) {
+                        const k = Math.pow((lum - 196) / 59, 1.35);
+                        hd[i]     = Math.min(255, 255 * k * 1.15);
+                        hd[i + 1] = Math.min(255, 76 * k);
+                        hd[i + 2] = Math.min(255, 26 * k);
+                    } else {
+                        hd[i] = hd[i + 1] = hd[i + 2] = 0;
+                    }
+                    hd[i + 3] = 255;
+                }
+                fastBoxBlurRGBA(hd, bw, bh, Math.max(2, Math.round(Math.min(bw, bh) * 0.026)), undefined, 2);
+                hCtx.putImageData(hiImg, 0, 0);
+
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.globalAlpha = Math.min(0.9, 0.85 * redHalAmt);
+                ctx.drawImage(hiC, 0, 0, w, h);
+                ctx.restore();
+            }
+
+            // 3) 따뜻한 아날로그 필름 감광 빛샘 (Light Leak)
+            if (leak > 0.01) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                const drawEdgeLeak = (isRight) => {
+                    const edgeX = isRight ? w : 0;
+                    const innerX = isRight ? w * (0.58 - leak * 0.16) : w * (0.42 + leak * 0.16);
+                    const lin = ctx.createLinearGradient(edgeX, h * 0.15, innerX, h * 0.65);
+                    lin.addColorStop(0,    `rgba(255, 72, 28, ${(0.72 * leak).toFixed(3)})`);
+                    lin.addColorStop(0.28, `rgba(255, 138, 48, ${(0.44 * leak).toFixed(3)})`);
+                    lin.addColorStop(0.62, `rgba(255, 198, 112, ${(0.18 * leak).toFixed(3)})`);
+                    lin.addColorStop(1,    'rgba(255, 180, 100, 0)');
+                    ctx.fillStyle = lin;
+                    ctx.fillRect(0, 0, w, h);
+
+                    const streakX = isRight ? w * 0.88 : w * 0.12;
+                    const rad = ctx.createRadialGradient(streakX, h * 0.45, minDim * 0.02, streakX, h * 0.45, h * 0.58);
+                    rad.addColorStop(0,   `rgba(255, 190, 96, ${(0.38 * leak).toFixed(3)})`);
+                    rad.addColorStop(0.5, `rgba(244, 82, 58, ${(0.18 * leak).toFixed(3)})`);
+                    rad.addColorStop(1,   'rgba(244, 82, 58, 0)');
+                    ctx.fillStyle = rad;
+                    ctx.fillRect(0, 0, w, h);
+                };
+
+                const side = p.lightLeakStyle || 'left';
+                if (side === 'left' || side === 'both') drawEdgeLeak(false);
+                if (side === 'right' || side === 'both') drawEdgeLeak(true);
+                ctx.restore();
+            }
+
+            // 4) 90년대 필름 카메라 쿼츠 LED 날짜 각인 ('26 12 13)
+            if (showDate) {
+                const stampText = p.dateStampText.trim();
+                const isGold = p.dateStampColor === 'gold';
+                const fontSize = Math.max(12, Math.round(minDim * 0.036));
+                const posX = Math.round(w - Math.max(16, w * 0.055));
+                const posY = Math.round(h - Math.max(14, h * 0.052));
+
+                ctx.save();
+                ctx.font = `700 ${fontSize}px "Courier New", ui-monospace, Menlo, monospace`;
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'bottom';
+
+                ctx.shadowColor = isGold ? 'rgba(245, 158, 11, 0.85)' : 'rgba(255, 58, 18, 0.90)';
+                ctx.shadowBlur = Math.max(4, Math.round(fontSize * 0.36));
+                ctx.fillStyle = isGold ? 'rgba(255, 206, 108, 0.88)' : 'rgba(255, 118, 42, 0.88)';
+                ctx.fillText(stampText, posX, posY);
+
+                ctx.shadowBlur = Math.max(2, Math.round(fontSize * 0.12));
+                ctx.fillStyle = isGold ? 'rgba(255, 238, 178, 0.94)' : 'rgba(255, 174, 86, 0.94)';
+                ctx.fillText(stampText, posX, posY);
+                ctx.restore();
+            }
+        }
+
         // 수평 미세 회전 (Straighten) 및 자동 모서리 크롭 변환
         function renderStraightenedCanvas(sourceCanvas, angleDeg) {
             if (!angleDeg || Math.abs(angleDeg) < 0.05) return sourceCanvas;
@@ -4601,13 +5695,14 @@
                 const gCtx = state._gradedCanvas.getContext('2d');
                 gCtx.putImageData(state.targetWorkGradedData, 0, 0);
 
-                // 광학 렌즈 필터(미스트·플레어·CPL) + 수평 미세 회전 반영
+                // 광학 렌즈 필터(미스트·플레어·CPL) + 수평 미세 회전 + 빈티지 마감(할레이션·색수차·빛샘·날짜) 반영
                 applyBrokenLensOpticsToCanvas(state._gradedCanvas);
                 if (state.params.straightenAngle !== 0) {
                     const rotated = renderStraightenedCanvas(state._gradedCanvas, state.params.straightenAngle);
                     gCtx.clearRect(0, 0, workW, workH);
                     gCtx.drawImage(rotated, 0, 0);
                 }
+                applyVintageFilmFinishingToCanvas(state._gradedCanvas);
 
                 state.needsPixelRegrade = false;
                 renderHistogram(state.targetWorkGradedData.data);
@@ -4736,7 +5831,9 @@
             { key: 'saturation',          sliderId: 'sliderSaturation',          labelId: 'valSaturation',          suffix: '' },
             { key: 'vignette',            sliderId: 'sliderVignette',            labelId: 'valVignette',            suffix: '' },
             { key: 'grain',               sliderId: 'sliderGrain',               labelId: 'valGrain',               suffix: '' },
-            { key: 'grainSize',           sliderId: 'sliderGrainSize',           labelId: 'valGrainSize',           suffix: '' }
+            { key: 'grainSize',           sliderId: 'sliderGrainSize',           labelId: 'valGrainSize',           suffix: '' },
+            { key: 'autoFlatStrength',    sliderId: 'sliderAutoFlatStrength',    labelId: 'valAutoFlatStrength',    suffix: '%' },
+            { key: 'filmLightLeak',       sliderId: 'sliderFilmLightLeak',       labelId: 'valFilmLightLeak',       suffix: '%' }
         ];
 
         function initSliders() {
@@ -4898,6 +5995,28 @@
             const chkUpscale2x = document.getElementById('chkUpscale2x');
             if (chkUpscale2x) chkUpscale2x.checked = Boolean(state.params.upscale2x);
 
+            const selCam = document.getElementById('selectCameraProfile');
+            if (selCam) selCam.value = state.params.cameraProfileOverride || 'AUTO';
+            const chkDateStamp = document.getElementById('chkDateStamp');
+            if (chkDateStamp) chkDateStamp.checked = Boolean(state.params.dateStampEnabled);
+            const inpDateText = document.getElementById('inputDateStampText');
+            if (inpDateText && document.activeElement !== inpDateText) {
+                inpDateText.value = state.params.dateStampText || '';
+            }
+            const btnLeakSide = document.getElementById('btnCycleLightLeakSide');
+            if (btnLeakSide) {
+                const sideLbl = { left: '좌측 웜', right: '우측 앰버', both: '양쪽 빈티지' };
+                btnLeakSide.textContent = sideLbl[state.params.lightLeakStyle] || '좌측 웜';
+            }
+            const btnDateCol = document.getElementById('btnToggleDateColor');
+            if (btnDateCol) {
+                const isGold = state.params.dateStampColor === 'gold';
+                btnDateCol.textContent = isGold ? '골드 빈티지' : '오렌지 LED';
+                btnDateCol.className = isGold
+                    ? 'text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 font-semibold whitespace-nowrap'
+                    : 'text-[10px] px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/40 font-semibold whitespace-nowrap';
+            }
+
             const aesToggleBtn = document.getElementById('btnToggleAesthetic');
             if (state.params.aestheticEnabled) {
                 aesToggleBtn.textContent = '감성 보정 ON';
@@ -4965,7 +6084,7 @@
             const grid = document.getElementById('aestheticPresetsGrid');
             grid.innerHTML = '';
 
-            const catOrder = { camera: 1, film: 2, cinema: 3, aesthetic: 4 };
+            const catOrder = { camera: 1, film: 2, vintage: 3, cinema: 4, aesthetic: 5 };
             const filtered = AESTHETIC_PRESETS
                 .filter(preset => state.filmCategoryFilter === 'all' || preset.category === state.filmCategoryFilter)
                 .sort((a, b) => (catOrder[a.category] || 9) - (catOrder[b.category] || 9));
@@ -5034,14 +6153,44 @@
                 leica_vivid:        { grain: 14, grainSize: 22 },
                 leica_classic:      { grain: 20, grainSize: 28 },
                 leica_eternal:      { grain: 16, grainSize: 24 },
-                dazz_cpm35:         { grain: 32, grainSize: 44 },
-                dazz_fxn_r:         { grain: 26, grainSize: 36 },
-                y2k_digicam_ccd:    { grain: 28, grainSize: 34 },
-                classic_cuban_neg:  { grain: 30, grainSize: 42 }
+                dazz_cpm35:          { grain: 32, grainSize: 44 },
+                dazz_fxn_r:          { grain: 26, grainSize: 36 },
+                y2k_digicam_ccd:     { grain: 28, grainSize: 34 },
+                classic_cuban_neg:   { grain: 30, grainSize: 42 },
+                kodak_ektar_100:     { grain: 12, grainSize: 18 },
+                fuji_eterna:         { grain: 16, grainSize: 24 },
+                fuji_eterna_bleach:  { grain: 24, grainSize: 32 },
+                fuji_velvia_50:      { grain: 10, grainSize: 16 },
+                fuji_provia_100f:    { grain: 11, grainSize: 18 },
+                kodak_portra_160:    { grain: 14, grainSize: 22 },
+                kodak_portra_800:    { grain: 40, grainSize: 48 },
+                kodak_ultramax_400:  { grain: 34, grainSize: 44 },
+                kodak_colorplus_200: { grain: 28, grainSize: 38 },
+                cinestill_400d:      { grain: 28, grainSize: 36 },
+                kodak_trix_400:      { grain: 44, grainSize: 52 },
+                fuji_acros_100:      { grain: 14, grainSize: 20 },
+                disposable_quicksnap:{ grain: 36, grainSize: 46 },
+                kodak_funsaver:      { grain: 42, grainSize: 50 },
+                gudak_huji_98:       { grain: 34, grainSize: 44 },
+                dazz_classic_u:      { grain: 30, grainSize: 40 },
+                dazz_d_classic:      { grain: 32, grainSize: 42 },
+                oldroll_classic_m:   { grain: 22, grainSize: 32 },
+                proccd_z30:          { grain: 26, grainSize: 34 },
+                vsco_c1_vibrant:     { grain: 16, grainSize: 24 },
+                vsco_a6_analog:      { grain: 20, grainSize: 28 },
+                vsco_m5_vintage:     { grain: 22, grainSize: 30 },
+                polaroid_sx70:       { grain: 30, grainSize: 42 },
+                instax_mini_soft:    { grain: 20, grainSize: 30 },
+                lomo_lc_a:           { grain: 34, grainSize: 44 },
+                dreamy_memory_mist:  { grain: 22, grainSize: 32 },
+                tokyo_cinema_cross:  { grain: 18, grainSize: 26 },
+                wong_kar_wai_94:     { grain: 34, grainSize: 44 }
             };
             const gp = filmGrainProfileMap[preset.id] || { grain: 18, grainSize: 28 };
             state.params.grain = state.params.upscale2x ? 0 : gp.grain;
             state.params.grainSize = gp.grainSize;
+            state.params.vignette = preset.defaults.vignette ?? 0;
+            state.params.filmLightLeak = preset.defaults.lightLeak ?? 0;
 
             document.querySelectorAll('.aesthetic-card').forEach(c => c.classList.remove('active'));
             const activeCard = document.querySelector(`.aesthetic-card[data-aes-id="${preset.id}"]`);
@@ -5062,9 +6211,9 @@
                 btn.addEventListener('click', () => {
                     state.filmCategoryFilter = btn.getAttribute('data-film-cat');
                     document.querySelectorAll('.film-cat-btn').forEach(b => {
-                        b.className = 'film-cat-btn py-1 px-1 rounded text-[10px] font-medium text-slate-400 hover:text-white transition whitespace-nowrap';
+                        b.className = 'film-cat-btn py-1 px-0.5 rounded text-[10px] font-medium text-slate-400 hover:text-white transition whitespace-nowrap';
                     });
-                    btn.className = 'film-cat-btn py-1 px-1 rounded text-[10px] font-bold bg-studio-800 text-white transition whitespace-nowrap';
+                    btn.className = 'film-cat-btn py-1 px-0.5 rounded text-[10px] font-bold bg-studio-800 text-white transition whitespace-nowrap';
                     renderAestheticPresetCards();
                 });
             });
@@ -5081,6 +6230,51 @@
             document.getElementById('btnResetAestheticParams').addEventListener('click', () => {
                 applyAestheticPreset(state.params.activeAestheticId, false);
                 showToast('필름·감성 슬라이더가 기본값으로 복원되었습니다.');
+            });
+
+            // 원본 카메라 제조사 프로파일 수동 변경 시 즉시 재캘리브레이션
+            document.getElementById('selectCameraProfile')?.addEventListener('change', (e) => {
+                state.params.cameraProfileOverride = e.target.value;
+                if (state.targetWorkLabBuffer) {
+                    computeAutoFlatAndFaceProfile(
+                        state.targetWorkCanvas.width,
+                        state.targetWorkCanvas.height,
+                        state.targetStats,
+                        state.targetWorkLabBuffer,
+                        state.exifDeviceTag,
+                        state.isRawSource,
+                        { autoSetSkin: false, silentUI: false, rawDecodeKind: state.rawDecodeKind }
+                    );
+                }
+                requestRender();
+            });
+
+            // 빈티지 빛샘 위치 순환 & 90년대 LED 날짜 각인 컨트롤
+            document.getElementById('btnCycleLightLeakSide')?.addEventListener('click', () => {
+                const order = ['left', 'right', 'both'];
+                const next = order[(order.indexOf(state.params.lightLeakStyle) + 1) % order.length];
+                state.params.lightLeakStyle = next;
+                if (state.params.filmLightLeak === 0) state.params.filmLightLeak = 35;
+                syncSlidersFromState();
+                requestRender();
+            });
+            document.getElementById('chkDateStamp')?.addEventListener('change', (e) => {
+                state.params.dateStampEnabled = e.target.checked;
+                requestRender();
+            });
+            document.getElementById('inputDateStampText')?.addEventListener('input', (e) => {
+                state.params.dateStampText = e.target.value;
+                if (e.target.value.trim() && !state.params.dateStampEnabled) {
+                    state.params.dateStampEnabled = true;
+                    const chk = document.getElementById('chkDateStamp');
+                    if (chk) chk.checked = true;
+                }
+                requestRender();
+            });
+            document.getElementById('btnToggleDateColor')?.addEventListener('click', () => {
+                state.params.dateStampColor = state.params.dateStampColor === 'orange' ? 'gold' : 'orange';
+                syncSlidersFromState();
+                requestRender();
             });
 
             // 광원 환경 적응 버튼(자동/한낮/일출/노을/야간) 이벤트
@@ -5246,6 +6440,10 @@
                 e.stopPropagation();
             }, { passive: false });
             canvasStage.addEventListener('touchstart', (e) => {
+                if (e.touches.length >= 2) {
+                    isDraggingSplit = false;
+                    return;
+                }
                 if (state.activeTool !== 'none') return;
                 if (state.viewMode === 'split' && e.touches.length === 1) {
                     e.preventDefault();
@@ -5254,6 +6452,10 @@
                 }
             }, { passive: false });
             window.addEventListener('touchmove', (e) => {
+                if (e.touches.length >= 2) {
+                    isDraggingSplit = false;
+                    return;
+                }
                 if (isDraggingSplit && e.touches.length === 1) {
                     e.preventDefault();
                     updateSplitFromClientX(e.touches[0].clientX);
@@ -5297,16 +6499,24 @@
             window.addEventListener('resize', () => {
                 fitCanvasToWorkspace();
             });
+
+            // 아이폰 Safari 주소창 변화 · 화면 회전 · 모바일 하단 패널 접기/펼치기 시 캔버스 즉시 재맞춤
+            const wsContainer = document.getElementById('workspaceContainer');
+            if (wsContainer && typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(() => {
+                    fitCanvasToWorkspace();
+                }).observe(wsContainer);
+            }
         }
 
         /**************************************************************************
          * 11. IMAGE FILE UPLOAD (Reference & Target) + DRAG & DROP
          **************************************************************************/
-        const RAW_EXT_REGEX = /\.(dng|arw|cr2|cr3|nef|raf|orf|rw2|pef|srw|raw)$/i;
+        const RAW_EXT_REGEX = /\.(dng|arw|cr2|cr3|nef|raf|orf|rw2|rwl|pef|srw|raw)$/i;
         const IMAGE_EXT_REGEX = /\.(jpg|jpeg|png|webp|gif|bmp|avif|heic|tif|tiff)$/i;
 
-        // 초경량 EXIF 바이너리 헤더 스캐너 (아이폰 / 갤럭시 / 소니 / 캐논 / 후지 판별)
-        function detectExifDeviceFromBuffer(arrayBuffer) {
+        // 전 제조사 EXIF 헤더 + RAW 확장자 정밀 스캐너 (파나소닉 RW2 · 라이카 · 니콘 · 소니 · 캐논 · 후지 · 올림푸스 · 리코 · 애플 · 삼성)
+        function detectExifDeviceFromBuffer(arrayBuffer, fileName = '') {
             const view = new Uint8Array(arrayBuffer.slice(0, 65536));
             let ascii = '';
             for (let i = 0; i < view.length; i++) {
@@ -5314,11 +6524,18 @@
                 if (c >= 32 && c <= 126) ascii += String.fromCharCode(c);
             }
             const upper = ascii.toUpperCase();
+            const ext = (fileName || '').toLowerCase();
+
+            if (upper.includes('PANASONIC') || upper.includes('LUMIX') || upper.includes('DC-S') || upper.includes('DMC-') || ext.endsWith('.rw2')) return 'PANASONIC';
+            if (upper.includes('LEICA') || ext.endsWith('.rwl')) return 'LEICA';
+            if (upper.includes('NIKON') || ext.endsWith('.nef')) return 'NIKON';
+            if (upper.includes('SONY') || upper.includes('ILCE') || ext.endsWith('.arw')) return 'SONY';
+            if (upper.includes('CANON') || ext.endsWith('.cr2') || ext.endsWith('.cr3')) return 'CANON';
+            if (upper.includes('FUJIFILM') || ext.endsWith('.raf')) return 'FUJIFILM';
+            if (upper.includes('OLYMPUS') || upper.includes('OM DIGITAL') || upper.includes('OM SYSTEM') || ext.endsWith('.orf')) return 'OLYMPUS';
+            if (upper.includes('RICOH') || upper.includes('PENTAX') || ext.endsWith('.pef')) return 'RICOH';
             if (upper.includes('APPLE') || upper.includes('IPHONE') || upper.includes('IPAD')) return 'APPLE';
-            if (upper.includes('SAMSUNG') || upper.includes('SM-')) return 'SAMSUNG';
-            if (upper.includes('SONY') || upper.includes('ILCE')) return 'SONY';
-            if (upper.includes('CANON')) return 'CANON';
-            if (upper.includes('FUJIFILM')) return 'FUJIFILM';
+            if (upper.includes('SAMSUNG') || upper.includes('SM-') || ext.endsWith('.srw')) return 'SAMSUNG';
             return 'STANDARD';
         }
 
@@ -5390,6 +6607,7 @@
                     c.width = nw;
                     c.height = nh;
                     c.getContext('2d').drawImage(nativeImg, 0, 0);
+                    c._rawDecodeKind = 'embedded_jpeg';
                     return c;
                 }
             } catch (e) {}
@@ -5402,6 +6620,7 @@
                 c.width = ew;
                 c.height = eh;
                 c.getContext('2d').drawImage(embeddedImg, 0, 0);
+                c._rawDecodeKind = 'embedded_jpeg';
                 return c;
             }
 
@@ -5424,6 +6643,7 @@
                         const imgData = ctx.createImageData(mainIfd.width, mainIfd.height);
                         imgData.data.set(rgba);
                         ctx.putImageData(imgData, 0, 0);
+                        c._rawDecodeKind = 'linear_tiff';
                         return c;
                     }
                 }
@@ -5438,18 +6658,22 @@
             const isStandardImage = file.type.startsWith('image/') || IMAGE_EXT_REGEX.test(file.name);
 
             if (!isRaw && !isStandardImage) {
-                showToast('이미지(JPG, PNG, WEBP) 또는 카메라 RAW(DNG, ARW, CR2, CR3, NEF, RAF) 파일만 지원합니다.');
+                showToast('이미지(JPG, PNG, WEBP) 또는 카메라 RAW(DNG, RW2, RWL, ARW, CR2, CR3, NEF, RAF, ORF) 파일만 지원합니다.');
                 return;
             }
 
             const arrayBuffer = await file.arrayBuffer();
-            const deviceTag = detectExifDeviceFromBuffer(arrayBuffer);
+            const deviceTag = detectExifDeviceFromBuffer(arrayBuffer, file.name);
 
             if (isRaw) {
-                showToast(`📷 RAW 파일 '${file.name}' 고해상도 데이터를 분석 중입니다...`);
+                showToast(`📷 RAW 파일 '${file.name}' (${deviceTag}) 고해상도 데이터를 분석 중입니다...`);
                 try {
                     const rawCanvas = await decodeRawFileToCanvas(file, arrayBuffer);
-                    callback(rawCanvas, file.name, { isRaw: true, deviceTag });
+                    callback(rawCanvas, file.name, {
+                        isRaw: true,
+                        deviceTag,
+                        rawDecodeKind: rawCanvas._rawDecodeKind || 'embedded_jpeg'
+                    });
                 } catch (err) {
                     showToast('해당 RAW 압축 포맷은 브라우저에서 직접 디코딩할 수 없습니다. DNG 또는 JPEG로 변환 후 시도해 주세요.');
                 }
@@ -5487,7 +6711,7 @@
             state.photoLibrary.forEach(item => {
                 const isActive = item.id === state.activePhotoId;
                 const wrap = document.createElement('div');
-                wrap.className = `filmstrip-thumb relative group shrink-0 w-20 h-12 rounded-lg overflow-hidden border-2 cursor-pointer transition bg-studio-950 ${isActive ? 'active' : 'border-studio-700 hover:border-slate-400'}`;
+                wrap.className = `filmstrip-thumb relative group shrink-0 w-14 h-10 sm:w-20 sm:h-12 rounded-lg overflow-hidden border-2 cursor-pointer transition bg-studio-950 ${isActive ? 'active' : 'border-studio-700 hover:border-slate-400'}`;
 
                 const img = document.createElement('img');
                 img.src = item.thumbUrl;
@@ -5495,7 +6719,7 @@
                 img.className = 'w-full h-full object-cover block';
 
                 const label = document.createElement('div');
-                label.className = 'absolute inset-x-0 bottom-0 px-1 py-0.5 bg-black/65 text-[9px] text-slate-100 truncate';
+                label.className = 'absolute inset-x-0 bottom-0 px-1 py-0.5 bg-black/65 text-[8px] sm:text-[9px] text-slate-100 truncate';
                 label.textContent = item.name;
 
                 wrap.appendChild(img);
@@ -5504,7 +6728,7 @@
                 if (state.photoLibrary.length > 1) {
                     const delBtn = document.createElement('button');
                     delBtn.type = 'button';
-                    delBtn.className = 'hidden group-hover:flex absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/80 hover:bg-rose-600 text-white text-[9px] items-center justify-center transition';
+                    delBtn.className = `${isActive ? 'flex lg:hidden lg:group-hover:flex' : 'hidden group-hover:flex'} absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/80 hover:bg-rose-600 text-white text-[9px] items-center justify-center transition`;
                     delBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
                     delBtn.title = '목록에서 제거';
                     delBtn.addEventListener('click', (e) => {
@@ -5527,6 +6751,7 @@
                 canvas,
                 thumbUrl: createFilmstripThumb(canvas),
                 isRaw: Boolean(meta.isRaw),
+                rawDecodeKind: meta.rawDecodeKind || 'none',
                 deviceTag: meta.deviceTag || 'STANDARD',
                 savedParams: null
             };
@@ -5559,6 +6784,7 @@
             document.getElementById('btnUndoWork').disabled = true;
             loadTargetFromCanvas(target.canvas, target.name, {
                 isRaw: target.isRaw,
+                rawDecodeKind: target.rawDecodeKind || 'none',
                 deviceTag: target.deviceTag,
                 autoSetSkin: isFirstVisit && !keepLook
             });
@@ -6030,6 +7256,11 @@
                 : (activePreset ? activePreset.name : 'COLOR MATCH STUDIO');
             const badgeTag = activePreset ? activePreset.badge : 'PRO LAB';
             const devMap = {
+                PANASONIC: 'LUMIX CAMERA',
+                LEICA: 'LEICA CAMERA',
+                NIKON: 'NIKON Z',
+                OLYMPUS: 'OM SYSTEM',
+                RICOH: 'RICOH GR',
                 APPLE: 'IPHONE CAMERA',
                 SAMSUNG: 'GALAXY CAMERA',
                 SONY: 'SONY ALPHA',
@@ -6300,6 +7531,7 @@
             if (state.params.straightenAngle !== 0) {
                 workGraded = renderStraightenedCanvas(workGraded, state.params.straightenAngle);
             }
+            applyVintageFilmFinishingToCanvas(workGraded);
 
             // SCRL 캐러셀용 서브 사진 썸네일 준비
             const subCanvases = [];
@@ -6372,7 +7604,10 @@
 
             const srcData = srcCanvas.getContext('2d').getImageData(0, 0, fullW, fullH);
             const dstData = outCtx.createImageData(fullW, fullH);
-            const needBloomBuffer = (state.params.aestheticEnabled && state.params.dreamBloom > 0)
+            const activeAes = state.params.aestheticEnabled
+                ? AESTHETIC_PRESETS.find(item => item.id === state.params.activeAestheticId)
+                : null;
+            const needBloomBuffer = (state.params.aestheticEnabled && (state.params.dreamBloom > 0 || Boolean(activeAes?.recipe?.lensSoften) || Boolean(activeAes?.recipe?.clarityBoost)))
                 || state.params.clarity !== 0
                 || state.params.dehaze > 0
                 || state.params.skinRetouch > 0
@@ -6392,6 +7627,7 @@
             if (state.params.upscale2x) {
                 outCanvas = upscaleCanvasWithMicroSharpen(outCanvas);
             }
+            applyVintageFilmFinishingToCanvas(outCanvas);
 
             if (applySingleFrame && state.exportFrameStyle !== 'none' && !isCarouselFrameStyle(state.exportFrameStyle)) {
                 const res = composeInstagramFrameSlides(outCanvas, state.exportFrameStyle, { isPreview: false });
@@ -6489,7 +7725,8 @@
                         state.targetStats = quick.stats;
                         computeAutoFlatAndFaceProfile(quick.sw, quick.sh, quick.stats, quick.labs, item.deviceTag || 'STANDARD', Boolean(item.isRaw), {
                             autoSetSkin: false,
-                            silentUI: true
+                            silentUI: true,
+                            rawDecodeKind: item.rawDecodeKind || 'none'
                         });
                     } else {
                         state.params = JSON.parse(JSON.stringify(backupParams));
@@ -7249,6 +8486,32 @@
                 }
             });
 
+            // 잡티 제거 브러시 모바일 터치 지원
+            canvasStage.addEventListener('touchstart', (e) => {
+                if (state.activeTool !== 'blemish' || e.touches.length !== 1) return;
+                e.preventDefault();
+                pushEditHistorySnapshot();
+                isPaintingBlemish = true;
+                const rect = mainCanvas.getBoundingClientRect();
+                const nx = Math.max(0, Math.min(1, (e.touches[0].clientX - rect.left) / rect.width));
+                const ny = Math.max(0, Math.min(1, (e.touches[0].clientY - rect.top) / rect.height));
+                applyBlemishAtNormalizedCoord(nx, ny);
+            }, { passive: false });
+            canvasStage.addEventListener('touchmove', (e) => {
+                if (state.activeTool !== 'blemish' || !isPaintingBlemish || e.touches.length !== 1) return;
+                e.preventDefault();
+                const rect = mainCanvas.getBoundingClientRect();
+                const nx = Math.max(0, Math.min(1, (e.touches[0].clientX - rect.left) / rect.width));
+                const ny = Math.max(0, Math.min(1, (e.touches[0].clientY - rect.top) / rect.height));
+                applyBlemishAtNormalizedCoord(nx, ny);
+            }, { passive: false });
+            window.addEventListener('touchend', () => {
+                if (isPaintingBlemish) {
+                    isPaintingBlemish = false;
+                    syncActivePhotoEntryFromFullCanvas();
+                }
+            });
+
             // 4) Crop, Rotate Left/Right & Flip Horizontal Tool Events
             document.getElementById('btnToggleCropTool').addEventListener('click', () => setActiveStudioTool('crop'));
             document.getElementById('btnCancelCrop').addEventListener('click', () => setActiveStudioTool('none'));
@@ -7329,6 +8592,61 @@
             });
 
             window.addEventListener('mouseup', () => {
+                cropDrag = null;
+            });
+
+            // 자르기 프레임 이동·모서리 리사이즈 모바일 터치 지원
+            cropSelectionBox.addEventListener('touchstart', (e) => {
+                if (state.activeTool !== 'crop' || e.touches.length !== 1) return;
+                e.preventDefault();
+                e.stopPropagation();
+                cropDrag = {
+                    handle: e.target.getAttribute('data-crop-handle') || 'move',
+                    startX: e.touches[0].clientX,
+                    startY: e.touches[0].clientY,
+                    startBox: { ...state.cropBox }
+                };
+            }, { passive: false });
+            window.addEventListener('touchmove', (e) => {
+                if (!cropDrag || state.activeTool !== 'crop' || e.touches.length !== 1) return;
+                e.preventDefault();
+                const rect = mainCanvas.getBoundingClientRect();
+                if (rect.width <= 0 || rect.height <= 0) return;
+
+                const dxPct = ((e.touches[0].clientX - cropDrag.startX) / rect.width) * 100;
+                const dyPct = ((e.touches[0].clientY - cropDrag.startY) / rect.height) * 100;
+                const s = cropDrag.startBox;
+
+                if (cropDrag.handle === 'move') {
+                    state.cropBox.left = Math.max(0, Math.min(100 - s.width, s.left + dxPct));
+                    state.cropBox.top = Math.max(0, Math.min(100 - s.height, s.top + dyPct));
+                } else {
+                    let nl = s.left, nt = s.top, nw = s.width, nh = s.height;
+                    if (cropDrag.handle.includes('e')) nw = Math.max(10, Math.min(100 - s.left, s.width + dxPct));
+                    if (cropDrag.handle.includes('s')) nh = Math.max(10, Math.min(100 - s.top, s.height + dyPct));
+                    if (cropDrag.handle.includes('w')) {
+                        const d = Math.max(-s.left, Math.min(s.width - 10, dxPct));
+                        nl = s.left + d; nw = s.width - d;
+                    }
+                    if (cropDrag.handle.includes('n')) {
+                        const d = Math.max(-s.top, Math.min(s.height - 10, dyPct));
+                        nt = s.top + d; nh = s.height - d;
+                    }
+                    if (state.cropRatio !== 'free') {
+                        const [rw, rh] = state.cropRatio.split(':').map(Number);
+                        const aspect = rw / rh;
+                        const pxW = (nw / 100) * rect.width;
+                        nh = ((pxW / aspect) / rect.height) * 100;
+                        if (nt + nh > 100) {
+                            nh = 100 - nt;
+                            nw = (((nh / 100) * rect.height * aspect) / rect.width) * 100;
+                        }
+                    }
+                    state.cropBox = { left: nl, top: nt, width: nw, height: nh };
+                }
+                syncCropBoxDOM();
+            }, { passive: false });
+            window.addEventListener('touchend', () => {
                 cropDrag = null;
             });
 
@@ -7596,6 +8914,26 @@
             });
             window.addEventListener('mouseup', () => { draggingFlare = false; });
 
+            // 빈티지 플레어 태양 아이콘 모바일 터치 드래그 지원
+            flareHandle.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                e.preventDefault();
+                e.stopPropagation();
+                draggingFlare = true;
+            }, { passive: false });
+            window.addEventListener('touchmove', (e) => {
+                if (!draggingFlare || e.touches.length !== 1) return;
+                e.preventDefault();
+                const rect = mainCanvas.getBoundingClientRect();
+                if (rect.width <= 0 || rect.height <= 0) return;
+                state.lensFlareCenter.x = Math.max(0.05, Math.min(0.95, (e.touches[0].clientX - rect.left) / rect.width));
+                state.lensFlareCenter.y = Math.max(0.05, Math.min(0.95, (e.touches[0].clientY - rect.top) / rect.height));
+                flareHandle.style.left = `${state.lensFlareCenter.x * 100}%`;
+                flareHandle.style.top = `${state.lensFlareCenter.y * 100}%`;
+                requestRender();
+            }, { passive: false });
+            window.addEventListener('touchend', () => { draggingFlare = false; });
+
             // 10) Straighten Angle Confirm & Reset
             document.getElementById('btnResetStraighten').addEventListener('click', () => {
                 state.params.straightenAngle = 0;
@@ -7628,12 +8966,63 @@
                 });
             });
 
-            // 12) Canvas Zoom & Pan (Wheel Zoom + Spacebar Drag)
+            // 12) Canvas Zoom & Pan (데스크톱 휠/Space + 모바일 두 손가락 핀치 줌·이동)
             const workspace = document.getElementById('workspaceContainer');
+            const mobileZoomBadge = document.getElementById('btnMobileZoomBadge');
             const applyZoomTransform = () => {
                 canvasStage.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoomLevel})`;
-                document.getElementById('btnZoomReset').textContent = `${Math.round(state.zoomLevel * 100)}%`;
+                const pct = `${Math.round(state.zoomLevel * 100)}%`;
+                document.getElementById('btnZoomReset').textContent = pct;
+                if (mobileZoomBadge) {
+                    mobileZoomBadge.textContent = `${pct} · 탭하여 맞춤`;
+                    mobileZoomBadge.classList.toggle('hidden', state.zoomLevel <= 1.02);
+                }
             };
+            mobileZoomBadge?.addEventListener('click', () => {
+                state.zoomLevel = 1.0; state.panX = 0; state.panY = 0;
+                applyZoomTransform();
+            });
+
+            // 모바일 2손가락 핀치 줌 & 2손가락 팬 이동
+            let pinchState = null;
+            workspace.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    e.preventDefault();
+                    const [t1, t2] = [e.touches[0], e.touches[1]];
+                    pinchState = {
+                        dist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY),
+                        midX: (t1.clientX + t2.clientX) * 0.5,
+                        midY: (t1.clientY + t2.clientY) * 0.5,
+                        startZoom: state.zoomLevel,
+                        startPanX: state.panX,
+                        startPanY: state.panY
+                    };
+                }
+            }, { passive: false });
+            workspace.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && pinchState) {
+                    e.preventDefault();
+                    const [t1, t2] = [e.touches[0], e.touches[1]];
+                    const curDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+                    const curMidX = (t1.clientX + t2.clientX) * 0.5;
+                    const curMidY = (t1.clientY + t2.clientY) * 0.5;
+
+                    const nextZoom = Math.max(1.0, Math.min(3.5, pinchState.startZoom * (curDist / Math.max(10, pinchState.dist))));
+                    state.zoomLevel = +nextZoom.toFixed(2);
+                    if (state.zoomLevel <= 1.02) {
+                        state.zoomLevel = 1.0;
+                        state.panX = 0;
+                        state.panY = 0;
+                    } else {
+                        state.panX = pinchState.startPanX + (curMidX - pinchState.midX);
+                        state.panY = pinchState.startPanY + (curMidY - pinchState.midY);
+                    }
+                    applyZoomTransform();
+                }
+            }, { passive: false });
+            workspace.addEventListener('touchend', (e) => {
+                if (e.touches.length < 2) pinchState = null;
+            });
 
             document.getElementById('btnZoomIn').addEventListener('click', () => {
                 state.zoomLevel = Math.min(3.0, +(state.zoomLevel + 0.25).toFixed(2));
@@ -7988,6 +9377,88 @@
         }
 
         /**************************************************************************
+         * 15.5 MOBILE BOTTOM DOCK & COLLAPSIBLE SHEET CONTROLLER
+         **************************************************************************/
+        let mobileNavTab = 'film';
+        let mobileSheetOpen = true;
+
+        function applyMobileStudioLayout() {
+            const isDesktop = window.innerWidth >= 1024;
+            const leftAside = document.getElementById('leftStudioAside');
+            const rightAside = document.getElementById('rightStudioAside');
+            const toggleBtn = document.getElementById('btnToggleMobileSheet');
+            if (!leftAside || !rightAside) return;
+
+            if (isDesktop) {
+                leftAside.classList.remove('hidden');
+                leftAside.classList.add('flex');
+                rightAside.classList.remove('hidden');
+                rightAside.classList.add('flex');
+                return;
+            }
+
+            const showLeft = mobileSheetOpen && (mobileNavTab === 'film' || mobileNavTab === 'reference');
+            const showRight = mobileSheetOpen && (mobileNavTab === 'tone' || mobileNavTab === 'portrait' || mobileNavTab === 'optics');
+
+            leftAside.classList.toggle('hidden', !showLeft);
+            leftAside.classList.toggle('flex', showLeft);
+            rightAside.classList.toggle('hidden', !showRight);
+            rightAside.classList.toggle('flex', showRight);
+
+            if (toggleBtn) {
+                toggleBtn.innerHTML = mobileSheetOpen
+                    ? '<i class="fa-solid fa-chevron-down text-[9px]"></i><span>접기</span>'
+                    : '<i class="fa-solid fa-chevron-up text-[9px]"></i><span>열기</span>';
+            }
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const key = btn.getAttribute('data-mobile-nav');
+                const active = mobileSheetOpen && key === mobileNavTab;
+                const activeColor = key === 'film' ? 'text-pink-300' : (key === 'optics' ? 'text-sky-300' : 'text-indigo-300');
+                btn.className = active
+                    ? `mobile-nav-btn flex flex-col items-center justify-center gap-1 ${activeColor} font-bold transition whitespace-nowrap`
+                    : 'mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition whitespace-nowrap';
+            });
+
+            requestAnimationFrame(() => fitCanvasToWorkspace());
+        }
+
+        function initMobileStudioLayout() {
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetTab = btn.getAttribute('data-mobile-nav');
+                    if (mobileNavTab === targetTab && mobileSheetOpen) {
+                        // 이미 열려 있는 탭을 다시 누르면 하단 서랍을 접어 사진을 전체 화면으로 감상
+                        mobileSheetOpen = false;
+                        applyMobileStudioLayout();
+                        return;
+                    }
+
+                    mobileNavTab = targetTab;
+                    mobileSheetOpen = true;
+
+                    if (targetTab === 'film') {
+                        switchLeftPanelTab('aesthetic');
+                    } else if (targetTab === 'reference') {
+                        switchLeftPanelTab('reference');
+                    } else {
+                        const rBtn = document.querySelector(`.right-tab-btn[data-right-tab="${targetTab}"]`);
+                        if (rBtn) rBtn.click();
+                    }
+                    applyMobileStudioLayout();
+                });
+            });
+
+            document.getElementById('btnToggleMobileSheet')?.addEventListener('click', () => {
+                mobileSheetOpen = !mobileSheetOpen;
+                applyMobileStudioLayout();
+            });
+
+            window.addEventListener('resize', applyMobileStudioLayout);
+            applyMobileStudioLayout();
+        }
+
+        /**************************************************************************
          * 16. INITIALIZE STUDIO ON WINDOW LOAD
          **************************************************************************/
         window.onload = async function () {
@@ -7999,6 +9470,7 @@
             initModalsAndExport();
             initRetouchCropAndExportControls();
             initKeyboardShortcuts();
+            initMobileStudioLayout();
             renderCustomPresetsList();
 
             // 자연 샘플(./sample-nature.jpg)과 인물 샘플(./sample-portrait.jpg) 2장을 필름스트립에 동시 로드
