@@ -384,11 +384,11 @@
                     </button>
                 </div>
 
-                <!-- 63 Curated Camera, Film, Vintage Apps, Cinema & Aesthetic Presets -->
+                <!-- 66 Curated Camera, Film, Vintage Apps, Cinema & Aesthetic Presets -->
                 <div class="p-4 border-b border-studio-700/70">
                     <div class="flex items-center justify-between gap-2 mb-2.5">
-                        <h3 class="text-xs font-bold text-slate-200 whitespace-nowrap">스톡 컬렉션 (63종)</h3>
-                        <span class="text-[10px] text-pink-300 whitespace-nowrap">제조사별 입력 보정</span>
+                        <h3 class="text-xs font-bold text-slate-200 whitespace-nowrap">스톡 컬렉션 (66종)</h3>
+                        <span class="text-[10px] text-pink-300 whitespace-nowrap">실버 그레인 · 입력 보정</span>
                     </div>
 
                     <!-- Category Filter Buttons (모바일 가로 스와이프 알약 바 · 데스크톱 6단 탭) -->
@@ -2053,14 +2053,15 @@
                 defaults: { aestheticIntensity: 84, dreamBloom: 20, airyLift: 26 },
                 recipe: {
                     classicNegDynamics: true,
+                    shadowGrainBoost: 0.22,
                     exposureLift: 0.04,
                     shadowFloor: 8,
                     blackCrush: 13,
                     shoulderCompress: 0.24,
-                    contrastCurve: 0.17,
-                    clarityBoost: 0.12,
+                    contrastCurve: 0.18,
+                    clarityBoost: 0.13,
                     pastelDesat: 0.08,
-                    tempShift: -2,
+                    tempShift: -1,
                     tintShift: 5,
                     matrix: [1.04, -0.03, -0.01, -0.03, 1.02, 0.01, -0.02, 0.05, 0.97],
                     highTint: [255, 240, 236],
@@ -2068,10 +2069,11 @@
                     tintStrength: 0.24,
                     bloomWarmth: [255, 236, 230],
                     presetHsl: {
-                        red:   { h: -5, s: 10, l: -4 },
-                        green: { h: 12, s: -18, l: -8 },
-                        cyan:  { h: -8, s: 8, l: -4 },
-                        blue:  { h: 7, s: -10, l: -6 }
+                        red:    { h: -5, s: 12, l: -4 },
+                        yellow: { h: -6, s: -18, l: -2 },
+                        green:  { h: 12, s: -20, l: -8 },
+                        cyan:   { h: -8, s: 8, l: -4 },
+                        blue:   { h: 7, s: -12, l: -6 }
                     }
                 }
             },
@@ -2128,14 +2130,15 @@
                 subtitle: '시안-슬레이트 하늘 · 절제된 올리브 그린 & 단단한 암부',
                 badge: 'FUJI CC',
                 gradient: 'linear-gradient(135deg, #cbd5e1 0%, #64748b 50%, #1e293b 100%)',
-                defaults: { aestheticIntensity: 82, dreamBloom: 16, airyLift: 28 },
+                defaults: { aestheticIntensity: 82, dreamBloom: 16, airyLift: 26 },
                 recipe: {
+                    shadowGrainBoost: 0.16,
                     exposureLift: 0.05,
-                    shadowFloor: 9,
-                    blackCrush: 9,
+                    shadowFloor: 8,
+                    blackCrush: 11,
                     shoulderCompress: 0.28,
-                    contrastCurve: 0.10,
-                    pastelDesat: 0.18,
+                    contrastCurve: 0.11,
+                    pastelDesat: 0.19,
                     tempShift: -4,
                     tintShift: -1,
                     matrix: [1.02, -0.01, -0.01, -0.02, 0.99, 0.03, -0.01, 0.03, 0.99],
@@ -2144,9 +2147,10 @@
                     tintStrength: 0.19,
                     bloomWarmth: [248, 247, 242],
                     presetHsl: {
-                        red:   { h: 4, s: -8, l: -4 },
-                        green: { h: -12, s: -24, l: -6 },
-                        blue:  { h: -16, s: -20, l: 2 }
+                        red:    { h: 4, s: -12, l: -4 },
+                        yellow: { h: -4, s: -18, l: 0 },
+                        green:  { h: -12, s: -26, l: -6 },
+                        blue:   { h: -16, s: -8, l: 2 }
                     }
                 }
             },
@@ -3268,26 +3272,109 @@
                 id: 'dazz_d_classic',
                 category: 'vintage',
                 name: '다즈캠 D Classic',
-                subtitle: '따뜻한 바·야간 조명 할레이션 · 딥 올리브 암부',
+                subtitle: '80~90년대 콤팩트 필름 · 절제된 입자와 자연스러운 웜톤',
                 badge: 'D CLASSIC',
-                gradient: 'linear-gradient(135deg, #fbbf24 0%, #dc2626 48%, #14532d 100%)',
-                defaults: { aestheticIntensity: 86, dreamBloom: 62, airyLift: 60 },
+                gradient: 'linear-gradient(135deg, #fde68a 0%, #d97706 48%, #334155 100%)',
+                defaults: { aestheticIntensity: 82, dreamBloom: 26, airyLift: 44 },
+                recipe: {
+                    lensSoften: 0.10,
+                    shadowGrainBoost: 0.10,
+                    exposureLift: 0.09,
+                    shadowFloor: 15,
+                    shadowCastRGB: [6, 9, 10],
+                    shoulderCompress: 0.28,
+                    contrastCurve: 0.02,
+                    pastelDesat: 0.06,
+                    tempShift: 10,
+                    tintShift: 1,
+                    matrix: [1.04, -0.01, -0.03, 0.01, 1.01, -0.02, -0.02, 0.02, 0.96],
+                    highTint: [255, 244, 224],
+                    shadTint: [222, 228, 232],
+                    tintStrength: 0.18,
+                    bloomWarmth: [255, 238, 212]
+                }
+            },
+            {
+                id: 'dazz_135_sr',
+                category: 'vintage',
+                name: '다즈캠 135 SR',
+                subtitle: '35mm 아날로그 여행 스냅 · 바랜 웜톤과 은은한 필름 입자',
+                badge: '135 SR',
+                gradient: 'linear-gradient(135deg, #fed7aa 0%, #c2410c 48%, #44403c 100%)',
+                defaults: { aestheticIntensity: 84, dreamBloom: 38, airyLift: 54 },
+                recipe: {
+                    matteNightFade: true,
+                    lensSoften: 0.16,
+                    shadowGrainBoost: 0.26,
+                    exposureLift: 0.10,
+                    shadowFloor: 20,
+                    shadowCastRGB: [11, 12, 9],
+                    shoulderCompress: 0.28,
+                    contrastCurve: -0.04,
+                    pastelDesat: 0.11,
+                    tempShift: 13,
+                    tintShift: 2,
+                    matrix: [1.05, -0.01, -0.04, 0.01, 1.01, -0.02, -0.03, 0.02, 0.94],
+                    highTint: [255, 242, 214],
+                    shadTint: [228, 224, 214],
+                    tintStrength: 0.21,
+                    bloomWarmth: [255, 232, 196]
+                }
+            },
+            {
+                id: 'oldroll_rol35',
+                category: 'vintage',
+                name: '올드롤 ROL 3.5',
+                subtitle: '중형 이안반사식 로파이 · 깊은 틸 암부와 풍부한 빈티지 색채',
+                badge: 'ROL 3.5',
+                gradient: 'linear-gradient(135deg, #fbbf24 0%, #0d9488 48%, #1e293b 100%)',
+                defaults: { aestheticIntensity: 85, dreamBloom: 44, airyLift: 52, vignette: 20 },
+                recipe: {
+                    matteNightFade: true,
+                    lensSoften: 0.18,
+                    chromaticEdge: 0.35,
+                    shadowGrainBoost: 0.30,
+                    exposureLift: 0.08,
+                    shadowFloor: 18,
+                    shadowCastRGB: [4, 15, 14],
+                    shoulderCompress: 0.27,
+                    contrastCurve: 0.04,
+                    pastelDesat: -0.05,
+                    tempShift: 10,
+                    tintShift: -4,
+                    matrix: [1.05, -0.02, -0.03, -0.01, 1.04, -0.03, -0.02, 0.03, 0.96],
+                    highTint: [255, 240, 210],
+                    shadTint: [198, 232, 226],
+                    tintStrength: 0.23,
+                    bloomWarmth: [255, 228, 186]
+                }
+            },
+            {
+                id: 'oldroll_toy_f',
+                category: 'vintage',
+                name: '올드롤 TOY F',
+                subtitle: '포근한 카페·음식 일회용 · 크리미 웜 파스텔과 소프트 입자',
+                badge: 'TOY F',
+                gradient: 'linear-gradient(135deg, #fef08a 0%, #fb923c 50%, #78716c 100%)',
+                defaults: { aestheticIntensity: 83, dreamBloom: 48, airyLift: 60, vignette: 16 },
                 recipe: {
                     matteNightFade: true,
                     lensSoften: 0.22,
-                    exposureLift: 0.09,
-                    shadowFloor: 24,
-                    shadowCastRGB: [8, 17, 12],
+                    chromaticEdge: 0.40,
+                    shadowGrainBoost: 0.28,
+                    exposureLift: 0.12,
+                    shadowFloor: 22,
+                    shadowCastRGB: [12, 13, 9],
                     shoulderCompress: 0.30,
-                    contrastCurve: -0.05,
-                    pastelDesat: 0.04,
-                    tempShift: 15,
-                    tintShift: -3,
-                    matrix: [1.06, -0.02, -0.04, 0.01, 1.03, -0.04, -0.03, 0.02, 0.94],
-                    highTint: [255, 238, 206],
-                    shadTint: [206, 228, 218],
-                    tintStrength: 0.23,
-                    bloomWarmth: [255, 224, 176]
+                    contrastCurve: -0.08,
+                    pastelDesat: 0.08,
+                    tempShift: 14,
+                    tintShift: 2,
+                    matrix: [1.05, -0.01, -0.04, 0.01, 1.01, -0.02, -0.03, 0.02, 0.95],
+                    highTint: [255, 244, 218],
+                    shadTint: [230, 226, 214],
+                    tintStrength: 0.21,
+                    bloomWarmth: [255, 236, 204]
                 }
             },
             {
@@ -3763,10 +3850,11 @@
                 avgSaturation: 0.35,
                 skinPixelRatio: 0.1
             },
-            noiseBuffer: new Float32Array(256 * 256 * 3)
+            noiseBuffer: new Float32Array(256 * 256 * 3),
+            clumpNoiseBuffer: new Float32Array(256 * 256 * 3)
         };
 
-        // 2D 가우시안 분포 기반 은염 결정 클러스터(R/G/B 염료 구름) 생성
+        // 2D 가우시안 분포 기반 이중 은염 결정 필드 (미세 실버 입자 + 유기적 염료 구름 클러스터) 생성
         (function initOrganicFilmGrainField() {
             const size = 256;
             const rawR = new Float32Array(size * size);
@@ -3777,17 +3865,17 @@
                 let u = 0, v = 0;
                 while (u === 0) u = Math.random();
                 while (v === 0) v = Math.random();
-                return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v) * 0.42;
+                return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v) * 0.44;
             };
 
             for (let i = 0; i < size * size; i++) {
                 const baseLumGrain = gaussianRand();
-                rawR[i] = baseLumGrain * 0.76 + gaussianRand() * 0.24;
-                rawG[i] = baseLumGrain * 0.76 + gaussianRand() * 0.24;
-                rawB[i] = baseLumGrain * 0.76 + gaussianRand() * 0.24;
+                rawR[i] = baseLumGrain * 0.74 + gaussianRand() * 0.26;
+                rawG[i] = baseLumGrain * 0.74 + gaussianRand() * 0.26;
+                rawB[i] = baseLumGrain * 0.74 + gaussianRand() * 0.26;
             }
 
-            // 3x3 미세 응집(Clumping) 커널로 1px 디지털 모래알 느낌 제거
+            // 1) 미세 은염 입자 (3x3 응집 커널)
             for (let y = 0; y < size; y++) {
                 const ym = (y - 1 + size) & 255;
                 const yp = (y + 1) & 255;
@@ -3805,6 +3893,27 @@
                     state.noiseBuffer[dstIdx]     = blurSample(rawR);
                     state.noiseBuffer[dstIdx + 1] = blurSample(rawG);
                     state.noiseBuffer[dstIdx + 2] = blurSample(rawB);
+                }
+            }
+
+            // 2) 유기적 염료 구름(Dye Cloud Clumping, 5x5 확장 응집 커널)
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const dstIdx = (y * size + x) * 3;
+                    let sr = 0, sg = 0, sb = 0;
+                    for (let oy = -2; oy <= 2; oy++) {
+                        const yy = (y + oy + size) & 255;
+                        for (let ox = -2; ox <= 2; ox++) {
+                            const xx = (x + ox + size) & 255;
+                            const sIdx = (yy * size + xx) * 3;
+                            sr += state.noiseBuffer[sIdx];
+                            sg += state.noiseBuffer[sIdx + 1];
+                            sb += state.noiseBuffer[sIdx + 2];
+                        }
+                    }
+                    state.clumpNoiseBuffer[dstIdx]     = (sr / 25) * 1.45;
+                    state.clumpNoiseBuffer[dstIdx + 1] = (sg / 25) * 1.45;
+                    state.clumpNoiseBuffer[dstIdx + 2] = (sb / 25) * 1.45;
                 }
             }
         })();
@@ -4800,8 +4909,11 @@
             const tempVal = p.temp * 0.55;
             const tintVal = p.tint * 0.55;
             const vigStrength = p.vignette / 100;
-            const grainStrength = (p.grain / 100) * 42;
-            const grainStep = 1.0 - ((p.grainSize || 35) / 100) * 0.58;
+            const grainSizeNorm = (p.grainSize || 35) / 100;
+            const grainStrength = (p.grain / 100) * 48;
+            const grainStep = 1.0 - grainSizeNorm * 0.56;
+            const clumpMix = Math.min(0.68, grainSizeNorm * 0.72);
+            const shadowGrainBoost = doAesthetic ? (recipe.shadowGrainBoost ?? 0.16) * aesStrength : 0.12;
             const useColorGrain = Boolean(p.colorGrain) && !isMonochrome;
 
             const halfW = width * 0.5;
@@ -5304,12 +5416,14 @@
                     const px = i % width;
                     const py = (i - px) / width;
 
-                    // 중간톤 종형 휘도 가중치 (순수 블랙/순백 하이라이트에서는 입자가 자연 소멸)
+                    // 실제 필름 D-logE 입자 반응: 하이라이트에서는 입자가 부드럽게 녹아들고, 저조도·암부에서는 입자감이 살아남
                     const curLumNorm = Math.max(0, Math.min(1, (0.299 * r + 0.587 * g + 0.114 * b) / 255));
-                    const midtoneBell = 0.22 + 0.78 * Math.pow(4.0 * curLumNorm * (1.0 - curLumNorm), 0.85);
-                    const effGrain = grainStrength * midtoneBell;
+                    const midtoneBell = 0.24 + 0.76 * Math.pow(4.0 * curLumNorm * (1.0 - curLumNorm), 0.80);
+                    const shadowDensityBoost = 1.0 + shadowGrainBoost * Math.pow(1.0 - curLumNorm, 1.6);
+                    const highlightFade = 1.0 - Math.pow(curLumNorm, 3.2) * 0.55;
+                    const effGrain = grainStrength * midtoneBell * shadowDensityBoost * highlightFade;
 
-                    // 입자 크기(grainStep)에 따른 2D 쌍선형 보간 샘플링
+                    // 1) 미세 은염 입자 (2D 쌍선형 보간 샘플링)
                     const gx = (px * grainStep) % 256;
                     const gy = (py * grainStep) % 256;
                     const gx0 = gx | 0;
@@ -5329,10 +5443,20 @@
                     const idx01 = (gy1 * 256 + gx0) * 3;
                     const idx11 = (gy1 * 256 + gx1) * 3;
 
-                    const nR = (state.noiseBuffer[idx00]     * w00 + state.noiseBuffer[idx10]     * w10 + state.noiseBuffer[idx01]     * w01 + state.noiseBuffer[idx11]     * w11) * effGrain;
+                    // 2) 유기적 염료 구름 클러스터(Clump) 샘플링
+                    const cx = ((px * grainStep * 0.48) + 37) % 256;
+                    const cy = ((py * grainStep * 0.48) + 73) % 256;
+                    const cIdx = ((cy | 0) * 256 + (cx | 0)) * 3;
+                    const fineKeep = 1.0 - clumpMix;
+
+                    const fineR = state.noiseBuffer[idx00] * w00 + state.noiseBuffer[idx10] * w10 + state.noiseBuffer[idx01] * w01 + state.noiseBuffer[idx11] * w11;
+                    const nR = (fineR * fineKeep + state.clumpNoiseBuffer[cIdx] * clumpMix) * effGrain;
+
                     if (useColorGrain) {
-                        const nG = (state.noiseBuffer[idx00 + 1] * w00 + state.noiseBuffer[idx10 + 1] * w10 + state.noiseBuffer[idx01 + 1] * w01 + state.noiseBuffer[idx11 + 1] * w11) * effGrain;
-                        const nB = (state.noiseBuffer[idx00 + 2] * w00 + state.noiseBuffer[idx10 + 2] * w10 + state.noiseBuffer[idx01 + 2] * w01 + state.noiseBuffer[idx11 + 2] * w11) * effGrain;
+                        const fineG = state.noiseBuffer[idx00 + 1] * w00 + state.noiseBuffer[idx10 + 1] * w10 + state.noiseBuffer[idx01 + 1] * w01 + state.noiseBuffer[idx11 + 1] * w11;
+                        const fineB = state.noiseBuffer[idx00 + 2] * w00 + state.noiseBuffer[idx10 + 2] * w10 + state.noiseBuffer[idx01 + 2] * w01 + state.noiseBuffer[idx11 + 2] * w11;
+                        const nG = (fineG * fineKeep + state.clumpNoiseBuffer[cIdx + 1] * clumpMix) * effGrain;
+                        const nB = (fineB * fineKeep + state.clumpNoiseBuffer[cIdx + 2] * clumpMix) * effGrain;
                         r += nR;
                         g += nG;
                         b += nB;
@@ -6643,68 +6767,86 @@
             state.params.dreamBloom = preset.defaults.dreamBloom;
             state.params.airyLift = preset.defaults.airyLift;
 
-            // 필름 스톡별 고유 ISO 은염 그레인 자동 매핑
+            // 66종 전체 필름·빈티지·카메라·시네마별 ISO 은염 그레인 & 흑백 입자 자동 매핑
             const filmGrainProfileMap = {
-                ilford_hp5_bw:      { grain: 46, grainSize: 55 },
-                cinestill_800t:     { grain: 42, grainSize: 50 },
-                kodak_gold_200:     { grain: 32, grainSize: 42 },
-                agfa_vista_400:     { grain: 30, grainSize: 40 },
-                kodak_vision3_500t: { grain: 34, grainSize: 45 },
-                kodak_vision3_250d: { grain: 28, grainSize: 38 },
-                portra_400:         { grain: 25, grainSize: 35 },
-                fuji_superia_400:   { grain: 27, grainSize: 38 },
-                leica_hc_bw:        { grain: 26, grainSize: 30 },
-                forte_chrome:       { grain: 22, grainSize: 30 },
-                fuji_pro_400h:      { grain: 20, grainSize: 30 },
-                imax_70mm:          { grain: 12, grainSize: 15 },
-                arri_alexa:         { grain: 14, grainSize: 20 },
-                red_vraptor:        { grain: 16, grainSize: 22 },
-                gr3_positive:       { grain: 18, grainSize: 26 },
-                gr3_negative:       { grain: 22, grainSize: 32 },
-                fuji_classic_neg:   { grain: 28, grainSize: 38 },
-                fuji_nostalgic_neg: { grain: 26, grainSize: 36 },
-                fuji_reala_ace:     { grain: 14, grainSize: 22 },
-                fuji_classic_chrome:{ grain: 22, grainSize: 30 },
-                leica_natural:      { grain: 12, grainSize: 20 },
-                leica_vivid:        { grain: 14, grainSize: 22 },
-                leica_classic:      { grain: 20, grainSize: 28 },
-                leica_eternal:      { grain: 16, grainSize: 24 },
-                dazz_cpm35:          { grain: 32, grainSize: 44 },
-                dazz_fxn_r:          { grain: 26, grainSize: 36 },
-                y2k_digicam_ccd:     { grain: 28, grainSize: 34 },
-                classic_cuban_neg:   { grain: 30, grainSize: 42 },
-                kodak_ektar_100:     { grain: 12, grainSize: 18 },
-                fuji_eterna:         { grain: 16, grainSize: 24 },
-                fuji_eterna_bleach:  { grain: 24, grainSize: 32 },
+                // 카메라 시뮬레이션
+                gr3_positive:        { grain: 20, grainSize: 26 },
+                gr3_negative:        { grain: 25, grainSize: 34 },
+                fuji_classic_neg:    { grain: 30, grainSize: 40 },
+                fuji_nostalgic_neg:  { grain: 28, grainSize: 38 },
+                fuji_reala_ace:      { grain: 16, grainSize: 22 },
+                fuji_classic_chrome: { grain: 24, grainSize: 32 },
+                fuji_acros_100:      { grain: 16, grainSize: 20 },
+                leica_natural:       { grain: 14, grainSize: 20 },
+                leica_vivid:         { grain: 16, grainSize: 22 },
+                leica_classic:       { grain: 24, grainSize: 32 },
+                leica_eternal:       { grain: 18, grainSize: 24 },
+                leica_hc_bw:         { grain: 32, grainSize: 34 },
+
+                // 클래식 필름 스톡 (ISO 50 ~ ISO 800 실사 비율 반영)
                 fuji_velvia_50:      { grain: 10, grainSize: 16 },
-                fuji_provia_100f:    { grain: 11, grainSize: 18 },
-                kodak_portra_160:    { grain: 14, grainSize: 22 },
-                kodak_portra_800:    { grain: 40, grainSize: 48 },
-                kodak_ultramax_400:  { grain: 34, grainSize: 44 },
-                kodak_colorplus_200: { grain: 28, grainSize: 38 },
-                cinestill_400d:      { grain: 28, grainSize: 36 },
-                kodak_trix_400:      { grain: 44, grainSize: 52 },
-                fuji_acros_100:      { grain: 14, grainSize: 20 },
-                disposable_quicksnap:{ grain: 36, grainSize: 46 },
-                kodak_funsaver:      { grain: 42, grainSize: 50 },
-                gudak_huji_98:       { grain: 34, grainSize: 44 },
-                dazz_classic_u:      { grain: 30, grainSize: 40 },
-                dazz_d_classic:      { grain: 32, grainSize: 42 },
-                oldroll_classic_m:   { grain: 22, grainSize: 32 },
-                proccd_z30:          { grain: 26, grainSize: 34 },
-                vsco_c1_vibrant:     { grain: 16, grainSize: 24 },
-                vsco_a6_analog:      { grain: 20, grainSize: 28 },
-                vsco_m5_vintage:     { grain: 22, grainSize: 30 },
-                polaroid_sx70:       { grain: 30, grainSize: 42 },
-                instax_mini_soft:    { grain: 20, grainSize: 30 },
-                lomo_lc_a:           { grain: 34, grainSize: 44 },
-                dreamy_memory_mist:  { grain: 22, grainSize: 32 },
+                kodak_ektar_100:     { grain: 11, grainSize: 16 },
+                fuji_provia_100f:    { grain: 12, grainSize: 18 },
+                kodak_portra_160:    { grain: 15, grainSize: 22 },
+                kodak_gold_200:      { grain: 35, grainSize: 44 },
+                kodak_colorplus_200: { grain: 32, grainSize: 40 },
+                portra_400:          { grain: 26, grainSize: 34 },
+                fuji_superia_400:    { grain: 34, grainSize: 42 },
+                fuji_pro_400h:       { grain: 22, grainSize: 30 },
+                agfa_vista_400:      { grain: 34, grainSize: 42 },
+                kodak_ultramax_400:  { grain: 36, grainSize: 44 },
+                forte_chrome:        { grain: 22, grainSize: 28 },
+                kodak_portra_800:    { grain: 42, grainSize: 50 },
+                ilford_hp5_bw:       { grain: 48, grainSize: 56 },
+                kodak_trix_400:      { grain: 46, grainSize: 54 },
+
+                // 빈티지 앱 · 일회용 · 즉석 필름 (구글 작례 대조 교정)
+                disposable_quicksnap:{ grain: 40, grainSize: 48 },
+                kodak_funsaver:      { grain: 44, grainSize: 52 },
+                gudak_huji_98:       { grain: 38, grainSize: 46 },
+                dazz_cpm35:          { grain: 34, grainSize: 44 },
+                dazz_fxn_r:          { grain: 30, grainSize: 40 },
+                dazz_classic_u:      { grain: 32, grainSize: 42 },
+                dazz_d_classic:      { grain: 14, grainSize: 22 },
+                dazz_135_sr:         { grain: 28, grainSize: 38 },
+                oldroll_classic_m:   { grain: 24, grainSize: 32 },
+                oldroll_rol35:       { grain: 32, grainSize: 42 },
+                oldroll_toy_f:       { grain: 34, grainSize: 44 },
+                proccd_z30:          { grain: 28, grainSize: 36 },
+                y2k_digicam_ccd:     { grain: 26, grainSize: 32 },
+                vsco_c1_vibrant:     { grain: 18, grainSize: 24 },
+                vsco_a6_analog:      { grain: 22, grainSize: 28 },
+                vsco_m5_vintage:     { grain: 26, grainSize: 34 },
+                polaroid_sx70:       { grain: 32, grainSize: 44 },
+                instax_mini_soft:    { grain: 22, grainSize: 30 },
+                lomo_lc_a:           { grain: 38, grainSize: 48 },
+
+                // 시네마 & 트렌디 감성
+                cinestill_800t:      { grain: 44, grainSize: 52 },
+                cinestill_400d:      { grain: 30, grainSize: 38 },
+                kodak_vision3_250d:  { grain: 28, grainSize: 38 },
+                kodak_vision3_500t:  { grain: 36, grainSize: 46 },
+                fuji_eterna:         { grain: 18, grainSize: 26 },
+                fuji_eterna_bleach:  { grain: 28, grainSize: 36 },
+                arri_alexa:          { grain: 15, grainSize: 20 },
+                red_vraptor:         { grain: 16, grainSize: 22 },
+                imax_70mm:           { grain: 12, grainSize: 16 },
                 tokyo_cinema_cross:  { grain: 18, grainSize: 26 },
-                wong_kar_wai_94:     { grain: 34, grainSize: 44 }
+                wong_kar_wai_94:     { grain: 36, grainSize: 46 },
+                airy_pastel:         { grain: 20, grainSize: 28 },
+                dreamcore_bloom:     { grain: 24, grainSize: 34 },
+                japanese_clear:      { grain: 18, grainSize: 26 },
+                japanese_serene:     { grain: 20, grainSize: 28 },
+                tokyo_morning_mist:  { grain: 20, grainSize: 28 },
+                seoul_editorial:     { grain: 18, grainSize: 24 },
+                creamy_vanilla:      { grain: 22, grainSize: 30 },
+                classic_cuban_neg:   { grain: 32, grainSize: 42 },
+                dreamy_memory_mist:  { grain: 24, grainSize: 34 }
             };
-            const gp = filmGrainProfileMap[preset.id] || { grain: 18, grainSize: 28 };
+            const gp = filmGrainProfileMap[preset.id] || { grain: 22, grainSize: 30 };
             state.params.grain = state.params.upscale2x ? 0 : gp.grain;
             state.params.grainSize = gp.grainSize;
+            state.params.colorGrain = !Boolean(preset.monochrome);
             state.params.vignette = preset.defaults.vignette ?? 0;
             state.params.filmLightLeak = preset.defaults.lightLeak ?? 0;
 
