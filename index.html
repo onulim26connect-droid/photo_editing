@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>컬러 매치 스튜디오 - 레퍼런스 색감 추출 & 감성 사진 보정</title>
+    <!-- PWA App Install Metadata (Mac · Windows · iPhone · Galaxy) -->
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#12141c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="컬러매치">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Sans KR / Inter -->
@@ -223,6 +232,12 @@
 
         <!-- Top Action Buttons -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button id="btnInstallPwa" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-[11px] sm:text-xs font-bold text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5 whitespace-nowrap" title="PC(맥·윈도우) 및 스마트폰(아이폰·갤럭시)에 앱으로 설치">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+                <span class="hidden sm:inline">앱 설치</span>
+                <span class="sm:hidden">설치</span>
+            </button>
+
             <button id="btnOpenShortcuts" type="button" class="hidden lg:flex px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs font-medium text-sky-300 border border-sky-500/30 transition items-center gap-1.5 whitespace-nowrap" title="키보드 단축키 확인 및 사용자 설정">
                 <i class="fa-regular fa-keyboard"></i>
                 <span class="hidden xl:inline">단축키</span>
@@ -706,6 +721,9 @@
                     <!-- 윤곽 밀기 보호 마스크(Freeze Mask) 시각화 레이어 -->
                     <canvas id="freezeMaskOverlayCanvas" class="hidden pointer-events-none absolute inset-0 w-full h-full z-20"></canvas>
 
+                    <!-- 부분 보정 마스킹(선형·원형·브러시·범위) 오버레이 & 가이드 레이어 -->
+                    <canvas id="adjMaskOverlayCanvas" class="hidden pointer-events-none absolute inset-0 w-full h-full z-20"></canvas>
+
                     <!-- 잡티 제거 / 윤곽 밀기 브러시 가이드 커서 -->
                     <div id="blemishCursorRing" class="hidden pointer-events-none absolute rounded-full border-2 border-emerald-400 bg-emerald-400/15 shadow-[0_0_10px_rgba(16,185,129,0.75)] z-30 -translate-x-1/2 -translate-y-1/2"></div>
 
@@ -848,20 +866,24 @@
         <!-- RIGHT PANEL: 3-Tab Pro Controls (빛 & 색감 / 인물 & 리터칭 / 렌즈 & 구도) -->
         <aside id="rightStudioAside" class="order-3 hidden lg:flex w-full lg:w-80 xl:w-[22rem] bg-studio-900 border-t lg:border-t-0 lg:border-l border-studio-700/80 flex-col overflow-hidden shrink-0 h-[40dvh] sm:h-[43dvh] lg:h-auto lg:max-h-[calc(100dvh-3.5rem)]">
             
-            <!-- Right Panel 3-Tab Switcher (데스크톱 전용 · 모바일은 하단 5탭 도크 사용) -->
+            <!-- Right Panel 4-Tab Switcher (데스크톱 전용 · 모바일은 하단 6탭 도크 사용) -->
             <div class="hidden lg:block p-2.5 bg-studio-950 border-b border-studio-800 shrink-0">
-                <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-studio-900 border border-studio-800">
-                    <button data-right-tab="tone" type="button" class="right-tab-btn py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition flex items-center justify-center gap-1 whitespace-nowrap">
+                <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-studio-900 border border-studio-800">
+                    <button data-right-tab="tone" type="button" class="right-tab-btn py-1.5 px-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition flex items-center justify-center gap-1 whitespace-nowrap">
                         <i class="fa-solid fa-sliders text-[10px]"></i>
                         <span>빛·색감</span>
                     </button>
-                    <button data-right-tab="portrait" type="button" class="right-tab-btn py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1 whitespace-nowrap">
-                        <i class="fa-solid fa-face-smile text-[10px]"></i>
-                        <span>인물·보정</span>
+                    <button data-right-tab="mask" type="button" class="right-tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1 whitespace-nowrap">
+                        <i class="fa-solid fa-circle-half-stroke text-[10px]"></i>
+                        <span>마스크</span>
                     </button>
-                    <button data-right-tab="optics" type="button" class="right-tab-btn py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1 whitespace-nowrap">
+                    <button data-right-tab="portrait" type="button" class="right-tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1 whitespace-nowrap">
+                        <i class="fa-solid fa-face-smile text-[10px]"></i>
+                        <span>인물</span>
+                    </button>
+                    <button data-right-tab="optics" type="button" class="right-tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1 whitespace-nowrap">
                         <i class="fa-solid fa-camera-retro text-[10px]"></i>
-                        <span>렌즈·구도</span>
+                        <span>렌즈</span>
                     </button>
                 </div>
             </div>
@@ -1133,6 +1155,189 @@
                         </div>
                     </div>
                 </details>
+            </div>
+
+            <!-- RIGHT TAB 1.5: 부분 보정 마스킹 (선형 · 원형 · 브러시 · 색상/밝기 범위) -->
+            <div id="rightPanelMask" class="hidden flex-1 overflow-y-auto divide-y divide-studio-800">
+                <!-- 1. 새 마스크 추가 & 레이어 목록 -->
+                <div class="p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-bold text-rose-200 flex items-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-circle-half-stroke text-rose-400 text-xs"></i>
+                            <span>부분 보정 마스킹</span>
+                        </h3>
+                        <label class="inline-flex items-center gap-1 text-[10px] text-rose-300 cursor-pointer whitespace-nowrap">
+                            <input id="chkShowAdjMaskOverlay" type="checkbox" checked class="accent-rose-500 rounded w-3 h-3">
+                            <span>영역 표시</span>
+                        </label>
+                    </div>
+
+                    <!-- 4종 마스크 생성 버튼 -->
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button id="btnAddMaskLinear" type="button" class="py-2 px-1 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-rose-400 text-[10px] font-semibold text-slate-200 flex flex-col items-center gap-1 transition whitespace-nowrap" title="하늘·노을 등 직선 그라데이션 마스크 생성">
+                            <i class="fa-solid fa-grip-lines text-rose-400 text-xs"></i>
+                            <span>선형</span>
+                        </button>
+                        <button id="btnAddMaskRadial" type="button" class="py-2 px-1 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-rose-400 text-[10px] font-semibold text-slate-200 flex flex-col items-center gap-1 transition whitespace-nowrap" title="인물·피사체 중심 타원형 마스크 생성">
+                            <i class="fa-regular fa-circle-dot text-amber-400 text-xs"></i>
+                            <span>원형</span>
+                        </button>
+                        <button id="btnAddMaskBrush" type="button" class="py-2 px-1 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-rose-400 text-[10px] font-semibold text-slate-200 flex flex-col items-center gap-1 transition whitespace-nowrap" title="손가락·마우스로 직접 칠하는 브러시 마스크 생성">
+                            <i class="fa-solid fa-paintbrush text-emerald-400 text-xs"></i>
+                            <span>브러시</span>
+                        </button>
+                        <button id="btnAddMaskRange" type="button" class="py-2 px-1 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-rose-400 text-[10px] font-semibold text-slate-200 flex flex-col items-center gap-1 transition whitespace-nowrap" title="특정 색상·밝기 구간만 자동 선택">
+                            <i class="fa-solid fa-eye-dropper text-sky-400 text-xs"></i>
+                            <span>색·밝기</span>
+                        </button>
+                    </div>
+
+                    <!-- 다중 마스크 레이어 목록 -->
+                    <div id="maskLayerList" class="space-y-1.5">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- 2. 선택된 마스크 영역 옵션 & 전용 보정 슬라이더 -->
+                <div id="activeMaskEditorBox" class="hidden p-3.5 space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="activeMaskTitleLabel" class="text-xs font-bold text-white truncate">마스크 1</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button id="btnMaskInvert" type="button" class="px-2 py-1 rounded-lg bg-studio-850 hover:bg-studio-800 border border-studio-700 text-[10px] font-semibold text-slate-200 transition whitespace-nowrap" title="선택 영역과 바깥 영역을 뒤집습니다">
+                                <i class="fa-solid fa-circle-half-stroke mr-1 text-rose-400"></i>반전
+                            </button>
+                            <button id="btnMaskResetAdj" type="button" class="px-2 py-1 rounded-lg bg-studio-850 hover:bg-studio-800 border border-studio-700 text-[10px] text-slate-400 hover:text-white transition whitespace-nowrap">
+                                초기화
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 도구별 조작 패널: 선형 / 원형 -->
+                    <div id="maskToolCtrlGradient" class="hidden p-2.5 rounded-xl bg-studio-950/75 border border-studio-800 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="maskGradientHint" class="text-[10px] text-slate-300 leading-snug">캔버스에서 드래그해 영역을 지정하세요.</span>
+                            <button id="btnMaskRedrawGradient" type="button" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold shrink-0 whitespace-nowrap">다시 그리기</button>
+                        </div>
+                        <div id="maskFeatherWrap">
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-slate-300 whitespace-nowrap">경계 부드러움 (Feather)</span>
+                                <span id="valMaskFeather" class="font-mono text-rose-300 font-semibold">55%</span>
+                            </div>
+                            <input id="sliderMaskFeather" type="range" min="5" max="100" value="55" class="studio-slider">
+                        </div>
+                    </div>
+
+                    <!-- 도구별 조작 패널: 브러시 & 지우개 -->
+                    <div id="maskToolCtrlBrush" class="hidden p-2.5 rounded-xl bg-studio-950/75 border border-studio-800 space-y-2.5">
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button id="btnMaskBrushPaint" type="button" class="py-1.5 px-1.5 rounded-lg bg-rose-600 text-white border border-rose-400 text-[10px] font-bold whitespace-nowrap">
+                                <i class="fa-solid fa-paintbrush mr-1"></i>칠하기
+                            </button>
+                            <button id="btnMaskBrushErase" type="button" class="py-1.5 px-1.5 rounded-lg bg-studio-850 text-slate-300 border border-studio-700 text-[10px] font-semibold whitespace-nowrap">
+                                <i class="fa-solid fa-eraser mr-1"></i>지우개
+                            </button>
+                            <button id="btnMaskBrushClear" type="button" class="py-1.5 px-1.5 rounded-lg bg-studio-850 hover:bg-studio-800 text-slate-400 hover:text-white border border-studio-700 text-[10px] whitespace-nowrap">
+                                비우기
+                            </button>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-slate-300 whitespace-nowrap">브러시 크기 ([ / ])</span>
+                                <span id="valMaskBrushRadius" class="font-mono text-rose-300 font-semibold">46px</span>
+                            </div>
+                            <input id="sliderMaskBrushRadius" type="range" min="10" max="160" value="46" class="studio-slider">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-slate-300 whitespace-nowrap">브러시 부드러움 (Feather)</span>
+                                <span id="valMaskBrushFeather" class="font-mono text-rose-300 font-semibold">60%</span>
+                            </div>
+                            <input id="sliderMaskBrushFeather" type="range" min="5" max="100" value="60" class="studio-slider">
+                        </div>
+                    </div>
+
+                    <!-- 도구별 조작 패널: 색상 & 밝기 범위 -->
+                    <div id="maskToolCtrlRange" class="hidden p-2.5 rounded-xl bg-studio-950/75 border border-studio-800 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <button id="btnMaskPickColor" type="button" class="flex-1 py-1.5 px-2 rounded-lg bg-sky-600/25 hover:bg-sky-600/35 border border-sky-400/50 text-[11px] font-bold text-sky-200 flex items-center justify-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-eye-dropper"></i>
+                                <span>사진에서 색상 찍기</span>
+                            </button>
+                            <span id="maskRangeColorChip" class="w-7 h-7 rounded-lg border border-white/25 shrink-0 bg-sky-400" title="선택된 기준 색상"></span>
+                        </div>
+                        <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer whitespace-nowrap">
+                            <input id="chkMaskRangeUseColor" type="checkbox" checked class="accent-sky-500 rounded w-3.5 h-3.5">
+                            <span>색상 일치 필터 사용 (끄면 밝기 범위만 적용)</span>
+                        </label>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-slate-300 whitespace-nowrap">색상 허용 범위</span>
+                                <span id="valMaskHueTol" class="font-mono text-sky-300 font-semibold">32°</span>
+                            </div>
+                            <input id="sliderMaskHueTol" type="range" min="8" max="90" value="32" class="studio-slider">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="flex justify-between text-[10px] mb-1">
+                                    <span class="text-slate-300 whitespace-nowrap">최소 밝기</span>
+                                    <span id="valMaskLumaMin" class="font-mono text-amber-300">0%</span>
+                                </div>
+                                <input id="sliderMaskLumaMin" type="range" min="0" max="100" value="0" class="studio-slider">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] mb-1">
+                                    <span class="text-slate-300 whitespace-nowrap">최대 밝기</span>
+                                    <span id="valMaskLumaMax" class="font-mono text-amber-300">100%</span>
+                                </div>
+                                <input id="sliderMaskLumaMax" type="range" min="0" max="100" value="100" class="studio-slider">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 선택된 마스크 전용 보정 슬라이더 (9종) -->
+                    <div class="space-y-2.5 bg-studio-950/60 border border-studio-800 rounded-xl p-3">
+                        <div class="text-[11px] font-bold text-rose-200 flex items-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-sliders text-rose-400 text-[10px]"></i>
+                            <span>이 마스크 영역만 보정</span>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300 whitespace-nowrap">노출 (Exposure)</span><span id="valMaskExposure" class="font-mono text-slate-200">0</span></div>
+                            <input data-mask-adj="exposure" id="sliderMaskExposure" type="range" min="-100" max="100" value="0" class="studio-slider">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300 whitespace-nowrap">대비 (Contrast)</span><span id="valMaskContrast" class="font-mono text-slate-200">0</span></div>
+                            <input data-mask-adj="contrast" id="sliderMaskContrast" type="range" min="-100" max="100" value="0" class="studio-slider">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300 whitespace-nowrap">하이라이트 (Highlights)</span><span id="valMaskHighlights" class="font-mono text-slate-200">0</span></div>
+                            <input data-mask-adj="highlights" id="sliderMaskHighlights" type="range" min="-100" max="100" value="0" class="studio-slider">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300 whitespace-nowrap">섀도우 (Shadows)</span><span id="valMaskShadows" class="font-mono text-slate-200">0</span></div>
+                            <input data-mask-adj="shadows" id="sliderMaskShadows" type="range" min="-100" max="100" value="0" class="studio-slider">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300 whitespace-nowrap">색온도 (Temp)</span><span id="valMaskTemp" class="font-mono text-slate-200">0</span></div>
+                            <input data-mask-adj="temp" id="sliderMaskTemp" type="range" min="-100" max="100" value="0" class="studio-slider temp-slider">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300 whitespace-nowrap">색조 (Tint)</span><span id="valMaskTint" class="font-mono text-slate-200">0</span></div>
+                            <input data-mask-adj="tint" id="sliderMaskTint" type="range" min="-100" max="100" value="0" class="studio-slider tint-slider">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300 whitespace-nowrap">채도 (Saturation)</span><span id="valMaskSaturation" class="font-mono text-slate-200">0</span></div>
+                            <input data-mask-adj="saturation" id="sliderMaskSaturation" type="range" min="-100" max="100" value="0" class="studio-slider">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300 whitespace-nowrap">명료도 (Clarity)</span><span id="valMaskClarity" class="font-mono text-slate-200">0</span></div>
+                            <input data-mask-adj="clarity" id="sliderMaskClarity" type="range" min="-100" max="100" value="0" class="studio-slider">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300 whitespace-nowrap">안개 제거 (Dehaze)</span><span id="valMaskDehaze" class="font-mono text-sky-300">0%</span></div>
+                            <input data-mask-adj="dehaze" id="sliderMaskDehaze" type="range" min="0" max="100" value="0" class="studio-slider">
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- RIGHT TAB 2: 인물 & 리터칭 (드롭다운 아코디언 구성) -->
@@ -1419,9 +1624,9 @@
         </aside>
     </main>
 
-    <!-- MOBILE BOTTOM DOCK NAVIGATION (아이폰 홈바 Safe Area 대응 · 5탭 직관 전환) -->
+    <!-- MOBILE BOTTOM DOCK NAVIGATION (아이폰 홈바 Safe Area 대응 · 6탭 직관 전환) -->
     <nav id="mobileBottomNav" class="lg:hidden bg-studio-900/95 backdrop-blur-md border-t border-studio-700/80 shrink-0 z-30 pb-safe">
-        <div class="grid grid-cols-5 h-14 px-1">
+        <div class="grid grid-cols-6 h-14 px-0.5">
             <button data-mobile-nav="film" type="button" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-pink-300 font-bold transition whitespace-nowrap">
                 <i class="fa-solid fa-film text-sm"></i>
                 <span class="text-[10px] leading-none">필름</span>
@@ -1433,6 +1638,10 @@
             <button data-mobile-nav="tone" type="button" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition whitespace-nowrap">
                 <i class="fa-solid fa-sliders text-sm"></i>
                 <span class="text-[10px] leading-none">빛·색감</span>
+            </button>
+            <button data-mobile-nav="mask" type="button" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition whitespace-nowrap">
+                <i class="fa-solid fa-circle-half-stroke text-sm"></i>
+                <span class="text-[10px] leading-none">마스크</span>
             </button>
             <button data-mobile-nav="portrait" type="button" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition whitespace-nowrap">
                 <i class="fa-solid fa-face-smile text-sm"></i>
@@ -1614,6 +1823,29 @@
         </div>
     </div>
 
+    <!-- PWA Install Guide Modal (iPhone Safari · Mac Safari · 수동 설치 안내) -->
+    <div id="pwaInstallModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-studio-900 border border-emerald-500/40 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h3 id="pwaGuideTitle" class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-download text-emerald-400"></i>
+                    <span>앱으로 설치하기</span>
+                </h3>
+                <button id="btnClosePwaModal" type="button" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="pwaGuideBody" class="text-xs text-slate-300 leading-relaxed space-y-2.5">
+                <!-- 기기별 안내 내용 자동 삽입 -->
+            </div>
+            <div class="flex justify-end pt-1">
+                <button id="btnDonePwaModal" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">
+                    확인
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification (모바일 하단 도크 위로 띄워 가림 방지) -->
     <div id="toastBox" class="fixed bottom-16 lg:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 flex justify-center sm:justify-end">
         <div class="px-3.5 py-2.5 rounded-xl bg-studio-800/95 backdrop-blur-md border border-indigo-500/40 shadow-xl flex items-center gap-2 text-xs text-white max-w-full">
@@ -1755,7 +1987,10 @@
                 green:  { h: 0, s: 0, l: 0 },
                 cyan:   { h: 0, s: 0, l: 0 },
                 blue:   { h: 0, s: 0, l: 0 }
-            }
+            },
+
+            // Multi-Layer Selective Adjustment Masks (Linear / Radial / Brush / Color-Luma Range)
+            masks: []
         };
 
         // 35 Curated Camera Looks, Classic Films, Cinema & Trending App Presets
@@ -3485,8 +3720,8 @@
             photoLibrary: [],
             activePhotoId: null,
 
-            // Retouch (Blemish / Liquify / Freeze Mask) & Crop Tool States
-            activeTool: 'none',     // 'none' | 'blemish' | 'liquify' | 'freeze_mask' | 'thaw_mask' | 'crop'
+            // Retouch (Blemish / Liquify / Freeze Mask), Adjustment Masking & Crop Tool States
+            activeTool: 'none',     // 'none' | 'blemish' | 'liquify' | 'freeze_mask' | 'thaw_mask' | 'crop' | 'mask_linear' | 'mask_radial' | 'mask_brush' | 'mask_eraser' | 'mask_pick'
             blemishRadius: 22,
             liquifyRadius: 52,
             liquifyStrength: 50,
@@ -3494,6 +3729,10 @@
             freezeMaskData: null,   // Float32Array (workW * workH), 0.0=이동 허용 ~ 1.0=완전 보호(잠금)
             freezeMaskW: 0,
             freezeMaskH: 0,
+            activeMaskId: null,
+            showAdjMaskOverlay: true,
+            maskBrushRadius: 46,
+            maskBrushFeather: 60,
             cropRatio: 'free',
             cropBox: { left: 10, top: 10, width: 80, height: 80 },
             editHistory: [],
@@ -4170,9 +4409,283 @@
             if (!options.keepFreezeMask || state.freezeMaskW !== workW || state.freezeMaskH !== workH) {
                 resetFreezeMaskBuffer(workW, workH);
             }
+            const curMasks = state.params.masks || [];
+            if (!curMasks.some(m => m.id === state.activeMaskId)) {
+                state.activeMaskId = curMasks.length > 0 ? curMasks[0].id : null;
+            }
             syncSlidersFromState();
             updateFreezeMaskVisibility();
+            if (typeof syncMaskUI === 'function') syncMaskUI();
             requestRender();
+        }
+
+        /**************************************************************************
+         * 5.5 SELECTIVE ADJUSTMENT MASK ENGINE (Linear · Radial · Brush · Range)
+         **************************************************************************/
+        function hasActiveMaskAdjustments(mask) {
+            if (!mask || !mask.enabled || !mask.adj) return false;
+            const a = mask.adj;
+            return (a.exposure || a.contrast || a.highlights || a.shadows || a.temp || a.tint || a.saturation || a.clarity || a.dehaze) !== 0;
+        }
+
+        // 해상도 독립형 마스크 알파 맵(0~255) 생성 (960px 프리뷰와 6000px 원본 내보내기 100% 동일 재현)
+        function computeMaskAlphaMap(mask, width, height, refRgba) {
+            const total = width * height;
+            const alpha = new Uint8Array(total);
+            const inv = Boolean(mask.inverted);
+
+            if (mask.type === 'linear') {
+                const x1 = (mask.x1 ?? 0.5) * width;
+                const y1 = (mask.y1 ?? 0.05) * height;
+                const x2 = (mask.x2 ?? 0.5) * width;
+                const y2 = (mask.y2 ?? 0.52) * height;
+                const vx = x2 - x1;
+                const vy = y2 - y1;
+                const lenSq = Math.max(1, vx * vx + vy * vy);
+                const feather = Math.max(0.06, (mask.feather ?? 55) / 100);
+                const halfF = feather * 0.5;
+                const invSpan = 1 / Math.max(0.01, feather);
+
+                for (let y = 0; y < height; y++) {
+                    const dy = y - y1;
+                    const row = y * width;
+                    for (let x = 0; x < width; x++) {
+                        const proj = ((x - x1) * vx + dy * vy) / lenSq;
+                        let t = (proj - (0.5 - halfF)) * invSpan;
+                        if (t <= 0) t = 0;
+                        else if (t >= 1) t = 1;
+                        else t = t * t * (3 - 2 * t); // Smoothstep
+                        let w = 1 - t;
+                        if (inv) w = 1 - w;
+                        alpha[row + x] = (w * 255 + 0.5) | 0;
+                    }
+                }
+                return alpha;
+            }
+
+            if (mask.type === 'radial') {
+                const cx = (mask.cx ?? 0.5) * width;
+                const cy = (mask.cy ?? 0.45) * height;
+                const rx = Math.max(4, (mask.rx ?? 0.28) * width);
+                const ry = Math.max(4, (mask.ry ?? 0.30) * height);
+                const invRx = 1 / rx;
+                const invRy = 1 / ry;
+                const feather = Math.max(0.05, (mask.feather ?? 55) / 100);
+                const inner = 1.0 - feather;
+                const invSpan = 1 / Math.max(0.01, feather);
+
+                for (let y = 0; y < height; y++) {
+                    const ny = (y - cy) * invRy;
+                    const ny2 = ny * ny;
+                    const row = y * width;
+                    for (let x = 0; x < width; x++) {
+                        const nx = (x - cx) * invRx;
+                        const d = Math.sqrt(nx * nx + ny2);
+                        let w;
+                        if (d <= inner) w = 1;
+                        else if (d >= 1) w = 0;
+                        else {
+                            const s = (d - inner) * invSpan;
+                            w = 1 - s * s * (3 - 2 * s);
+                        }
+                        if (inv) w = 1 - w;
+                        alpha[row + x] = (w * 255 + 0.5) | 0;
+                    }
+                }
+                return alpha;
+            }
+
+            if (mask.type === 'brush') {
+                const c = document.createElement('canvas');
+                c.width = width;
+                c.height = height;
+                const ctx = c.getContext('2d');
+                const strokes = mask.strokes || [];
+
+                for (let si = 0; si < strokes.length; si++) {
+                    const st = strokes[si];
+                    const ax = st.nx0 * width;
+                    const ay = st.ny0 * height;
+                    const bx = st.nx1 * width;
+                    const by = st.ny1 * height;
+                    const r = Math.max(4, (st.radiusRatio || 0.05) * width);
+                    const f = Math.max(0.05, Math.min(0.98, (st.feather ?? 60) / 100));
+                    const innerR = r * (1 - f);
+                    const dist = Math.hypot(bx - ax, by - ay);
+                    const steps = Math.max(1, Math.ceil(dist / Math.max(2, r * 0.28)));
+
+                    ctx.globalCompositeOperation = st.erase ? 'destination-out' : 'source-over';
+                    for (let k = 0; k <= steps; k++) {
+                        const u = k / steps;
+                        const px = ax + (bx - ax) * u;
+                        const py = ay + (by - ay) * u;
+                        const grad = ctx.createRadialGradient(px, py, innerR, px, py, r);
+                        grad.addColorStop(0, 'rgba(255,255,255,1)');
+                        grad.addColorStop(1, 'rgba(255,255,255,0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(px, py, r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                const data = ctx.getImageData(0, 0, width, height).data;
+                for (let i = 0; i < total; i++) {
+                    const aVal = data[i * 4 + 3];
+                    alpha[i] = inv ? (255 - aVal) : aVal;
+                }
+                return alpha;
+            }
+
+            if (mask.type === 'range') {
+                const useColor = mask.useColor !== false;
+                const targetHue = mask.targetHue ?? 205;
+                const hueTol = Math.max(6, mask.hueTol ?? 32);
+                const lMin = (mask.lumaMin ?? 0) / 100;
+                const lMax = (mask.lumaMax ?? 100) / 100;
+                const lSoft = 0.09;
+
+                for (let i = 0; i < total; i++) {
+                    const p = i * 4;
+                    const nr = refRgba[p] / 255;
+                    const ng = refRgba[p + 1] / 255;
+                    const nb = refRgba[p + 2] / 255;
+                    const lum = 0.299 * nr + 0.587 * ng + 0.114 * nb;
+
+                    // 밝기 구간 가중치
+                    let wL = 1;
+                    if (lum < lMin) wL = Math.max(0, 1 - (lMin - lum) / lSoft);
+                    else if (lum > lMax) wL = Math.max(0, 1 - (lum - lMax) / lSoft);
+
+                    let w = wL;
+                    if (useColor && w > 0.01) {
+                        const maxC = Math.max(nr, ng, nb);
+                        const minC = Math.min(nr, ng, nb);
+                        const delta = maxC - minC;
+                        const sat = maxC > 0 ? delta / maxC : 0;
+
+                        if (delta < 0.025 || sat < 0.07) {
+                            w = 0;
+                        } else {
+                            let hue = 0;
+                            if (maxC === nr) hue = ((ng - nb) / delta + (ng < nb ? 6 : 0)) * 60;
+                            else if (maxC === ng) hue = ((nb - nr) / delta + 2) * 60;
+                            else hue = ((nr - ng) / delta + 4) * 60;
+
+                            let dHue = Math.abs(hue - targetHue) % 360;
+                            if (dHue > 180) dHue = 360 - dHue;
+
+                            const core = hueTol * 0.55;
+                            let wH = 0;
+                            if (dHue <= core) wH = 1;
+                            else if (dHue < hueTol) {
+                                const s = (dHue - core) / Math.max(1, hueTol - core);
+                                wH = 1 - s * s * (3 - 2 * s);
+                            }
+                            const wSat = Math.min(1, (sat - 0.07) / 0.18);
+                            w *= wH * wSat;
+                        }
+                    }
+
+                    if (inv) w = 1 - w;
+                    alpha[i] = (w * 255 + 0.5) | 0;
+                }
+                return alpha;
+            }
+
+            return alpha;
+        }
+
+        function applySelectiveAdjustmentMasks(dstRgba, srcRgba, width, height, bloomRgba) {
+            const masks = state.params.masks;
+            if (!masks || masks.length === 0) return;
+
+            const activeMasks = masks.filter(hasActiveMaskAdjustments);
+            if (activeMasks.length === 0) return;
+
+            const total = width * height;
+            for (let mIdx = 0; mIdx < activeMasks.length; mIdx++) {
+                const mask = activeMasks[mIdx];
+                const a = mask.adj;
+                const alpha = computeMaskAlphaMap(mask, width, height, srcRgba);
+
+                const expF = Math.pow(2, (a.exposure || 0) / 55);
+                const cVal = (a.contrast || 0) / 100;
+                const cFac = Math.pow(cVal + 1, 2);
+                const hiV = (a.highlights || 0) / 100;
+                const shV = (a.shadows || 0) / 100;
+                const tVal = (a.temp || 0) * 0.55;
+                const tnVal = (a.tint || 0) * 0.55;
+                const satF = 1 + (a.saturation || 0) / 100;
+                const claV = (a.clarity || 0) / 100;
+                const dhV = (a.dehaze || 0) / 100;
+
+                for (let i = 0; i < total; i++) {
+                    const aByte = alpha[i];
+                    if (aByte === 0) continue;
+
+                    const w = aByte / 255;
+                    const idx = i * 4;
+                    const origR = dstRgba[idx];
+                    const origG = dstRgba[idx + 1];
+                    const origB = dstRgba[idx + 2];
+                    let r = origR, g = origG, b = origB;
+
+                    if (tVal !== 0 || tnVal !== 0) {
+                        r += tVal + tnVal * 0.45;
+                        g -= tnVal * 0.65;
+                        b -= tVal - tnVal * 0.45;
+                    }
+                    if (a.exposure) {
+                        r *= expF; g *= expF; b *= expF;
+                    }
+                    if (hiV !== 0 || shV !== 0) {
+                        const lum = Math.max(0, Math.min(1, (0.299 * r + 0.587 * g + 0.114 * b) / 255));
+                        if (shV !== 0) {
+                            const dS = shV * Math.pow(1 - lum, 1.8) * 65;
+                            r += dS; g += dS; b += dS;
+                        }
+                        if (hiV !== 0) {
+                            const dH = hiV * Math.pow(lum, 1.8) * 65;
+                            r += dH; g += dH; b += dH;
+                        }
+                    }
+                    if (dhV > 0 && bloomRgba) {
+                        const darkCh = Math.min(bloomRgba[idx], bloomRgba[idx + 1], bloomRgba[idx + 2]) / 255;
+                        const trans = Math.max(0.36, 1.0 - darkCh * dhV * 0.68);
+                        const atm = 242;
+                        const bDh = dhV * 0.85;
+                        r = r * (1 - bDh) + ((r - atm) / trans + atm) * bDh;
+                        g = g * (1 - bDh) + ((g - atm) / trans + atm) * bDh;
+                        b = b * (1 - bDh) + ((b - atm) / trans + atm) * bDh;
+                    }
+                    if (claV !== 0 && bloomRgba) {
+                        const curL = 0.299 * r + 0.587 * g + 0.114 * b;
+                        const blurL = 0.299 * bloomRgba[idx] + 0.587 * bloomRgba[idx + 1] + 0.114 * bloomRgba[idx + 2];
+                        const nL = Math.max(0, Math.min(1, curL / 255));
+                        const dCla = (curL - blurL) * claV * (4 * nL * (1 - nL)) * 1.45;
+                        r += dCla; g += dCla; b += dCla;
+                    }
+                    if (a.contrast) {
+                        r = ((r / 255 - 0.5) * cFac + 0.5) * 255;
+                        g = ((g / 255 - 0.5) * cFac + 0.5) * 255;
+                        b = ((b / 255 - 0.5) * cFac + 0.5) * 255;
+                    }
+                    if (a.saturation) {
+                        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+                        r = luma + (r - luma) * satF;
+                        g = luma + (g - luma) * satF;
+                        b = luma + (b - luma) * satF;
+                    }
+
+                    const nr = origR + (Math.max(0, Math.min(255, r)) - origR) * w;
+                    const ng = origG + (Math.max(0, Math.min(255, g)) - origG) * w;
+                    const nb = origB + (Math.max(0, Math.min(255, b)) - origB) * w;
+                    dstRgba[idx]     = nr < 0 ? 0 : (nr > 255 ? 255 : nr);
+                    dstRgba[idx + 1] = ng < 0 ? 0 : (ng > 255 ? 255 : ng);
+                    dstRgba[idx + 2] = nb < 0 ? 0 : (nb > 255 ? 255 : nb);
+                }
+            }
         }
 
         /**************************************************************************
@@ -4835,6 +5348,9 @@
                 dstRgba[idx + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
                 dstRgba[idx + 3] = srcRgba[idx + 3];
             }
+
+            // STEP D.5: 다중 부분 보정 마스킹 (선형 · 원형 · 브러시 · 색상/밝기 범위)
+            applySelectiveAdjustmentMasks(dstRgba, srcRgba, width, height, bloomRgba);
 
             // STEP E: 노이즈·할로 억제 스마트 선명화 (Edge-Aware Luminance Unsharp Mask)
             if (sharpenVal > 0 && width > 2 && height > 2) {
@@ -6843,8 +7359,8 @@
             }
         }
 
-        // 수평 기울기 등 사진 고유 구도값은 설정 복사/일괄 적용에서 자동 제외
-        const RECIPE_EXCLUDE_KEYS = ['straightenAngle'];
+        // 수평 기울기 · 부분 보정 마스크처럼 사진별 좌표가 다른 항목은 설정 복사/일괄 적용에서 자동 제외
+        const RECIPE_EXCLUDE_KEYS = ['straightenAngle', 'masks'];
 
         function extractTransferableParams(srcParams) {
             const copy = JSON.parse(JSON.stringify(srcParams));
@@ -7607,10 +8123,12 @@
             const activeAes = state.params.aestheticEnabled
                 ? AESTHETIC_PRESETS.find(item => item.id === state.params.activeAestheticId)
                 : null;
+            const maskNeedsBloom = (state.params.masks || []).some(m => m.enabled && m.adj && (m.adj.clarity !== 0 || m.adj.dehaze > 0));
             const needBloomBuffer = (state.params.aestheticEnabled && (state.params.dreamBloom > 0 || Boolean(activeAes?.recipe?.lensSoften) || Boolean(activeAes?.recipe?.clarityBoost)))
                 || state.params.clarity !== 0
                 || state.params.dehaze > 0
                 || state.params.skinRetouch > 0
+                || maskNeedsBloom
                 || (state.autoFlatProfile.enabled && state.autoFlatProfile.microSoften > 0);
 
             const fullBloomData = needBloomBuffer
@@ -7938,7 +8456,8 @@
             const isFreeze  = state.activeTool === 'freeze_mask';
             const isThaw    = state.activeTool === 'thaw_mask';
             const isCrop    = state.activeTool === 'crop';
-            const isBrush   = isBlemish || isLiquify || isFreeze || isThaw;
+            const isAdjMaskBrush = state.activeTool === 'mask_brush' || state.activeTool === 'mask_eraser';
+            const isBrush   = isBlemish || isLiquify || isFreeze || isThaw || isAdjMaskBrush;
 
             const btnBlemish = document.getElementById('btnToggleBlemishTool');
             const btnLiquify = document.getElementById('btnToggleLiquifyTool');
@@ -8378,9 +8897,11 @@
 
             document.getElementById('btnResetAll').addEventListener('click', () => {
                 state.params = JSON.parse(JSON.stringify(DEFAULT_PARAMS));
+                state.activeMaskId = null;
                 setActiveStudioTool('none');
                 syncSlidersFromState();
                 renderAestheticPresetCards();
+                if (typeof syncMaskUI === 'function') syncMaskUI();
                 document.querySelectorAll('.light-mode-btn').forEach(b => {
                     const isAuto = b.getAttribute('data-light-mode') === 'auto';
                     b.className = isAuto
@@ -8676,20 +9197,24 @@
                 showToast(`선택 영역(${cw}×${ch} px)으로 자르기가 적용되었습니다.`);
             });
 
-            // 5) Right Panel 3-Tab Switcher (빛·색감 / 인물·보정 / 렌즈·구도)
+            // 5) Right Panel 4-Tab Switcher (빛·색감 / 마스크 / 인물 / 렌즈)
             document.querySelectorAll('.right-tab-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const tab = btn.getAttribute('data-right-tab');
                     state.activeRightTab = tab;
                     document.querySelectorAll('.right-tab-btn').forEach(b => {
-                        b.className = 'right-tab-btn py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1 whitespace-nowrap';
+                        b.className = 'right-tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1 whitespace-nowrap';
                     });
-                    btn.className = 'right-tab-btn py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition flex items-center justify-center gap-1 whitespace-nowrap';
+                    btn.className = tab === 'mask'
+                        ? 'right-tab-btn py-1.5 px-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white transition flex items-center justify-center gap-1 whitespace-nowrap'
+                        : 'right-tab-btn py-1.5 px-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition flex items-center justify-center gap-1 whitespace-nowrap';
 
                     document.getElementById('rightPanelTone').classList.toggle('hidden', tab !== 'tone');
+                    document.getElementById('rightPanelMask').classList.toggle('hidden', tab !== 'mask');
                     document.getElementById('rightPanelPortrait').classList.toggle('hidden', tab !== 'portrait');
                     document.getElementById('rightPanelOptics').classList.toggle('hidden', tab !== 'optics');
                     updateFreezeMaskVisibility();
+                    if (typeof updateAdjMaskOverlayCanvas === 'function') updateAdjMaskOverlayCanvas();
                 });
             });
 
@@ -9274,7 +9799,13 @@
                 document.querySelector('.right-tab-btn[data-right-tab="optics"]')?.click();
                 document.getElementById('btnToggleCropTool')?.click();
             } else if (actionId === 'brushSmaller') {
-                if (['liquify', 'freeze_mask', 'thaw_mask'].includes(state.activeTool)) {
+                if (['mask_brush', 'mask_eraser'].includes(state.activeTool)) {
+                    state.maskBrushRadius = Math.max(10, state.maskBrushRadius - 8);
+                    const sl = document.getElementById('sliderMaskBrushRadius');
+                    if (sl) sl.value = state.maskBrushRadius;
+                    const lb = document.getElementById('valMaskBrushRadius');
+                    if (lb) lb.textContent = `${state.maskBrushRadius}px`;
+                } else if (['liquify', 'freeze_mask', 'thaw_mask'].includes(state.activeTool)) {
                     state.liquifyRadius = Math.max(10, state.liquifyRadius - 8);
                     const sl = document.getElementById('sliderLiquifyRadius');
                     if (sl) sl.value = state.liquifyRadius;
@@ -9288,7 +9819,13 @@
                     if (lb) lb.textContent = `${state.blemishRadius}px`;
                 }
             } else if (actionId === 'brushLarger') {
-                if (['liquify', 'freeze_mask', 'thaw_mask'].includes(state.activeTool)) {
+                if (['mask_brush', 'mask_eraser'].includes(state.activeTool)) {
+                    state.maskBrushRadius = Math.min(160, state.maskBrushRadius + 8);
+                    const sl = document.getElementById('sliderMaskBrushRadius');
+                    if (sl) sl.value = state.maskBrushRadius;
+                    const lb = document.getElementById('valMaskBrushRadius');
+                    if (lb) lb.textContent = `${state.maskBrushRadius}px`;
+                } else if (['liquify', 'freeze_mask', 'thaw_mask'].includes(state.activeTool)) {
                     state.liquifyRadius = Math.min(160, state.liquifyRadius + 8);
                     const sl = document.getElementById('sliderLiquifyRadius');
                     if (sl) sl.value = state.liquifyRadius;
@@ -9398,7 +9935,7 @@
             }
 
             const showLeft = mobileSheetOpen && (mobileNavTab === 'film' || mobileNavTab === 'reference');
-            const showRight = mobileSheetOpen && (mobileNavTab === 'tone' || mobileNavTab === 'portrait' || mobileNavTab === 'optics');
+            const showRight = mobileSheetOpen && (mobileNavTab === 'tone' || mobileNavTab === 'mask' || mobileNavTab === 'portrait' || mobileNavTab === 'optics');
 
             leftAside.classList.toggle('hidden', !showLeft);
             leftAside.classList.toggle('flex', showLeft);
@@ -9414,7 +9951,7 @@
             document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
                 const key = btn.getAttribute('data-mobile-nav');
                 const active = mobileSheetOpen && key === mobileNavTab;
-                const activeColor = key === 'film' ? 'text-pink-300' : (key === 'optics' ? 'text-sky-300' : 'text-indigo-300');
+                const activeColor = key === 'film' ? 'text-pink-300' : (key === 'mask' ? 'text-rose-300' : (key === 'optics' ? 'text-sky-300' : 'text-indigo-300'));
                 btn.className = active
                     ? `mobile-nav-btn flex flex-col items-center justify-center gap-1 ${activeColor} font-bold transition whitespace-nowrap`
                     : 'mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition whitespace-nowrap';
@@ -9459,6 +9996,634 @@
         }
 
         /**************************************************************************
+         * 15.8 SELECTIVE MASKING UI, OVERLAY & CANVAS INTERACTION CONTROLLER
+         **************************************************************************/
+        function getActiveMaskObj() {
+            return (state.params.masks || []).find(m => m.id === state.activeMaskId) || null;
+        }
+
+        function createDefaultMaskAdj() {
+            return { exposure: 0, contrast: 0, highlights: 0, shadows: 0, temp: 0, tint: 0, saturation: 0, clarity: 0, dehaze: 0 };
+        }
+
+        function updateAdjMaskOverlayCanvas() {
+            const overlay = document.getElementById('adjMaskOverlayCanvas');
+            if (!overlay) return;
+
+            const mask = getActiveMaskObj();
+            const isMaskToolActive = ['mask_linear', 'mask_radial', 'mask_brush', 'mask_eraser', 'mask_pick'].includes(state.activeTool);
+            const inMaskTab = state.activeRightTab === 'mask' && (window.innerWidth >= 1024 || (mobileSheetOpen && mobileNavTab === 'mask'));
+            const shouldShow = Boolean(mask && mask.enabled && state.showAdjMaskOverlay && (inMaskTab || isMaskToolActive) && state.targetWorkOriginalData);
+
+            overlay.classList.toggle('hidden', !shouldShow);
+            if (!shouldShow) return;
+
+            const w = state.targetWorkCanvas.width;
+            const h = state.targetWorkCanvas.height;
+            if (overlay.width !== w || overlay.height !== h) {
+                overlay.width = w;
+                overlay.height = h;
+            }
+            const ctx = overlay.getContext('2d');
+            const alpha = computeMaskAlphaMap(mask, w, h, state.targetWorkOriginalData.data);
+            const imgData = ctx.createImageData(w, h);
+            const d = imgData.data;
+
+            for (let i = 0; i < w * h; i++) {
+                const a = alpha[i];
+                if (a < 2) continue;
+                const p = i * 4;
+                d[p]     = 244;
+                d[p + 1] = 63;
+                d[p + 2] = 94;
+                d[p + 3] = Math.round(a * 0.42);
+            }
+            ctx.putImageData(imgData, 0, 0);
+
+            // 선형 / 원형 마스크 조작 가이드라인 & 핸들 점 표시
+            ctx.save();
+            if (mask.type === 'linear') {
+                const x1 = mask.x1 * w, y1 = mask.y1 * h;
+                const x2 = mask.x2 * w, y2 = mask.y2 * h;
+                ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+                ctx.lineWidth = Math.max(1.5, w * 0.0022);
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                [[x1, y1, '#f43f5e'], [x2, y2, '#ffffff']].forEach(([px, py, col]) => {
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.arc(px, py, Math.max(5, w * 0.008), 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                });
+            } else if (mask.type === 'radial') {
+                const cx = mask.cx * w, cy = mask.cy * h;
+                const rx = Math.max(4, mask.rx * w), ry = Math.max(4, mask.ry * h);
+                ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+                ctx.lineWidth = Math.max(1.5, w * 0.0022);
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#f43f5e';
+                ctx.beginPath();
+                ctx.arc(cx, cy, Math.max(5, w * 0.0075), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function syncMaskToolButtonsUI() {
+            const btnPaint = document.getElementById('btnMaskBrushPaint');
+            const btnErase = document.getElementById('btnMaskBrushErase');
+            const btnPick  = document.getElementById('btnMaskPickColor');
+            const btnGrad  = document.getElementById('btnMaskRedrawGradient');
+
+            if (btnPaint) {
+                btnPaint.className = state.activeTool === 'mask_brush'
+                    ? 'py-1.5 px-1.5 rounded-lg bg-rose-600 text-white border border-rose-400 text-[10px] font-bold whitespace-nowrap'
+                    : 'py-1.5 px-1.5 rounded-lg bg-studio-850 text-slate-300 border border-studio-700 text-[10px] font-semibold whitespace-nowrap';
+            }
+            if (btnErase) {
+                btnErase.className = state.activeTool === 'mask_eraser'
+                    ? 'py-1.5 px-1.5 rounded-lg bg-sky-600 text-white border border-sky-400 text-[10px] font-bold whitespace-nowrap'
+                    : 'py-1.5 px-1.5 rounded-lg bg-studio-850 text-slate-300 border border-studio-700 text-[10px] font-semibold whitespace-nowrap';
+            }
+            if (btnPick) {
+                btnPick.className = state.activeTool === 'mask_pick'
+                    ? 'flex-1 py-1.5 px-2 rounded-lg bg-sky-600 text-white border border-sky-300 text-[11px] font-bold flex items-center justify-center gap-1.5 whitespace-nowrap'
+                    : 'flex-1 py-1.5 px-2 rounded-lg bg-sky-600/25 hover:bg-sky-600/35 border border-sky-400/50 text-[11px] font-bold text-sky-200 flex items-center justify-center gap-1.5 whitespace-nowrap';
+            }
+            if (btnGrad) {
+                const activeG = state.activeTool === 'mask_linear' || state.activeTool === 'mask_radial';
+                btnGrad.textContent = activeG ? '드래그 중' : '다시 그리기';
+                btnGrad.className = activeG
+                    ? 'px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold shrink-0 whitespace-nowrap'
+                    : 'px-2 py-1 rounded-lg bg-studio-800 hover:bg-studio-700 text-rose-300 border border-rose-500/40 text-[10px] font-bold shrink-0 whitespace-nowrap';
+            }
+        }
+
+        function syncMaskUI() {
+            const listEl = document.getElementById('maskLayerList');
+            const editorBox = document.getElementById('activeMaskEditorBox');
+            if (!listEl || !editorBox) return;
+
+            const masks = state.params.masks || [];
+            listEl.innerHTML = '';
+
+            if (masks.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-[11px] text-slate-500 py-3 px-2 text-center bg-studio-950/60 rounded-xl border border-studio-800 leading-relaxed">
+                        위 버튼으로 <strong class="text-slate-300">선형 · 원형 · 브러시 · 색·밝기</strong> 마스크를 추가해 사진의 원하는 부분만 따로 보정해 보세요.
+                    </div>
+                `;
+                editorBox.classList.add('hidden');
+                updateAdjMaskOverlayCanvas();
+                return;
+            }
+
+            const iconMap = {
+                linear: 'fa-grip-lines text-rose-400',
+                radial: 'fa-circle-dot text-amber-400',
+                brush:  'fa-paintbrush text-emerald-400',
+                range:  'fa-eye-dropper text-sky-400'
+            };
+
+            masks.forEach(m => {
+                const isSel = m.id === state.activeMaskId;
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl border transition cursor-pointer ${
+                    isSel
+                        ? 'bg-rose-500/15 border-rose-400/60 text-white'
+                        : 'bg-studio-950/70 border-studio-800 hover:border-studio-600 text-slate-300'
+                }`;
+
+                const left = document.createElement('div');
+                left.className = 'flex items-center gap-2 min-w-0 flex-1';
+                left.innerHTML = `
+                    <i class="fa-solid ${iconMap[m.type] || 'fa-mask'} text-[11px] shrink-0"></i>
+                    <span class="text-xs font-semibold truncate">${m.name}${m.inverted ? ' (반전)' : ''}</span>
+                `;
+
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-1 shrink-0';
+
+                const eyeBtn = document.createElement('button');
+                eyeBtn.type = 'button';
+                eyeBtn.className = `px-1.5 py-0.5 rounded text-[11px] ${m.enabled ? 'text-emerald-400 hover:bg-studio-800' : 'text-slate-600 hover:bg-studio-800'}`;
+                eyeBtn.innerHTML = m.enabled ? '<i class="fa-regular fa-eye"></i>' : '<i class="fa-regular fa-eye-slash"></i>';
+                eyeBtn.title = '마스크 켜기/끄기';
+                eyeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    m.enabled = !m.enabled;
+                    syncMaskUI();
+                    requestRender();
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'px-1.5 py-0.5 rounded text-[11px] text-slate-500 hover:text-rose-400 hover:bg-studio-800';
+                delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+                delBtn.title = '마스크 삭제';
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.params.masks = masks.filter(x => x.id !== m.id);
+                    if (state.activeMaskId === m.id) {
+                        state.activeMaskId = state.params.masks[0]?.id || null;
+                    }
+                    if (!state.activeMaskId) setActiveStudioTool('none');
+                    syncMaskUI();
+                    requestRender();
+                });
+
+                actions.appendChild(eyeBtn);
+                actions.appendChild(delBtn);
+                row.appendChild(left);
+                row.appendChild(actions);
+
+                row.addEventListener('click', () => {
+                    state.activeMaskId = m.id;
+                    const autoToolMap = { linear: 'mask_linear', radial: 'mask_radial', brush: 'mask_brush', range: 'mask_pick' };
+                    if (state.activeTool !== autoToolMap[m.type]) {
+                        state.activeTool = 'none';
+                        setActiveStudioTool(autoToolMap[m.type]);
+                    }
+                    syncMaskUI();
+                });
+
+                listEl.appendChild(row);
+            });
+
+            const active = getActiveMaskObj();
+            if (!active) {
+                editorBox.classList.add('hidden');
+                updateAdjMaskOverlayCanvas();
+                return;
+            }
+
+            editorBox.classList.remove('hidden');
+            document.getElementById('activeMaskTitleLabel').textContent = `${active.name}${active.inverted ? ' · 반전됨' : ''}`;
+            const invBtn = document.getElementById('btnMaskInvert');
+            if (invBtn) {
+                invBtn.className = active.inverted
+                    ? 'px-2 py-1 rounded-lg bg-rose-600 text-white border border-rose-400 text-[10px] font-bold transition whitespace-nowrap'
+                    : 'px-2 py-1 rounded-lg bg-studio-850 hover:bg-studio-800 border border-studio-700 text-[10px] font-semibold text-slate-200 transition whitespace-nowrap';
+            }
+
+            const isGrad  = active.type === 'linear' || active.type === 'radial';
+            const isBrush = active.type === 'brush';
+            const isRange = active.type === 'range';
+
+            document.getElementById('maskToolCtrlGradient')?.classList.toggle('hidden', !isGrad);
+            document.getElementById('maskToolCtrlBrush')?.classList.toggle('hidden', !isBrush);
+            document.getElementById('maskToolCtrlRange')?.classList.toggle('hidden', !isRange);
+
+            if (isGrad) {
+                const hint = document.getElementById('maskGradientHint');
+                if (hint) {
+                    hint.textContent = active.type === 'linear'
+                        ? '사진 위에서 시작점 → 끝점으로 드래그해 경계를 잡으세요.'
+                        : '사진 위에서 중심을 찍고 바깥으로 드래그해 타원을 그리세요.';
+                }
+                const sf = document.getElementById('sliderMaskFeather');
+                const vf = document.getElementById('valMaskFeather');
+                if (sf) sf.value = active.feather ?? 55;
+                if (vf) vf.textContent = `${active.feather ?? 55}%`;
+            }
+
+            if (isRange) {
+                const chkCol = document.getElementById('chkMaskRangeUseColor');
+                if (chkCol) chkCol.checked = active.useColor !== false;
+                const sH = document.getElementById('sliderMaskHueTol');
+                const vH = document.getElementById('valMaskHueTol');
+                if (sH) sH.value = active.hueTol ?? 32;
+                if (vH) vH.textContent = `${active.hueTol ?? 32}°`;
+                const sMin = document.getElementById('sliderMaskLumaMin');
+                const vMin = document.getElementById('valMaskLumaMin');
+                if (sMin) sMin.value = active.lumaMin ?? 0;
+                if (vMin) vMin.textContent = `${active.lumaMin ?? 0}%`;
+                const sMax = document.getElementById('sliderMaskLumaMax');
+                const vMax = document.getElementById('valMaskLumaMax');
+                if (sMax) sMax.value = active.lumaMax ?? 100;
+                if (vMax) vMax.textContent = `${active.lumaMax ?? 100}%`;
+                const chip = document.getElementById('maskRangeColorChip');
+                if (chip && active.pickedRgb) {
+                    chip.style.backgroundColor = `rgb(${active.pickedRgb[0]}, ${active.pickedRgb[1]}, ${active.pickedRgb[2]})`;
+                }
+            }
+
+            // 9종 마스크 전용 보정 슬라이더 값 동기화
+            const adjKeys = [
+                ['exposure', 'sliderMaskExposure', 'valMaskExposure', ''],
+                ['contrast', 'sliderMaskContrast', 'valMaskContrast', ''],
+                ['highlights', 'sliderMaskHighlights', 'valMaskHighlights', ''],
+                ['shadows', 'sliderMaskShadows', 'valMaskShadows', ''],
+                ['temp', 'sliderMaskTemp', 'valMaskTemp', ''],
+                ['tint', 'sliderMaskTint', 'valMaskTint', ''],
+                ['saturation', 'sliderMaskSaturation', 'valMaskSaturation', ''],
+                ['clarity', 'sliderMaskClarity', 'valMaskClarity', ''],
+                ['dehaze', 'sliderMaskDehaze', 'valMaskDehaze', '%']
+            ];
+            adjKeys.forEach(([k, sId, vId, suf]) => {
+                const sl = document.getElementById(sId);
+                const lb = document.getElementById(vId);
+                const val = active.adj[k] || 0;
+                if (sl && document.activeElement !== sl) sl.value = val;
+                if (lb) lb.textContent = `${val > 0 && !suf ? '+' : ''}${val}${suf}`;
+            });
+
+            syncMaskToolButtonsUI();
+            updateAdjMaskOverlayCanvas();
+        }
+
+        function addNewAdjustmentMask(type) {
+            if (!Array.isArray(state.params.masks)) state.params.masks = [];
+            const typeCount = state.params.masks.filter(m => m.type === type).length + 1;
+            const names = { linear: '선형', radial: '원형', brush: '브러시', range: '색·밝기' };
+            const id = `mask_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+            const newMask = {
+                id,
+                name: `${names[type]} ${typeCount}`,
+                type,
+                enabled: true,
+                inverted: false,
+                feather: 55,
+                adj: createDefaultMaskAdj()
+            };
+
+            if (type === 'linear') {
+                newMask.x1 = 0.5; newMask.y1 = 0.05;
+                newMask.x2 = 0.5; newMask.y2 = 0.55;
+            } else if (type === 'radial') {
+                newMask.cx = 0.5; newMask.cy = 0.45;
+                newMask.rx = 0.28; newMask.ry = 0.30;
+            } else if (type === 'brush') {
+                newMask.strokes = [];
+            } else if (type === 'range') {
+                newMask.useColor = true;
+                newMask.targetHue = 205;
+                newMask.hueTol = 32;
+                newMask.lumaMin = 0;
+                newMask.lumaMax = 100;
+                newMask.pickedRgb = [56, 189, 248];
+            }
+
+            state.params.masks.push(newMask);
+            state.activeMaskId = id;
+            state.showAdjMaskOverlay = true;
+            const chkOv = document.getElementById('chkShowAdjMaskOverlay');
+            if (chkOv) chkOv.checked = true;
+
+            const toolMap = { linear: 'mask_linear', radial: 'mask_radial', brush: 'mask_brush', range: 'mask_pick' };
+            state.activeTool = 'none';
+            setActiveStudioTool(toolMap[type]);
+            syncMaskUI();
+            requestRender();
+
+            const tipMap = {
+                linear: '사진 위에서 드래그해 선형 그라데이션 범위를 지정하세요.',
+                radial: '사진 위에서 중심을 누르고 바깥으로 드래그해 원형 마스크를 그리세요.',
+                brush: '사진 위를 칠해 원하는 부위만 선택하세요.',
+                range: '사진에서 분리할 색상(하늘·숲 등)을 클릭하거나 밝기 범위를 조절하세요.'
+            };
+            showToast(`🎭 '${newMask.name}' 추가됨 · ${tipMap[type]}`);
+        }
+
+        function initSelectiveMaskingSystem() {
+            document.getElementById('btnAddMaskLinear')?.addEventListener('click', () => addNewAdjustmentMask('linear'));
+            document.getElementById('btnAddMaskRadial')?.addEventListener('click', () => addNewAdjustmentMask('radial'));
+            document.getElementById('btnAddMaskBrush')?.addEventListener('click', () => addNewAdjustmentMask('brush'));
+            document.getElementById('btnAddMaskRange')?.addEventListener('click', () => addNewAdjustmentMask('range'));
+
+            document.getElementById('chkShowAdjMaskOverlay')?.addEventListener('change', (e) => {
+                state.showAdjMaskOverlay = e.target.checked;
+                updateAdjMaskOverlayCanvas();
+            });
+
+            document.getElementById('btnMaskInvert')?.addEventListener('click', () => {
+                const m = getActiveMaskObj();
+                if (!m) return;
+                m.inverted = !m.inverted;
+                syncMaskUI();
+                requestRender();
+            });
+
+            document.getElementById('btnMaskResetAdj')?.addEventListener('click', () => {
+                const m = getActiveMaskObj();
+                if (!m) return;
+                m.adj = createDefaultMaskAdj();
+                syncMaskUI();
+                requestRender();
+                showToast('선택한 마스크의 보정값을 초기화했습니다.');
+            });
+
+            document.getElementById('btnMaskRedrawGradient')?.addEventListener('click', () => {
+                const m = getActiveMaskObj();
+                if (!m) return;
+                setActiveStudioTool(m.type === 'radial' ? 'mask_radial' : 'mask_linear');
+            });
+
+            document.getElementById('sliderMaskFeather')?.addEventListener('input', (e) => {
+                const m = getActiveMaskObj();
+                if (!m) return;
+                m.feather = parseInt(e.target.value, 10);
+                document.getElementById('valMaskFeather').textContent = `${m.feather}%`;
+                updateAdjMaskOverlayCanvas();
+                requestRender();
+            });
+
+            // 브러시 / 지우개 컨트롤
+            document.getElementById('btnMaskBrushPaint')?.addEventListener('click', () => setActiveStudioTool('mask_brush'));
+            document.getElementById('btnMaskBrushErase')?.addEventListener('click', () => setActiveStudioTool('mask_eraser'));
+            document.getElementById('btnMaskBrushClear')?.addEventListener('click', () => {
+                const m = getActiveMaskObj();
+                if (!m || m.type !== 'brush') return;
+                m.strokes = [];
+                updateAdjMaskOverlayCanvas();
+                requestRender();
+            });
+            document.getElementById('sliderMaskBrushRadius')?.addEventListener('input', (e) => {
+                state.maskBrushRadius = parseInt(e.target.value, 10);
+                document.getElementById('valMaskBrushRadius').textContent = `${state.maskBrushRadius}px`;
+            });
+            document.getElementById('sliderMaskBrushFeather')?.addEventListener('input', (e) => {
+                state.maskBrushFeather = parseInt(e.target.value, 10);
+                document.getElementById('valMaskBrushFeather').textContent = `${state.maskBrushFeather}%`;
+            });
+
+            // 색상 · 밝기 범위 컨트롤
+            document.getElementById('btnMaskPickColor')?.addEventListener('click', () => setActiveStudioTool('mask_pick'));
+            document.getElementById('chkMaskRangeUseColor')?.addEventListener('change', (e) => {
+                const m = getActiveMaskObj();
+                if (!m || m.type !== 'range') return;
+                m.useColor = e.target.checked;
+                updateAdjMaskOverlayCanvas();
+                requestRender();
+            });
+            document.getElementById('sliderMaskHueTol')?.addEventListener('input', (e) => {
+                const m = getActiveMaskObj();
+                if (!m || m.type !== 'range') return;
+                m.hueTol = parseInt(e.target.value, 10);
+                document.getElementById('valMaskHueTol').textContent = `${m.hueTol}°`;
+                updateAdjMaskOverlayCanvas();
+                requestRender();
+            });
+            document.getElementById('sliderMaskLumaMin')?.addEventListener('input', (e) => {
+                const m = getActiveMaskObj();
+                if (!m || m.type !== 'range') return;
+                m.lumaMin = Math.min(m.lumaMax ?? 100, parseInt(e.target.value, 10));
+                e.target.value = m.lumaMin;
+                document.getElementById('valMaskLumaMin').textContent = `${m.lumaMin}%`;
+                updateAdjMaskOverlayCanvas();
+                requestRender();
+            });
+            document.getElementById('sliderMaskLumaMax')?.addEventListener('input', (e) => {
+                const m = getActiveMaskObj();
+                if (!m || m.type !== 'range') return;
+                m.lumaMax = Math.max(m.lumaMin ?? 0, parseInt(e.target.value, 10));
+                e.target.value = m.lumaMax;
+                document.getElementById('valMaskLumaMax').textContent = `${m.lumaMax}%`;
+                updateAdjMaskOverlayCanvas();
+                requestRender();
+            });
+
+            // 9종 마스크 전용 슬라이더 바인딩 (슬라이더 조절 중에는 붉은 오버레이를 잠시 숨겨 색감 변화 바로 확인)
+            document.querySelectorAll('[data-mask-adj]').forEach(sl => {
+                const key = sl.getAttribute('data-mask-adj');
+                const overlayEl = document.getElementById('adjMaskOverlayCanvas');
+                const hideOverlayTemp = () => overlayEl?.classList.add('hidden');
+                const restoreOverlay = () => updateAdjMaskOverlayCanvas();
+
+                sl.addEventListener('mousedown', hideOverlayTemp);
+                sl.addEventListener('touchstart', hideOverlayTemp, { passive: true });
+                sl.addEventListener('mouseup', restoreOverlay);
+                sl.addEventListener('touchend', restoreOverlay);
+
+                sl.addEventListener('input', () => {
+                    const m = getActiveMaskObj();
+                    if (!m) return;
+                    m.adj[key] = parseFloat(sl.value);
+                    const vEl = document.getElementById(sl.id.replace('slider', 'val'));
+                    if (vEl) {
+                        const suf = key === 'dehaze' ? '%' : '';
+                        vEl.textContent = `${m.adj[key] > 0 && !suf ? '+' : ''}${m.adj[key]}${suf}`;
+                    }
+                    requestRender();
+                });
+
+                sl.addEventListener('dblclick', () => {
+                    const m = getActiveMaskObj();
+                    if (!m) return;
+                    m.adj[key] = 0;
+                    syncMaskUI();
+                    requestRender();
+                });
+            });
+
+            // 캔버스 마스킹 포인터(마우스 + 터치) 인터랙션
+            const canvasStage = document.getElementById('canvasStage');
+            const mainCanvas = document.getElementById('mainCanvas');
+            const cursorRing = document.getElementById('blemishCursorRing');
+            let maskDragActive = false;
+            let maskDragLast = null;
+
+            const isAdjMaskTool = () => ['mask_linear', 'mask_radial', 'mask_brush', 'mask_eraser', 'mask_pick'].includes(state.activeTool);
+
+            const pickRangeColorAt = (nx, ny) => {
+                const m = getActiveMaskObj();
+                if (!m || m.type !== 'range' || !state.targetWorkOriginalData) return;
+                const w = state.targetWorkCanvas.width;
+                const h = state.targetWorkCanvas.height;
+                const cx = Math.max(0, Math.min(w - 1, Math.round(nx * w)));
+                const cy = Math.max(0, Math.min(h - 1, Math.round(ny * h)));
+                const d = state.targetWorkOriginalData.data;
+
+                // 5x5 평균 샘플링으로 노이즈 영향 없이 정확한 대표 색 추출
+                let sr = 0, sg = 0, sb = 0, cnt = 0;
+                for (let oy = -2; oy <= 2; oy++) {
+                    const py = Math.max(0, Math.min(h - 1, cy + oy));
+                    for (let ox = -2; ox <= 2; ox++) {
+                        const px = Math.max(0, Math.min(w - 1, cx + ox));
+                        const p = (py * w + px) * 4;
+                        sr += d[p]; sg += d[p + 1]; sb += d[p + 2]; cnt++;
+                    }
+                }
+                const r = sr / cnt, g = sg / cnt, b = sb / cnt;
+                const nr = r / 255, ng = g / 255, nb = b / 255;
+                const maxC = Math.max(nr, ng, nb), minC = Math.min(nr, ng, nb);
+                const delta = maxC - minC;
+                let hue = 0;
+                if (delta > 0.01) {
+                    if (maxC === nr) hue = ((ng - nb) / delta + (ng < nb ? 6 : 0)) * 60;
+                    else if (maxC === ng) hue = ((nb - nr) / delta + 2) * 60;
+                    else hue = ((nr - ng) / delta + 4) * 60;
+                }
+                m.useColor = true;
+                m.targetHue = Math.round(hue);
+                m.pickedRgb = [Math.round(r), Math.round(g), Math.round(b)];
+                syncMaskUI();
+                requestRender();
+                showToast(`🎯 선택한 색상(Hue ${m.targetHue}°) 영역이 마스크로 지정되었습니다.`);
+            };
+
+            const onMaskPointerDown = (clientX, clientY) => {
+                const m = getActiveMaskObj();
+                if (!m || !isAdjMaskTool()) return;
+                const rect = mainCanvas.getBoundingClientRect();
+                if (rect.width <= 0 || rect.height <= 0) return;
+
+                const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+
+                if (state.activeTool === 'mask_pick') {
+                    pickRangeColorAt(nx, ny);
+                    return;
+                }
+
+                maskDragActive = true;
+                maskDragLast = { nx, ny };
+
+                if (state.activeTool === 'mask_linear' && m.type === 'linear') {
+                    m.x1 = nx; m.y1 = ny;
+                    m.x2 = Math.min(1, nx + 0.01); m.y2 = Math.min(1, ny + 0.01);
+                } else if (state.activeTool === 'mask_radial' && m.type === 'radial') {
+                    m.cx = nx; m.cy = ny;
+                    m.rx = 0.04; m.ry = 0.04;
+                } else if ((state.activeTool === 'mask_brush' || state.activeTool === 'mask_eraser') && m.type === 'brush') {
+                    if (!Array.isArray(m.strokes)) m.strokes = [];
+                    m.strokes.push({
+                        nx0: nx, ny0: ny, nx1: nx, ny1: ny,
+                        radiusRatio: state.maskBrushRadius / Math.max(1, state.targetWorkCanvas.width),
+                        feather: state.maskBrushFeather,
+                        erase: state.activeTool === 'mask_eraser'
+                    });
+                }
+                updateAdjMaskOverlayCanvas();
+                requestRender();
+            };
+
+            const onMaskPointerMove = (clientX, clientY) => {
+                if (!isAdjMaskTool()) return;
+                const rect = mainCanvas.getBoundingClientRect();
+                if (rect.width <= 0 || rect.height <= 0) return;
+
+                if (state.activeTool === 'mask_brush' || state.activeTool === 'mask_eraser') {
+                    const scaleDisplay = (rect.width / state.zoomLevel) / state.targetWorkCanvas.width;
+                    const dia = state.maskBrushRadius * 2 * scaleDisplay;
+                    cursorRing.classList.remove('hidden');
+                    cursorRing.style.width = `${dia}px`;
+                    cursorRing.style.height = `${dia}px`;
+                    cursorRing.style.left = `${(clientX - rect.left) / state.zoomLevel}px`;
+                    cursorRing.style.top = `${(clientY - rect.top) / state.zoomLevel}px`;
+                }
+
+                if (!maskDragActive) return;
+                const m = getActiveMaskObj();
+                if (!m) return;
+
+                const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+
+                if (state.activeTool === 'mask_linear' && m.type === 'linear') {
+                    m.x2 = nx; m.y2 = ny;
+                } else if (state.activeTool === 'mask_radial' && m.type === 'radial') {
+                    m.rx = Math.max(0.03, Math.abs(nx - m.cx));
+                    m.ry = Math.max(0.03, Math.abs(ny - m.cy));
+                } else if ((state.activeTool === 'mask_brush' || state.activeTool === 'mask_eraser') && m.type === 'brush' && maskDragLast) {
+                    if (Math.hypot(nx - maskDragLast.nx, ny - maskDragLast.ny) > 0.002) {
+                        m.strokes.push({
+                            nx0: maskDragLast.nx, ny0: maskDragLast.ny, nx1: nx, ny1: ny,
+                            radiusRatio: state.maskBrushRadius / Math.max(1, state.targetWorkCanvas.width),
+                            feather: state.maskBrushFeather,
+                            erase: state.activeTool === 'mask_eraser'
+                        });
+                        maskDragLast = { nx, ny };
+                    }
+                }
+                updateAdjMaskOverlayCanvas();
+                requestRender();
+            };
+
+            const onMaskPointerUp = () => {
+                maskDragActive = false;
+                maskDragLast = null;
+            };
+
+            canvasStage.addEventListener('mousedown', (e) => {
+                if (!isAdjMaskTool() || e.button !== 0) return;
+                e.preventDefault();
+                onMaskPointerDown(e.clientX, e.clientY);
+            });
+            canvasStage.addEventListener('mousemove', (e) => {
+                if (!isAdjMaskTool()) return;
+                onMaskPointerMove(e.clientX, e.clientY);
+            });
+            window.addEventListener('mouseup', onMaskPointerUp);
+
+            canvasStage.addEventListener('touchstart', (e) => {
+                if (!isAdjMaskTool() || e.touches.length !== 1) return;
+                e.preventDefault();
+                onMaskPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: false });
+            canvasStage.addEventListener('touchmove', (e) => {
+                if (!isAdjMaskTool() || e.touches.length !== 1) return;
+                e.preventDefault();
+                onMaskPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: false });
+            window.addEventListener('touchend', onMaskPointerUp);
+
+            syncMaskUI();
+        }
+
+        /**************************************************************************
          * 16. INITIALIZE STUDIO ON WINDOW LOAD
          **************************************************************************/
         window.onload = async function () {
@@ -9469,6 +10634,7 @@
             initFileUploads();
             initModalsAndExport();
             initRetouchCropAndExportControls();
+            initSelectiveMaskingSystem();
             initKeyboardShortcuts();
             initMobileStudioLayout();
             renderCustomPresetsList();
@@ -9484,9 +10650,109 @@
                 selectPhotoFromLibrary(firstSampleId);
             }
 
+            initPwaInstallAndServiceWorker();
             switchLeftPanelTab('aesthetic');
             syncSlidersFromState();
         };
+
+        /**************************************************************************
+         * 17. PWA INSTALLER & SERVICE WORKER (Mac · Windows · iPhone · Galaxy)
+         **************************************************************************/
+        function initPwaInstallAndServiceWorker() {
+            const installBtn = document.getElementById('btnInstallPwa');
+            const pwaModal = document.getElementById('pwaInstallModal');
+            const pwaTitle = document.getElementById('pwaGuideTitle');
+            const pwaBody = document.getElementById('pwaGuideBody');
+
+            // 1) 이미 설치된 독립 앱(Standalone)으로 실행 중이면 설치 버튼 숨김
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+                || window.navigator.standalone === true;
+
+            // 2) HTTPS 또는 localhost 환경에서 서비스 워커 등록
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+            }
+
+            if (isStandalone || !installBtn) return;
+
+            const ua = navigator.userAgent || '';
+            const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isMacSafari = /Macintosh/i.test(ua) && /Safari/i.test(ua) && !/Chrome|Chromium|Edg|OPR/i.test(ua);
+            let deferredInstallPrompt = null;
+
+            const openManualInstallGuide = () => {
+                if (!pwaModal || !pwaBody) return;
+                if (location.protocol === 'file:') {
+                    if (pwaTitle) pwaTitle.innerHTML = '<i class="fa-solid fa-circle-info text-amber-400"></i><span>웹 주소(HTTPS)에서 설치 가능</span>';
+                    pwaBody.innerHTML = `
+                        <p>현재 로컬 파일(<code class="text-amber-300">file://</code>)로 열려 있어 앱 설치가 제한됩니다.</p>
+                        <p>GitHub Pages, Vercel, Netlify 등 <strong class="text-white">https://</strong> 주소에 업로드한 뒤 접속하면 맥·윈도우·아이폰·갤럭시 모두에서 앱으로 설치할 수 있습니다.</p>
+                    `;
+                } else if (isIOS) {
+                    if (pwaTitle) pwaTitle.innerHTML = '<i class="fa-brands fa-apple text-white"></i><span>아이폰 · 아이패드 앱 설치</span>';
+                    pwaBody.innerHTML = `
+                        <div class="p-3 rounded-xl bg-studio-950 border border-studio-800 space-y-2">
+                            <p><strong class="text-emerald-300">1.</strong> Safari 하단(또는 상단)의 <strong class="text-white">공유 버튼 <i class="fa-solid fa-arrow-up-from-bracket mx-0.5 text-sky-400"></i></strong>을 누르세요.</p>
+                            <p><strong class="text-emerald-300">2.</strong> 메뉴를 아래로 내려 <strong class="text-white">「홈 화면에 추가」</strong>를 선택하세요.</p>
+                            <p><strong class="text-emerald-300">3.</strong> 우측 상단 <strong class="text-white">「추가」</strong>를 누르면 일반 앱처럼 전체 화면으로 실행됩니다.</p>
+                        </div>
+                    `;
+                } else if (isMacSafari) {
+                    if (pwaTitle) pwaTitle.innerHTML = '<i class="fa-brands fa-apple text-white"></i><span>Mac Safari 앱 설치</span>';
+                    pwaBody.innerHTML = `
+                        <div class="p-3 rounded-xl bg-studio-950 border border-studio-800 space-y-2">
+                            <p><strong class="text-emerald-300">1.</strong> 화면 맨 위 Safari 메뉴 막대에서 <strong class="text-white">「파일」</strong>을 클릭하세요.</p>
+                            <p><strong class="text-emerald-300">2.</strong> <strong class="text-white">「Dock에 추가…」</strong>를 클릭하면 Mac 독립 앱으로 설치됩니다.</p>
+                            <p class="text-[11px] text-slate-400">(Chrome이나 Edge에서는 상단 설치 버튼으로 바로 설치됩니다.)</p>
+                        </div>
+                    `;
+                } else {
+                    if (pwaTitle) pwaTitle.innerHTML = '<i class="fa-solid fa-laptop-mobile text-emerald-400"></i><span>PC · 갤럭시 앱 설치 방법</span>';
+                    pwaBody.innerHTML = `
+                        <div class="p-3 rounded-xl bg-studio-950 border border-studio-800 space-y-2">
+                            <p><strong class="text-emerald-300">PC (Chrome / Edge):</strong> 주소창 오른쪽 끝의 <strong class="text-white">설치 아이콘</strong> 또는 메뉴(⋮) → <strong class="text-white">「앱 설치」</strong> 클릭</p>
+                            <p><strong class="text-emerald-300">갤럭시 (Chrome / 삼성 인터넷):</strong> 메뉴(⋮ 또는 ≡) → <strong class="text-white">「앱 설치」</strong> 또는 <strong class="text-white">「홈 화면에 추가」</strong> 탭</p>
+                        </div>
+                    `;
+                }
+                pwaModal.classList.remove('hidden');
+            };
+
+            // iOS Safari / Mac Safari에서는 즉시 설치 안내 버튼 노출
+            if (isIOS || isMacSafari) {
+                installBtn.classList.remove('hidden');
+            }
+
+            // Windows · Mac(Chrome/Edge) · Galaxy(Chrome/삼성 인터넷) 네이티브 설치 이벤트 포착
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                installBtn.classList.remove('hidden');
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                installBtn.classList.add('hidden');
+                showToast('🎉 컬러 매치 스튜디오가 기기에 앱으로 설치되었습니다!');
+            });
+
+            installBtn.addEventListener('click', async () => {
+                if (deferredInstallPrompt) {
+                    deferredInstallPrompt.prompt();
+                    const choice = await deferredInstallPrompt.userChoice;
+                    if (choice && choice.outcome === 'accepted') {
+                        deferredInstallPrompt = null;
+                        installBtn.classList.add('hidden');
+                    }
+                } else {
+                    openManualInstallGuide();
+                }
+            });
+
+            const closePwaModal = () => pwaModal?.classList.add('hidden');
+            document.getElementById('btnClosePwaModal')?.addEventListener('click', closePwaModal);
+            document.getElementById('btnDonePwaModal')?.addEventListener('click', closePwaModal);
+        }
     </script>
 </body>
 </html>
